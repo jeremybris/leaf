@@ -1,0 +1,158 @@
+// Download all books and Colorize all books (1.9.16): the two items of the ⋮ menu of a collection (a series of books grouped together, or a collection made by the person), the bar at the foot of the window for downloading books from the
+// host, and the lines of Settings > Library about the work done in the background on favorite books. The work itself is done by the program (main.cjs: host-downloads.cjs, favorite-work.cjs); the window asks for it, and asks how it goes.
+// The pure parts (what is shown, what is said) are exported and tested; createBulkActions is the part that touches the page.
+
+const isHostBook = book => Boolean(book && book.remote === true && /^h[a-f0-9]{8,64}$/.test(String(book.id)));
+// The books of the collection that are on the host and not on this computer yet (a downloaded book is not listed by the host any more: it is not `remote`).
+export function hostBooksOf(books) { const seen = new Set(), out = []; for (const book of Array.isArray(books) ? books : []) if (isHostBook(book) && !seen.has(book.id)) { seen.add(book.id); out.push(book); } return out; }
+export function colourableBooksOf(books, isColourable) { const seen = new Set(), out = []; for (const book of Array.isArray(books) ? books : []) if (book && book.id && isColourable(book) && !seen.has(book.id)) { seen.add(book.id); out.push(book); } return out; }
+
+const plural = (count, one, many) => count + ' ' + (count === 1 ? one : many);
+// The bar at the foot of the window: { hidden, label, count, percent, valueText, cancel: 'none' | 'cancel' }.
+export function downloadBarState(status) {
+  const s = status && typeof status === 'object' ? status : {}, total = Number(s.total) || 0, waiting = Number(s.waiting) || 0;
+  if (!(waiting > 0) || s.halted) return { hidden: true, label: '', count: '', percent: 0, valueText: '', cancel: 'none' };
+  const host = s.host || 'the shared library', processed = (Number(s.done) || 0) + (Number(s.failed) || 0) + (Number(s.notBlackAndWhite) || 0) + (Number(s.unknown) || 0), current = s.current;
+  const fraction = current && Number(current.total) > 0 ? Math.min(1, Number(current.received) / Number(current.total)) : 0;
+  const percent = total > 0 ? Math.max(0, Math.min(100, Math.round(((processed + fraction) / total) * 100))) : 0;
+  let label = 'Downloading books from ' + host;
+  if (s.paused) label = 'Waiting for ' + host + ' to be reachable again';
+  else if (current && current.stage === 'looking') label = 'Looking at the books of ' + host + ' for colour';
+  if (current && current.title && !s.paused) label += ' · ' + current.title;
+  return { hidden: false, label, count: Math.min(total, processed + 1) + ' / ' + total, percent, valueText: plural(processed, 'book', 'books') + ' of ' + total + (current && current.total ? ', ' + percent + '%' : ''), cancel: 'cancel' };
+}
+// What is said when a batch is over: null while it goes on.
+export function downloadSummary(status) {
+  const s = status && typeof status === 'object' ? status : {}; if (!s.finished) return null;
+  const host = s.host || 'the shared library';
+  if (s.message === 'stopped') return 'Stopped downloading books from ' + host + ': the books already downloaded are kept.';
+  const parts = []; const done = Number(s.done) || 0, failed = Number(s.failed) || 0;
+  if (done) parts.push(plural(done, 'book', 'books') + ' downloaded');
+  if (Number(s.notBlackAndWhite) > 0) parts.push(plural(Number(s.notBlackAndWhite), 'book was', 'books were') + ' in colour already and not downloaded');
+  if (Number(s.unknown) > 0) parts.push(plural(Number(s.unknown), 'book', 'books') + ' could not be looked at');
+  if (failed) parts.push(plural(failed, 'book', 'books') + ' could not be downloaded');
+  const text = parts.length ? parts.join('; ') : 'Nothing was left to download';
+  const note = s.message && s.message !== 'stopped' ? String(s.message).trim().replace(/[.\s]+$/, '') : '';
+  return text + (note ? '. ' + note : '') + '.';
+}
+// What is said when "Colorize all books" was asked: the answer of the program (/api/books/colorize-book) and what was handed to the downloads.
+export function colourStartText({ reply = null, hostBooks = 0 } = {}) {
+  const r = reply || {}, parts = [], queued = Number(r.queued) || 0;
+  if (queued) parts.push('Colouring ' + plural(queued, 'book', 'books') + ' in the background (the black-and-white ones; a book in colour is left as it is)');
+  if (hostBooks) parts.push(plural(hostBooks, 'book of the shared library is', 'books of the shared library are') + ' looked at first and downloaded to be coloured when black and white');
+  const already = (Number(r.alreadyColoured) || 0) + (Number(r.already) || 0); if (already) parts.push(plural(already, 'book has', 'books have') + ' a coloured copy already');
+  if (!parts.length) return Number(r.notColourable) > 0 ? 'Only comics, pictures and PDFs can be coloured.' : 'There is nothing to colour here.';
+  return parts.join('. ') + '.';
+}
+// What is said when the books given to be coloured are all done.
+export function colourBatchText(batch) {
+  const b = batch || {}; const parts = [];
+  if (Number(b.done) > 0) parts.push(plural(Number(b.done), 'book', 'books') + ' coloured');
+  if (Number(b.inColour) > 0) parts.push(plural(Number(b.inColour), 'book was', 'books were') + ' in colour already');
+  if (Number(b.failed) > 0) parts.push(plural(Number(b.failed), 'book', 'books') + ' could not be coloured');
+  return parts.length ? 'Colouring is finished: ' + parts.join(', ') + '.' : 'Colouring is finished.';
+}
+// The lines of Settings > Library about the favorites.
+export function favoriteStatusText(status) {
+  const s = status && typeof status === 'object' ? status : null; if (!s) return '';
+  if (s.enabled === false) return 'Switched off: favorite books are left as they are.';
+  const lines = [];
+  if (!s.favorites) lines.push('No favorite books yet. A book given a heart is looked at, its contents and puzzles found and, when it is black and white, coloured, in the background.');
+  else if (s.working) lines.push('Working on “' + (s.working.title || 'a book') + '”: ' + s.working.step + (s.waiting ? ' · ' + plural(s.waiting, 'book is', 'books are') + ' waiting.' : '.'));
+  else if (s.waiting) lines.push(plural(s.waiting, 'favorite book is', 'favorite books are') + ' waiting for the application to be quiet.');
+  else lines.push('All ' + plural(s.favorites, 'favorite book', 'favorite books') + ' ' + (s.favorites === 1 ? 'is' : 'are') + ' looked after.');
+  if (s.earlier) lines.push(plural(s.earlier, 'earlier favorite is', 'earlier favorites are') + ' not coloured of itself: only books given a heart from now on are.');
+  if (s.failed) lines.push(plural(s.failed, 'book', 'books') + ' could not be finished; it will not be tried again until you look at the favorites again.');
+  return lines.join(' ');
+}
+
+export function createBulkActions({ document: doc = document, $, state, request, toast, isLocalApp, isColourable, hasDownload = () => false, loadState = () => {}, closeBookMenus = () => {}, setTimer = setInterval, pollMs = 2000 } = {}) {
+  let lastDownload = null, lastBatch = null, wasDownloading = false, wasColouring = false;
+  const connected = () => Boolean(state && state.hostConnection && state.hostConnection.saved && state.hostConnection.status === 'connected');
+  const optionOf = (menu, label, handler) => { const option = doc.createElement('button'); option.type = 'button'; option.className = 'book-menu-item'; option.setAttribute('role', 'menuitem'); option.textContent = label; option.hidden = true; option.onclick = event => { event.stopPropagation(); closeBookMenus(); handler(); }; menu.appendChild(option); return option; };
+
+  // ---- the bar at the foot of the window
+  function showDownloads(status) {
+    const panel = $('download-progress-panel'); if (!panel) return; const bar = downloadBarState(status);
+    panel.hidden = bar.hidden; if (bar.hidden) return;
+    $('download-progress-label').textContent = bar.label; $('download-progress-count').textContent = bar.count; $('download-progress-fill').style.width = bar.percent + '%';
+    const track = $('download-progress-track'); track.setAttribute('aria-valuenow', String(bar.percent)); track.setAttribute('aria-valuetext', bar.valueText);
+    $('download-cancel').hidden = bar.cancel === 'none';
+  }
+  async function refreshDownloads() {
+    if (!isLocalApp || !state) return;
+    if (!connected() && !wasDownloading) return;
+    let status; try { status = await request('/api/host-downloads'); } catch { return; }
+    lastDownload = status; showDownloads(status);
+    const active = Number(status.waiting) > 0 && !status.halted;
+    if (wasDownloading && !active) { const text = downloadSummary(status); wasDownloading = false; request('/api/host-downloads/seen', { method: 'POST', body: '{}' }).catch(() => {}); if (text) toast(text); loadState(); }
+    if (active) wasDownloading = true;
+  }
+  async function cancelDownloads() {
+    const button = $('download-cancel'); if (button) button.disabled = true;
+    try { const status = await request('/api/host-downloads/cancel', { method: 'POST', body: '{}' }); lastDownload = status; showDownloads(status); toast('Stopped downloading books from ' + (status.host || 'the shared library') + ': the books already downloaded are kept.'); wasDownloading = false; loadState(); }
+    catch (error) { toast(error.message || 'The downloads could not be stopped.'); }
+    finally { if (button) button.disabled = false; }
+  }
+
+  // ---- the books given to be coloured: told when they are all done
+  async function refreshColouring() {
+    if (!isLocalApp || !state) return;
+    let status; try { status = await request('/api/favorite-work'); } catch { return; }
+    paintFavoriteStatus(status);
+    const batch = status.bulk;
+    if (batch && batch.active) wasColouring = true;
+    else if (batch && wasColouring) { wasColouring = false; lastBatch = batch; request('/api/favorite-work/batch-seen', { method: 'POST', body: '{}' }).catch(() => {}); toast(colourBatchText(batch)); loadState(); }
+  }
+
+  // ---- the two items of a collection's menu
+  async function downloadAll(booksOf) {
+    const books = hostBooksOf(booksOf()); if (!books.length) { toast('Every book of this collection is on this computer already.'); return; }
+    try {
+      const status = await request('/api/host-downloads', { method: 'POST', body: JSON.stringify({ ids: books.map(book => book.id) }) });
+      lastDownload = status; wasDownloading = true; showDownloads(status);
+      toast('Downloading ' + plural(status.added || books.length, 'book', 'books') + ' from ' + (status.host || 'the shared library') + ' in the background.');
+    } catch (error) { toast(error.message || 'The books could not be downloaded.'); }
+  }
+  async function colorizeAll(booksOf) {
+    const books = colourableBooksOf(booksOf(), isColourable); if (!books.length) { toast('Only comics, pictures and PDFs can be coloured.'); return; }
+    const local = books.filter(book => !isHostBook(book)), remote = hostBooksOf(books);
+    let reply = null, hosted = 0, failure = '';
+    try { if (local.length) reply = await request('/api/books/colorize-book', { method: 'POST', body: JSON.stringify({ ids: local.map(book => book.id) }) }); } catch (error) { failure = error.message || 'The colouring could not be started.'; }
+    if (remote.length && hasDownload()) { try { const status = await request('/api/host-downloads', { method: 'POST', body: JSON.stringify({ ids: remote.map(book => book.id), colour: true }) }); hosted = status.added || 0; if (hosted) { lastDownload = status; wasDownloading = true; showDownloads(status); } } catch (error) { failure = failure || error.message || 'The books of the shared library could not be looked at.'; } }
+    if (failure && !reply && !hosted) { toast(failure); return; }
+    toast(colourStartText({ reply, hostBooks: hosted })); if (reply && reply.queued) wasColouring = true; refreshColouring();
+  }
+  // Called by a collection card as it is made: the two items, shown (or not) when the menu is opened, from the books the collection holds at that moment.
+  function menuItems(menu, booksOf, more) {
+    const download = optionOf(menu, 'Download all books', () => downloadAll(booksOf)), colour = optionOf(menu, 'Colorize all books', () => colorizeAll(booksOf));
+    download.classList.add('book-menu-wrap'); colour.classList.add('book-menu-wrap');
+    const refresh = () => {
+      let books = []; try { books = booksOf() || []; } catch { books = []; }
+      download.hidden = !(isLocalApp && hasDownload() && hostBooksOf(books).length > 0);   // (the computer that shares its library has no book to download)
+      colour.hidden = !(isLocalApp && colourableBooksOf(books, isColourable).length > 0);
+    };
+    if (more && more.addEventListener) more.addEventListener('click', refresh, true);
+    return { download, colour, refresh };
+  }
+
+  // ---- Settings > Library: the favorites
+  function paintFavoriteStatus(status) {
+    const text = $('favorite-work-status'); if (!text) return;
+    text.textContent = favoriteStatusText(status); const box = $('favorite-work-enabled'); if (box && status && typeof status.enabled === 'boolean') box.checked = status.enabled;
+    const earlier = $('favorite-work-earlier'); if (earlier) earlier.hidden = !(status && status.earlier > 0 && status.enabled !== false);
+  }
+  async function setFavoriteWork(enabled) { try { paintFavoriteStatus(await request('/api/favorite-work', { method: 'PUT', body: JSON.stringify({ enabled }) })); } catch (error) { toast(error.message || 'The setting could not be saved.'); refreshColouring(); } }
+  async function adoptEarlier() { try { const reply = await request('/api/favorite-work/earlier', { method: 'POST', body: '{}' }); paintFavoriteStatus(reply.status); toast(reply.count ? plural(reply.count, 'earlier favorite is', 'earlier favorites are') + ' coloured too, when black and white.' : 'There is no earlier favorite to colour.'); } catch (error) { toast(error.message || 'It could not be done.'); } }
+  async function recheck() { try { const reply = await request('/api/favorite-work/recheck', { method: 'POST', body: '{}' }); paintFavoriteStatus(reply.status); toast(reply.count ? 'Looking at ' + plural(reply.count, 'favorite book', 'favorite books') + ' again, in the background.' : 'There is no favorite book yet.'); } catch (error) { toast(error.message || 'It could not be done.'); } }
+
+  function init() {
+    if (!isLocalApp) return;
+    $('download-cancel')?.addEventListener('click', cancelDownloads);
+    $('favorite-work-enabled')?.addEventListener('change', event => setFavoriteWork(event.target.checked));
+    $('favorite-work-earlier')?.addEventListener('click', adoptEarlier); $('favorite-work-recheck')?.addEventListener('click', recheck);
+    setTimer(refreshDownloads, pollMs); setTimer(refreshColouring, 5000);
+    refreshDownloads(); refreshColouring();
+  }
+  return { init, menuItems, downloadAll, colorizeAll, refreshDownloads, refreshColouring, cancelDownloads, showDownloads, paintFavoriteStatus, lastDownload: () => lastDownload, lastBatch: () => lastBatch };
+}

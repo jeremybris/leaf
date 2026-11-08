@@ -1,0 +1,12 @@
+/* The continuous reader for scrolling documents (pdf-continuous.js): pages fitted to the width and joined end to end. */
+/* The vertical scrollbar is always there, so the width the pages are fitted to is the width left beside it. */
+.viewer.pdf-continuous-mode{display:block;padding:0;overflow:auto;overflow-y:scroll;background:var(--t-sreaderreader-101317)}
+.pdf-continuous{position:relative;margin:0 auto;background:#fff}
+.pdf-cpage.pdf-page-wrap{position:relative;width:100%;margin:0;overflow:hidden;background:#fff;box-shadow:none}
+.pdf-tile{position:absolute;left:0;width:100%;overflow:hidden}
+/* The tiles that were painted before the pages were laid out again, stretched with their page, under the new tiles (see ghostTiles in pdf-continuous.js). */
+.pdf-cpage{isolation:isolate}
+.pdf-ghost{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.pdf-tile canvas{display:block;width:100%;height:100%}
+/* With a scrolling document open the list of page layouts is locked on its one layout. */
+.reader-layout:disabled{opacity:.85;cursor:not-allowed}

@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+/release/
+/models/
+/dictionary/
+/src/renderer/public/tesseract/
+*.orig

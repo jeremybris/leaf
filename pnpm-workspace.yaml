@@ -1,0 +1,15 @@
+allowBuilds:
+  core-js: false
+  electron: true
+  electron-winstaller: false
+  es5-ext: false
+  esbuild: true
+  tesseract.js: false
+  node-llama-cpp: false
+  onnxruntime-node: false
+supportedArchitectures:
+  os:
+    - current
+    - win32
+  cpu:
+    - x64
