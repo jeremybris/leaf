@@ -18,3 +18,11 @@ export function libraryTabs({ paths = [], folderNames = {}, roots = [], hostRoot
   const counted = tabs.map(tab => ({ ...tab, count: list.filter(book => inFolder(book, tab.name)).length }));   // (a book downloaded from the host is in its own folder and in the host's: book-folders.js)
   return hideEmpty ? counted.filter(tab => tab.count > 0) : counted;
 }
+
+// (1.9.89) The books a tab shows: the books in its folder or in the folders inside it, the same books its count is made of (Rename books based on covers reads only these).
+// A tab without a name stands for no folder: it has no books (inFolder would take '' for the whole library).
+export function booksOfLibraryTab(books, tab) {
+  const name = typeof tab?.name === 'string' ? tab.name : '';
+  if (!name) return [];
+  return (Array.isArray(books) ? books : []).filter(book => inFolder(book, name));
+}

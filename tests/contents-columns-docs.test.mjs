@@ -12,5 +12,5 @@ test('the README says that chapters and sections that cannot be told apart are c
   assert.match(readme, /chapters and sections that cannot be told apart are chapters/); assert.match(readme, /an index of cross-references/);
 });
 test('the version and the installer named in the README are this one', () => {
-  assert.equal(pkg.version, '1.9.88'); assert.match(readme, /Leaf Book Library Setup 1\.9\.88\.exe/);
+  assert.equal(pkg.version, '1.9.89'); assert.match(readme, /Leaf Book Library Setup 1\.9\.89\.exe/);
 });

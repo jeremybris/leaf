@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { libraryTabs } from '../src/renderer/library-tabs.js';
+import { libraryTabs, booksOfLibraryTab } from '../src/renderer/library-tabs.js';
 
 const require = createRequire(import.meta.url);
 const hostConnection = require('../src/main/host-connection.cjs');
@@ -40,10 +40,20 @@ test('wired: the host sends the names of its library folders (never their places
   assert.ok(main.includes("libraryRoots: Object.values(libraryFolderNameMap()), hostLibraryRoots: local ? hostConn.roots() : [], libraryName: name,"), 'names go out for everyone who asks (a place only to this computer)');
   assert.ok(/libraryPaths: local \? libraryPaths : \[\],/.test(main) && /libraryFolderNames: local \? libraryFolderNameMap\(\) : \{\},/.test(main), 'the places of the folders still go to this computer only');
   assert.equal((src.match(/state\.libraryRoots=data\.libraryRoots\|\|\[\];state\.hostLibraryRoots=data\.hostLibraryRoots\|\|\[\];/g) || []).length, 2, 'both ways the window takes the state in');
-  assert.ok(src.includes("import { libraryTabs } from './library-tabs.js';") && src.includes('return libraryTabs({paths:state.libraryPaths,folderNames:state.libraryFolderNames,roots:state.libraryRoots,hostRoots:state.hostLibraryRoots,books:state.books,pathName,hideEmpty:true});'));
+  assert.ok(src.includes("import { libraryTabs, booksOfLibraryTab } from './library-tabs.js';") && src.includes('return libraryTabs({paths:state.libraryPaths,folderNames:state.libraryFolderNames,roots:state.libraryRoots,hostRoots:state.hostLibraryRoots,books:state.books,pathName,hideEmpty:true});'));
   assert.ok(src.includes("if(!root.local||!isLocalApp){entry.classList.add('library-root-shared');"), 'only a folder of this computer is edited here');
   assert.ok(src.includes("if(!contents.some(book=>!book.remote&&!hostPlaced(book,folder))){card.append(main);return card;}"), 'a folder that only the host has (its books, and the copies of them that were downloaded) is opened, nothing more');
   assert.ok(readme.includes('The tabs under LIBRARIES are the same on every computer (1.8.67).'));
+});
+
+test('the books of a tab (1.9.89): the books in its folder and in the folders inside it, the same ones its number counts; a tab with no name has none', () => {
+  const books = [book('Manga'), book('Manga/Naruto'), book('Mangaka'), book('Novels'), book('Novels/Old'), book('Elsewhere', { hostFolder: 'Manga/Bleach' }), book('')];
+  const ids = (list, tab) => booksOfLibraryTab(list, tab).map(item => item.folder);
+  assert.deepEqual(ids(books, { name: 'Manga' }), ['Manga', 'Manga/Naruto', 'Elsewhere'], 'its folder, the folders inside it, and a download the host keeps in it; not a folder whose name only starts the same');
+  assert.deepEqual(ids(books, { name: 'Novels' }), ['Novels', 'Novels/Old']);
+  const tabs = libraryTabs({ paths: ['/lib/Manga', '/lib/Novels'], roots: ['Manga', 'Novels'], books, pathName: value => value.split('/').at(-1) });
+  for (const tab of tabs) assert.equal(booksOfLibraryTab(books, tab).length, tab.count, 'the same books as the number on the tab: ' + tab.name);
+  assert.deepEqual(booksOfLibraryTab(books, { name: '' }), [], 'no name: no folder, not the whole library'); assert.deepEqual(booksOfLibraryTab(books, null), []); assert.deepEqual(booksOfLibraryTab(undefined, { name: 'Manga' }), []);
 });
 
 test('a library folder with no books has no tab (1.8.70): hideEmpty leaves out a folder with nothing in it, of this computer or of the host, and keeps one whose only books are in a folder inside it', () => {
