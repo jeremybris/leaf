@@ -12,7 +12,7 @@ import { collectionIdOfView, findCollection } from '../src/renderer/user-collect
 import { hasKind } from '../src/renderer/filters.js';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), readme = read('../docs/DETAILS.md');
 function functionSource(name) {
   const start = src.indexOf('function ' + name + '('); assert.ok(start >= 0, name + ' is in src.js');
   let depth = 0, i = src.indexOf('{', start), quote = null;

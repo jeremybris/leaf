@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), reader = read('../src/renderer/reader.js'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), reader = read('../src/renderer/reader.js'), readme = read('../docs/DETAILS.md');
 const pkg = JSON.parse(read('../package.json'));
 function functionSource(name) {
   const start = main.search(new RegExp('^(?:async )?function ' + name + '\\(', 'm')); assert.ok(start >= 0, name + ' exists in main.cjs');

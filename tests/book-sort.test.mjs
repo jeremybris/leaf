@@ -7,7 +7,7 @@ import { SORTS, sortLabel, validSort, sortBooks, sortArrow } from '../src/render
 import { createReadClock, MAX_STEP, REPORT_AFTER } from '../src/renderer/read-clock.js';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), reader = read('../src/renderer/reader.js'), html = read('../src/renderer/index.html'), main = read('../src/main/main.cjs'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), reader = read('../src/renderer/reader.js'), html = read('../src/renderer/index.html'), main = read('../src/main/main.cjs'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 const ids = list => list.map(book => book.id);
 const book = (id, extra = {}) => ({ id, title: id, ...extra });
 

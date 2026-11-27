@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 
 function cut(name) {
   const at = src.indexOf('function ' + name + '('); assert.ok(at >= 0, name + ' is in src.js');

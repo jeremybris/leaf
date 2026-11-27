@@ -10,7 +10,7 @@ import { parseFolderView, parseSeriesView, scopeRoot, folderView } from '../src/
 import { downloadedCopyRecord } from '../src/main/marked-up-copies.cjs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 function functionSource(text, name) {
   const start = text.indexOf('function ' + name + '('); assert.ok(start >= 0, name + ' is in the source');
   let depth = 0, i = text.indexOf('{', start), quote = null;

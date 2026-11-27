@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), src = read('../src/renderer/src.js'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), src = read('../src/renderer/src.js'), readme = read('../docs/DETAILS.md');
 
 test('the bubble is hidden in the page, whatever the sidebar does (collapsed, hovered, focused), and nothing else of the sidebar bottom changed', () => {
   assert.match(html, /<div class="side-bottom"><div class="health" hidden><span class="health-dot"><\/span><span id="health-text">Library is ready\.<\/span><small id="library-path">Choose a book folder to begin\.<\/small><\/div><\/div>/, 'hidden, with the same elements, and nothing under it (the Sharing & settings button moved into Settings in 1.9.43)');

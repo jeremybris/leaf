@@ -10,7 +10,7 @@ import { PRINT_MARGIN_INCHES, CSS_PIXELS_PER_INCH, PREVIEW_LONG_SIDE, PRINT_LONG
 const require = createRequire(import.meta.url);
 const { buildHtml } = require('../src/main/printing.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), reader = read('../src/renderer/reader.js'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), reader = read('../src/renderer/reader.js'), readme = read('../docs/DETAILS.md');
 const near = (actual, expected, label, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, (label || '') + ': ' + actual + ' is not ' + expected);
 
 // ---------------------------------------------------------------------------------------------------- the paper

@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const trayModule = require('../src/main/tray.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), reader = read('../src/renderer/reader.js'), preload = read('../src/preload/preload.cjs'), html = read('../src/renderer/index.html'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), reader = read('../src/renderer/reader.js'), preload = read('../src/preload/preload.cjs'), html = read('../src/renderer/index.html'), readme = read('../docs/DETAILS.md');
 
 function cutFunction(source, name) {
   let start = source.indexOf('function ' + name + '('); assert.ok(start >= 0, name + ' is in the source');

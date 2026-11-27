@@ -9,7 +9,7 @@ const html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.u
 import { withColors } from './theme-css.mjs';
 const css = withColors(fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8'));
 const reader = fs.readFileSync(new URL('../src/renderer/reader.js', import.meta.url), 'utf8');
-const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const readme = fs.readFileSync(new URL('../docs/DETAILS.md', import.meta.url), 'utf8');
 
 test('the size buttons come first, then the menu; no label and no word "Font"', () => {
   const control = /<div class="reader-text-control" id="reader-text-control" hidden>(.*?<\/select>)<\/div>/.exec(html)?.[1];

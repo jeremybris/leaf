@@ -9,7 +9,7 @@ import { seriesView, folderView, scopeRoot, parseFolderView, parseSeriesView } f
 import { inFolder } from '../src/renderer/book-folders.js';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), readme = read('../README.md'), html = read('../src/renderer/index.html');
+const src = read('../src/renderer/src.js'), readme = read('../docs/DETAILS.md'), html = read('../src/renderer/index.html');
 
 // The source text of `function name(...) {...}` (the braces are matched, strings and comments skipped).
 function functionSource(name) {

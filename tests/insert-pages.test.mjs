@@ -493,6 +493,6 @@ test('wired: the choice goes to the file window, the window says when a PDF is o
   for (const id of ['pages-pages-field', 'pages-pictures', 'pages-pictures-list']) assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(html.includes('<ol id="pages-pictures-list" tabindex="-1"></ol>'), 'a list that scrolls is not a stop of the Tab key (it was a trap in the window)');
   assert.match(read('../src/renderer/style.css'), /#message-backdrop\{z-index:14\}/, 'above the reader (8) and the windows over it (13)'); assert.match(read('../src/renderer/style.css'), /\.pages-pictures\[hidden\]\{display:none\}/); assert.match(read('../src/renderer/style.css'), /\.pages-pictures ol\{[^}]*list-style:decimal/);
-  const docs = read('../README.md'); assert.match(docs, /Insert Pages/); assert.match(docs, /pdf-restore\.js/);
+  const docs = read('../docs/DETAILS.md'); assert.match(docs, /Insert Pages/); assert.match(docs, /pdf-restore\.js/);
   assert.ok(read('../src/renderer/pdf-documents.js').includes('export async function restoreDocumentData(bytes, data, pages) {'));
 });

@@ -88,7 +88,7 @@ test('wired: first-page.js reads a cover as lines; the dictionary answers for ma
 });
 
 test('wired: the button is in the menu of the three dots of each library tab (1.9.85, moved to the dots of each tab in 1.9.88, a pop-up in the middle of the window since 1.9.89), the Metadata tab shows everything again; the progress card; the pop-up with its two columns, arrows, ticks and Rename Books', () => {
-  const html = read('src/renderer/index.html'), src = read('src/renderer/src.js'), css = read('src/renderer/style.css'), readme = read('README.md');
+  const html = read('src/renderer/index.html'), src = read('src/renderer/src.js'), css = read('src/renderer/style.css'), readme = read('docs/DETAILS.md');
   const panel = html.slice(html.indexOf('id="settings-panel-metadata"'), html.indexOf('id="settings-panel-convert"'));
   assert.ok(!panel.includes('rename-covers') && !panel.includes('id="metadata-rest" hidden'), 'the Metadata tab holds no rename block and hides nothing');
   assert.ok(panel.includes('id="metadata-rest"><div class="settings-row settings-tray-toggle"><label class="share-toggle"><input type="checkbox" id="metadata-covers">') && panel.includes('id="open-metadata-log">Open Match Log</button></div></div>'), 'everything that was in the tab is shown');
@@ -154,7 +154,7 @@ test('1.9.89: the three dots of a library tab open a pop-up in the middle of the
 });
 
 test('1.9.89: Rename Books based on covers reads only the books of the library whose three dots were pressed (the books its tab shows), says which library it is reading, and is not started twice', () => {
-  const src = read('src/renderer/src.js'), readme = read('README.md');
+  const src = read('src/renderer/src.js'), readme = read('docs/DETAILS.md');
   assert.ok(src.includes("import { libraryTabs, booksOfLibraryTab } from './library-tabs.js';") && src.includes('async function startCoverRename(root){\n  if(!isLocalApp||!root)return;') && src.includes('const books=booksOfLibraryTab(state.books,root).filter(coverRenameable);'), 'the books of that tab (library-tabs.test.mjs), of this computer and of the kinds whose first page can be read');
   assert.ok(src.includes("if(!books.length){toast('There are no books in '+root.name+' whose covers can be read.');return;}"), 'a library without such a book says so');
   assert.ok(src.includes("if(coverRename.running){toast('The covers of '+coverRename.library+' are still being read. Cancel that first, or wait for it to finish.');return coverRename.running;}"), 'one reading at a time; the message names the library that is being read');

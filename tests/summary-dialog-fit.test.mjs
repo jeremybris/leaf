@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { withColors } from './theme-css.mjs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const css = withColors(read('../src/renderer/style.css')), html = read('../src/renderer/index.html'), readme = read('../README.md');
+const css = withColors(read('../src/renderer/style.css')), html = read('../src/renderer/index.html'), readme = read('../docs/DETAILS.md');
 const rule = selector => {   // the rule that starts with this selector (at the start of a line, or right after another rule's closing brace)
   for (let at = css.indexOf(selector + '{'); at >= 0; at = css.indexOf(selector + '{', at + 1)) if (at === 0 || css[at - 1] === '\n' || css[at - 1] === '}') return css.slice(at, css.indexOf('}', at) + 1);
   assert.fail(selector + ' is in the style sheet');

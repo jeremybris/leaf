@@ -9,7 +9,7 @@ import { libraryTabs, booksOfLibraryTab } from '../src/renderer/library-tabs.js'
 const require = createRequire(import.meta.url);
 const hostConnection = require('../src/main/host-connection.cjs');
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), readme = read('../docs/DETAILS.md');
 const book = (folder, extra = {}) => ({ id: Math.random().toString(16).slice(2), folder, ...extra });
 
 test('a tab for each library folder of this computer and of the host, one tab for a name, with the number of books of both', () => {

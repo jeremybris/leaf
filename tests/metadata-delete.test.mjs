@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const meta = require('../src/main/book-metadata.cjs');
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), readme = read('../docs/DETAILS.md');
 
 function functionSource(text, name) {
   const start = text.indexOf('function ' + name + '('); assert.ok(start >= 0, name + ' is there');

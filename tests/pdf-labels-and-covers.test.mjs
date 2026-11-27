@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { numberingFromLabels, isUselessNumbering, printedLabel } from '../src/renderer/page-numbers.js';
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), readme = read('../README.md');
+const reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), readme = read('../docs/DETAILS.md');
 const same = (value, count) => Array.from({ length: count }, () => value);
 
 test('page labels that say nothing are not a numbering: every page "1" (the Ocarina of Time guide), most pages the same, a page count that is the same as the positions', () => {

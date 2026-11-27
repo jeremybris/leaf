@@ -13,7 +13,7 @@ import { withColors } from './theme-css.mjs';
 
 const require = createRequire(import.meta.url);
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), css = withColors(read('../src/renderer/style.css')), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), css = withColors(read('../src/renderer/style.css')), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const settle = async (times = 8) => { for (let i = 0; i < times; i++) await tick(); };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

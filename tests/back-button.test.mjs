@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { createViewHistory, backFallback } from '../src/renderer/view-history.js';
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 
 test('back goes to the page that was shown before, one page at a time, and going back is not a new page', () => {
   const history = createViewHistory();

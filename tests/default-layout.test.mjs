@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const layouts = require('../src/main/default-layout.cjs');
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), reader = read('../src/renderer/reader.js'), html = read('../src/renderer/index.html'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), reader = read('../src/renderer/reader.js'), html = read('../src/renderer/index.html'), readme = read('../docs/DETAILS.md');
 const VALID = new Set(['single', 'single-height', 'single-width', 'single-fit', 'manga-single-fit', 'manga-single-height', 'manga-single-width', 'manga-single', 'reading-mode', 'manga-reading-mode', 'spread', 'spread-offset', 'manga', 'manga-offset', 'puzzle']);
 
 test('the default is "1 Page - Fit Both"; a library file of an earlier Leaf that holds the old default moves to it once, and a choice made after that is kept', () => {

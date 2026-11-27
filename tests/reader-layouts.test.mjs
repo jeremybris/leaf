@@ -7,7 +7,7 @@ import fs from 'node:fs';
 const html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8');
 const reader = fs.readFileSync(new URL('../src/renderer/reader.js', import.meta.url), 'utf8');
 const main = fs.readFileSync(new URL('../src/main/main.cjs', import.meta.url), 'utf8');
-const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const readme = fs.readFileSync(new URL('../docs/DETAILS.md', import.meta.url), 'utf8');
 
 const EXPECTED = [
   ['single-fit', '1 Page - Fit Both'], ['single-height', '1 Page - Fit to Height'], ['single-width', '1 Page - Fit to Width'], ['manga-single-fit', '1 Page - Fit Both Manga'], ['manga-single-height', '1 Page - Fit to Height Manga'], ['manga-single-width', '1 Page - Fit to Width Manga'],

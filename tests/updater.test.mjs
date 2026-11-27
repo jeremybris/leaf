@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const updater = require('../src/main/updater.cjs');
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 
 const REPO = 'someone/leaf';
 const NAME = 'Leaf.Book.Library.Setup.1.9.0.exe', RELEASE_URL = 'https://github.com/' + REPO + '/releases/download/v1.9.0/' + NAME;

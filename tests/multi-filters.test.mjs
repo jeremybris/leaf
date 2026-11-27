@@ -12,7 +12,7 @@ import { pagesOf } from '../src/renderer/duplicates.js';
 import { firstShownIndex } from '../src/renderer/lazy-cards.js';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css');
+const src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css');
 
 function functionSource(name) {
   const start = src.indexOf('function ' + name + '('); assert.ok(start >= 0, name + ' is in src.js');

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 const dialog = html.slice(html.indexOf('id="library-settings-backdrop"'), html.indexOf('id="library-settings-save"'));
 const panel = name => { const start = dialog.indexOf('data-panel="' + name + '"'); assert.ok(start > 0, name + ' panel'); const end = dialog.indexOf('</section>', start); return dialog.slice(start, end); };
 

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const archiveSource = read('../src/renderer/archive.js'), reader = read('../src/renderer/reader.js'), covers = read('../src/renderer/covers.js'), firstPage = read('../src/renderer/first-page.js'), readme = read('../README.md');
+const archiveSource = read('../src/renderer/archive.js'), reader = read('../src/renderer/reader.js'), covers = read('../src/renderer/covers.js'), firstPage = read('../src/renderer/first-page.js'), readme = read('../docs/DETAILS.md');
 
 // the part of archive.js that does not need a browser: everything after the imports and Archive.init, with "export" removed
 function loadArchive({ fetch, Archive = { open: async file => ({ engine: 'libarchive', file }) } } = {}) {

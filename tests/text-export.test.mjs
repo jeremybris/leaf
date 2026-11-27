@@ -13,7 +13,7 @@ import { roughWordCount } from '../src/renderer/summary-text.js';
 const require = createRequire(import.meta.url);
 const textExport = require('../src/main/text-export.cjs');
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), reader = read('../src/renderer/reader.js'), css = read('../src/renderer/style.css'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), reader = read('../src/renderer/reader.js'), css = read('../src/renderer/style.css'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 const folderWith = (files = {}) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leaf-export-')); for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), text); return dir; };
 const bookIn = (dir, name = 'Moby Dick.epub') => ({ id: 'b1', path: path.join(dir, name), format: 'EPUB' });
 

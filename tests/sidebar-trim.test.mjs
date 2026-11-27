@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { FILTER_GROUPS, toggleFilter, matchesFilters, normalizeFilters, hasFilter } from '../src/renderer/filters.js';
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 
 test('the name and the picture at the top of the sidebar are gone, with their styles; the browser tab keeps the icon', () => {
   assert.ok(!html.includes('class="brand"') && !html.includes('brand-mark'), 'no brand block');

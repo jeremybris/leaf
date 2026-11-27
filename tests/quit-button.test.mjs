@@ -8,7 +8,7 @@ import { withColors } from './theme-css.mjs';
 
 const require = createRequire(import.meta.url);
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), css = withColors(read('../src/renderer/style.css')), reader = read('../src/renderer/reader.js'), preload = read('../src/preload/preload.cjs'), main = read('../src/main/main.cjs'), srcjs = read('../src/renderer/src.js'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), css = withColors(read('../src/renderer/style.css')), reader = read('../src/renderer/reader.js'), preload = read('../src/preload/preload.cjs'), main = read('../src/main/main.cjs'), srcjs = read('../src/renderer/src.js'), readme = read('../docs/DETAILS.md');
 
 test('the exit button sits directly right of the close-book button, with the same look (same class, same x)', () => {
   const close = /<button class="reader-button" id="reader-close" title="Close Reader">([^<]*)<\/button>(<button[^>]*>)([^<]*)<\/button>/.exec(html);

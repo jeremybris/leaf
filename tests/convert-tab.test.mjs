@@ -107,7 +107,7 @@ test('preload and packaging: six calls, the dropped file\'s path is read by Elec
   for (const name of ['convertPickFiles', 'convertAddPaths', 'convertPathOf', 'convertPickFolder', 'convertForget', 'convertShow']) assert.ok(preload.includes('  ' + name + ': '), name);
   assert.ok(preload.includes("require('electron').webUtils.getPathForFile(file)"));
   assert.ok(pkg.build.asarUnpack.includes('src/main/convert/**') && pkg.build.files.includes('src/main/**/*'));
-  assert.match(read('../README.md'), /Settings > Convert \(1\.8\.75\)/);
+  assert.match(read('../docs/DETAILS.md'), /Settings > Convert \(1\.8\.75\)/);
 });
 
 test('the arrow between the menus (1.8.76): every one of the sixteen conversions has its reverse, so the arrow can be turned for any choice; the words and the arrow follow the direction', () => {

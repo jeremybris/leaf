@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 
 const { SECTIONS, plainText, fallbackTemplate, addControlsToHelp } = createRequire(import.meta.url)('../src/main/controls.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), readme = read('../docs/DETAILS.md');
 
 test('the text explains turning the page: arrow keys, clicking the edges, swiping, and that Manga turns it round', () => {
   const page = SECTIONS.find(section => /Turning the Page/.test(section.heading)), text = page.items.map(item => item.join(' ')).join(' ');

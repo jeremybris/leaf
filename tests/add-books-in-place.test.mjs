@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const main = fs.readFileSync(new URL('../src/main/main.cjs', import.meta.url), 'utf8');
-const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const readme = fs.readFileSync(new URL('../docs/DETAILS.md', import.meta.url), 'utf8');
 
 test('1.9.49: Add books keeps the file where it is: nothing is copied into a library folder', () => {
   const start = main.indexOf('async function importBooks() {'), end = main.indexOf('// Byte-range access to book files', start);

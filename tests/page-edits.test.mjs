@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const pageEdits = require('../src/main/page-edits.cjs'), controls = require('../src/main/controls.cjs'), markedUp = require('../src/main/marked-up-copies.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), docs = read('../README.md');
+const main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), docs = read('../docs/DETAILS.md');
 const idFor = file => crypto.createHash('sha1').update(path.resolve(file).toLowerCase()).digest('hex').slice(0, 20);
 const pdf = (extra = '') => Buffer.from('%PDF-1.7\n' + 'x'.repeat(100) + extra + '\n%%EOF\n', 'latin1');
 const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'leaf-page-edits-'));

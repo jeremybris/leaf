@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const reader = read('../src/renderer/reader.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const reader = read('../src/renderer/reader.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 function functionSource(name) {
   const start = reader.indexOf('function ' + name + '('); assert.ok(start >= 0, name + ' is there');
   let depth = 0, i = reader.indexOf('{', reader.indexOf(')', start)), quote = null;

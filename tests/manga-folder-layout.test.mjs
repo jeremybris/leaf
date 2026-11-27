@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const main = fs.readFileSync(new URL('../src/main/main.cjs', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const main = fs.readFileSync(new URL('../src/main/main.cjs', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../docs/DETAILS.md', import.meta.url), 'utf8');
 const line = start => { const at = main.indexOf(start); assert.ok(at >= 0, start + ' is there'); return main.slice(at, main.indexOf('\n', at)); };
 function rule(libraryDefaultLayouts = {}, defaultReadingLayout = 'single-height', defaultMangaLayout = 'manga-offset') {
   const defaultLayoutChoices = new Set(['single', 'single-height', 'single-width', 'single-fit', 'manga-single-fit', 'manga-single-height', 'manga-single-width', 'manga-single', 'reading-mode', 'manga-reading-mode', 'spread', 'spread-offset', 'manga', 'manga-offset']);

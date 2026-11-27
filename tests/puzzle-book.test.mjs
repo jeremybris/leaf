@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = name => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
-const reader = read('src/renderer/reader.js'), html = read('src/renderer/index.html'), css = read('src/renderer/style.css'), main = read('src/main/main.cjs'), findings = read('src/main/findings.cjs'), readme = read('README.md');
+const reader = read('src/renderer/reader.js'), html = read('src/renderer/index.html'), css = read('src/renderer/style.css'), main = read('src/main/main.cjs'), findings = read('src/main/findings.cjs'), readme = read('docs/DETAILS.md');
 
 test('"Puzzle Book" is a layout: in the reader\'s list (hidden until a book is found to be a puzzle book, 1.9.5; not in the two default lists), accepted by the reader and the server, one page of the book at a time', () => {
   assert.equal((html.match(/<option value="puzzle" hidden disabled>Puzzle Book<\/option>/g) || []).length, 1, 'the reader\'s list only'); assert.equal((html.match(/<option value="puzzle"/g) || []).length, 1, 'not in Settings, not in Edit library');

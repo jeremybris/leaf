@@ -11,7 +11,7 @@ import { parsePageRanges, formatPageList, orientationFor, printSize, MAX_PRINT_P
 const require = createRequire(import.meta.url);
 const printing = require('../src/main/printing.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), reader = read('../src/renderer/reader.js'), main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), reader = read('../src/renderer/reader.js'), main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 
 // ---------------------------------------------------------------------------------------------------- the pages typed
 test('pages: one page, a range, a list; each page once, in order; the dashes people type all count', () => {

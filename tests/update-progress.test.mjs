@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { describeUpdate } from '../src/renderer/update-progress.js';
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 const MB = 1048576, size = bytes => Math.round(bytes / MB) + ' MB';
 
 test('while the installer downloads, the pop-up shows the real percentage and the sizes, the three steps with Download in progress, and Cancel download', () => {

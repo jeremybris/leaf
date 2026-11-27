@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 function functionSource(name) {
   const start = main.search(new RegExp('^(?:async )?function ' + name + '\\(', 'm')); assert.ok(start >= 0, name + ' exists in main.cjs');
   let depth = 0, i = main.indexOf('{', main.indexOf(')', start));

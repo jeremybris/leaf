@@ -8,7 +8,7 @@ import { collectionView, collectionIdOfView, findCollection, collectionHas, coll
 import { collageBooks } from '../src/renderer/collections.js';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 
 function cutFunction(source, name) {
   let start = source.indexOf('function ' + name + '('); assert.ok(start >= 0, name + ' is in the source');

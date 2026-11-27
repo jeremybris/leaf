@@ -133,7 +133,7 @@ test('the key line in Settings: the explanation is the whole line, a link to Goo
   assert.ok(main.includes("res.json(await metadataProviders.testKey(source, key))"), 'Test sends the whole result (the link too) to the window');
 });
 test('the README says what Test and the search do with Google Books and its key', () => {
-  const readme = read('../README.md');
+  const readme = read('../docs/DETAILS.md');
   assert.ok(readme.includes('**Google Books** (an API key from Google Cloud; Google no longer answers look-ups that come without one, so without a key Google Books is left out of the searches)'));
   assert.ok(readme.includes('when Google Books refuses a key, the line says why') && readme.includes('403, unknownLocation') && readme.includes('is repeated with the country named'));
   assert.ok(!readme.includes('Google Books works without one'));

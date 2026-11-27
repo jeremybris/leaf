@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const profilesModel = require('../src/main/profiles.cjs'), hostModule = require('../src/main/host-connection.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 function functionSource(name) {
   const start = main.search(new RegExp('^(?:async )?function ' + name + '\\(', 'm')); assert.ok(start >= 0, name + ' is in main.cjs');
   let depth = 0, i = main.indexOf('{', main.indexOf(')', start));

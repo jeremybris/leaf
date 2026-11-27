@@ -9,7 +9,7 @@ import { BUNDLED_FONTS, SYSTEM_FONTS, fontValue, bundledFontFor, fontFaceCss, fi
 
 const root = path.dirname(fileURLToPath(import.meta.url)) + '/..';
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const reader = read('src/renderer/reader.js'), main = read('src/main/main.cjs'), html = read('src/renderer/index.html'), notices = read('THIRD-PARTY-NOTICES.md'), readme = read('README.md');
+const reader = read('src/renderer/reader.js'), main = read('src/main/main.cjs'), html = read('src/renderer/index.html'), notices = read('THIRD-PARTY-NOTICES.md'), readme = read('docs/DETAILS.md');
 const MENU = ['Georgia, serif', 'Arial, sans-serif', 'Verdana, sans-serif', 'Tahoma, sans-serif', "'Times New Roman', serif"];
 
 test('every font that comes with Leaf is a whole woff2 file next to its licence, and no value is given twice', () => {

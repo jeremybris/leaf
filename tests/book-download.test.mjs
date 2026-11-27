@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const hostModule = require('../src/main/host-connection.cjs'), markedUp = require('../src/main/marked-up-copies.cjs'), userCollectionsModel = require('../src/main/user-collections.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), preload = read('../src/preload/preload.cjs'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), preload = read('../src/preload/preload.cjs'), readme = read('../docs/DETAILS.md');
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'leaf-dl-'));
 
 // ---------------------------------------------------------------------------------------------------- the connection: a file of the host to a file of this computer

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const reader = read('../src/renderer/reader.js'), srcjs = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const reader = read('../src/renderer/reader.js'), srcjs = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 function cutFunction(source, name) {
   const start = source.indexOf('function ' + name + '('); assert.ok(start >= 0, name + ' is in the source');
   let depth = 0, at = source.indexOf('{', start);

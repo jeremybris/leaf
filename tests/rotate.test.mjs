@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const controls = require('../src/main/controls.cjs'), markedUp = require('../src/main/marked-up-copies.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const reader = read('../src/renderer/reader.js'), srcjs = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), patch = read('../scripts/patch-pdfjs-large-files.mjs'), readme = read('../README.md');
+const reader = read('../src/renderer/reader.js'), srcjs = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), preload = read('../src/preload/preload.cjs'), patch = read('../scripts/patch-pdfjs-large-files.mjs'), readme = read('../docs/DETAILS.md');
 
 // ---------------------------------------------------------------------------------------------------- the menu item
 class FakeItem { constructor(options) { Object.assign(this, options); if (options.submenu) this.submenu = new FakeMenu(options.submenu.map(entry => (entry instanceof FakeItem ? entry : new FakeItem(entry)))); } }

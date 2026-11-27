@@ -17,7 +17,7 @@ if (process.platform === 'win32') { const childProcess = require('node:child_pro
 const { createVoiceService, VOICES, RATES } = require('../src/main/voice/piper.cjs');
 const { extractTarGz } = require('../src/main/downloads.cjs');
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), main = read('../src/main/main.cjs'), readme = read('../README.md'), pkg = JSON.parse(read('../package.json'));
+const html = read('../src/renderer/index.html'), reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md'), pkg = JSON.parse(read('../package.json'));
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'leaf-voice-'));
 

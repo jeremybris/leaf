@@ -251,7 +251,7 @@ test('the first looks are not held up by the shops\' queue: a shop that lets a r
 
 // ---------------------------------------------------------------------------------------------------- what main.cjs and the documents say
 test('wired: the library file is written once a second at most while books are matched, and the README says how the search is paced', () => {
-  const main = read('../src/main/main.cjs'), readme = read('../README.md');
+  const main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
   assert.ok(main.includes('createMetadataMatcher({ coverPathFor, persist: book => { if (book) metadataDirty.add(book); try { flushMetadataDirty(); }'), 'not after every book');
   assert.ok(readme.includes('several books at a time') && readme.includes('left out of the searches'), 'the README names the pace'); assert.ok(readme.includes('Each book is looked up twice: the first look asks the fast sources') && readme.includes('the later look asks every source'), 'and the two looks'); assert.ok(readme.includes('Covers are chosen on the side, three at a time'));
 });

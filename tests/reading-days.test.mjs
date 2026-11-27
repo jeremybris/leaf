@@ -43,5 +43,5 @@ test('wired: only the Reading now view is drawn this way, with the same section 
   assert.ok(src.includes("else if(state.view==='Reading'){renderReadingByDay(visible);}else if(overview){"), 'the Reading view, and no other, gets the day sections');
   const draw = src.slice(src.indexOf('function daySections'), src.indexOf('function renderAlphabeticalBooks'));
   assert.match(draw, /readingDays\(books,Date\.now\(\),unknownLabel,oldestFirst\)/); assert.match(draw, /daySections\(books,'Earlier'\)/); assert.match(draw, /section\.className='alphabet-section reading-day'/); assert.match(draw, /heading\.textContent=day\.label/); assert.match(draw, /grid\.className='shelf alphabet-book-grid'/);
-  assert.match(read('../README.md'), /- Reading now\. The Reading now tab lists the books being read with the one read most recently first, in a section for each day/);
+  assert.match(read('../docs/DETAILS.md'), /- Reading now\. The Reading now tab lists the books being read with the one read most recently first, in a section for each day/);
 });

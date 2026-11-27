@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { createFullscreenController, controllerFor, isChanging, orientationOf, planSpan, setLog } = require('../src/main/window-span.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const reader = read('../src/renderer/reader.js'), srcjs = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const reader = read('../src/renderer/reader.js'), srcjs = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 const wait = (ms = 30) => new Promise(resolve => setTimeout(resolve, ms));
 
 const display = (id, x, y, width, height) => ({ id, bounds: { x, y, width, height } });

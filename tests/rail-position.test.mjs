@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 
 // The real updateAlphabetPosition against a fake rail and sections.
 function harness({ tops, scrollY = 0, atEnd = false, railTop = 130 }) {

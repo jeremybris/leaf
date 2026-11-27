@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const hostModule = require('../src/main/host-connection.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), preload = read('../src/preload/preload.cjs'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), preload = read('../src/preload/preload.cjs'), readme = read('../docs/DETAILS.md');
 
 // ---------------------------------------------------------------------------------------------------- a host
 const BOOKS = [

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const reader = fs.readFileSync(new URL('../src/renderer/reader.js', import.meta.url), 'utf8'), html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8'), css = fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const reader = fs.readFileSync(new URL('../src/renderer/reader.js', import.meta.url), 'utf8'), html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8'), css = fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../docs/DETAILS.md', import.meta.url), 'utf8');
 const between = (text, from, to) => { const start = text.indexOf(from), end = text.indexOf(to, start); assert.ok(start >= 0 && end > start, 'reader.js no longer contains: ' + from); return text.slice(start, end + to.length); };
 const ANIMATION = "function isAnimation(){return readerLayout==='reading-mode'||readerLayout==='manga-reading-mode';}";
 const AVAILABLE = "function penAvailable(){return currentBook?.format==='PDF'&&!!pdfDoc&&!isAnimation()&&readerRotation===0;}";

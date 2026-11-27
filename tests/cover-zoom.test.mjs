@@ -13,7 +13,7 @@ import { withColors } from './theme-css.mjs';
 const require = createRequire(import.meta.url);
 const uiSettings = require('../src/main/ui-settings.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), css = withColors(read('../src/renderer/style.css')), html = read('../src/renderer/index.html'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), css = withColors(read('../src/renderer/style.css')), html = read('../src/renderer/index.html'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const ruleOf = selector => new RegExp('(?:^|[}\\n])' + escapeRegExp(selector) + '\\{([^}]*)\\}').exec(css)?.[1] ?? null;
 const allRulesOf = selector => [...css.matchAll(new RegExp('(?:^|[}\\n])' + escapeRegExp(selector) + '\\{([^}]*)\\}', 'g'))].map(match => match[1]).join(';');

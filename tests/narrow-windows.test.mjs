@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), editorCss = read('../src/renderer/book-editor.css'), html = read('../src/renderer/index.html'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), editorCss = read('../src/renderer/book-editor.css'), html = read('../src/renderer/index.html'), readme = read('../docs/DETAILS.md');
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const rulesOf = (sheet, selector) => [...sheet.matchAll(new RegExp('(?:^|[}\\n])' + escapeRegExp(selector) + '\\{([^}]*)\\}', 'g'))].map(match => match[1]);
 const zOf = (sheet, selector) => { const values = rulesOf(sheet, selector).map(body => /z-index:\s*(-?\d+)/.exec(body)?.[1]).filter(Boolean).map(Number); return values.at(-1); };

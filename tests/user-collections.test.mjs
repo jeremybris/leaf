@@ -9,7 +9,7 @@ import { collectionView, collectionIdOfView, findCollection, collectionHas, coll
 const require = createRequire(import.meta.url);
 const model = require('../src/main/user-collections.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 let counter = 0; const makeId = () => 'c' + (++counter);
 
 // ---------------------------------------------------------------------------------------------------- the model

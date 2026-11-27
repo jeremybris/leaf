@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { ICO_SIZES, OUTPUTS, decodePng, resize, makeIco } = require('../scripts/make-icons.cjs');
 const bytes = relative => fs.readFileSync(new URL(relative, import.meta.url)), text = relative => bytes(relative).toString('utf8');
-const pkg = JSON.parse(text('../package.json')), html = text('../src/renderer/index.html'), css = text('../src/renderer/style.css'), readme = text('../README.md'), installer = text('../scripts/installer.nsh');
+const pkg = JSON.parse(text('../package.json')), html = text('../src/renderer/index.html'), css = text('../src/renderer/style.css'), readme = text('../docs/DETAILS.md'), installer = text('../scripts/installer.nsh');
 const master = decodePng(bytes('../scripts/icon/leaf-icon.png'));
 
 // reads an .ico with its own parser: [{ size, kind: 'PNG'|'DIB', body, rgba }]

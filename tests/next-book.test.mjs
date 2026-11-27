@@ -7,7 +7,7 @@ import { orderNumber, numbersOf, nextInSeries } from '../src/renderer/collection
 import { shouldGoOn, nextBookAction, PRESS_GAP_MS } from '../src/renderer/next-book.js';
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), readme = read('../README.md');
+const reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), readme = read('../docs/DETAILS.md');
 const book = (id, title, extra = {}) => ({ id, title, filename: title + '.cbz', ...extra });
 const titles = ['Batman 1', 'Batman 2', 'Batman 3', 'Batman 10'], issues = titles.map((title, at) => book('b' + at, title));
 const after = (current, books = issues, split) => nextInSeries(current, books, split);

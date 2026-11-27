@@ -114,7 +114,7 @@ test('a word selected only in part defines the whole word (the text around the s
 });
 
 test('the dictionary comes with the installer and nothing of Wiktionary is left: extraResources, the program file, no download, no settings block, an old data-folder copy taken away, the credit', () => {
-  const pkg = JSON.parse(read('../package.json')), main = read('../src/main/main.cjs'), html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), notices = read('../THIRD-PARTY-NOTICES.md'), readme = read('../README.md'), controls = read('../src/main/controls.cjs');
+  const pkg = JSON.parse(read('../package.json')), main = read('../src/main/main.cjs'), html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js'), notices = read('../THIRD-PARTY-NOTICES.md'), readme = read('../docs/DETAILS.md'), controls = read('../src/main/controls.cjs');
   const bundled = pkg.build.extraResources.find(item => item.from === 'dictionary');
   assert.ok(bundled && bundled.to === 'dictionary' && bundled.filter.includes('leaf-dictionary.dat'), 'build.extraResources carries dictionary/leaf-dictionary.dat to resources/dictionary');
   assert.ok(main.includes("path.join(process.resourcesPath || '', 'dictionary', 'leaf-dictionary.dat')") && main.includes('LEAF_DICTIONARY_BUNDLE') && main.includes("fs.rmSync(path.join(app.getPath('userData'), 'dictionary')"), 'the file of the program; the Wiktionary copy of 1.9.59 is taken away');

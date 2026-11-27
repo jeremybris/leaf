@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const hostCovers = require('../src/main/host-covers.cjs');
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), connection = read('../src/main/host-connection.cjs'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), connection = read('../src/main/host-connection.cjs'), readme = read('../docs/DETAILS.md');
 
 const jpeg = tag => Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.from(String(tag).padEnd(40, '.'))]);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

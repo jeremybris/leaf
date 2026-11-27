@@ -14,7 +14,7 @@ const http = require('../src/main/metadata/http.cjs');
 const { createMetadataMatcher } = require('../src/main/metadata/index.cjs');
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../README.md');
+const html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), src = read('../src/renderer/src.js'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md');
 
 test('the button is at the bottom left of Settings, shown with the Metadata tab, and no longer at the top of the window', () => {
   const topbar = html.slice(html.indexOf('class="topbar"'), html.indexOf('</header>') > 0 ? html.indexOf('</header>') : html.indexOf('<section class="welcome"'));

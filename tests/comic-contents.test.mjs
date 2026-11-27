@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { contentsRunOf, contentsPageScore, extractContentsEntries, attachStackedNumbers, repairOcrNumbers } from '../src/renderer/chapters.js';
 import { artPage, itemsOf } from './helpers/ocr-page.mjs';
 
-const reader = fs.readFileSync(new URL('../src/renderer/reader.js', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const reader = fs.readFileSync(new URL('../src/renderer/reader.js', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../docs/DETAILS.md', import.meta.url), 'utf8');
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/comic-ocr-star-wars.json', import.meta.url), 'utf8'));
 const block = reader.slice(reader.indexOf('// ---- The contents page of a comic ----'), reader.indexOf('async function pdfOutlineRows('));
 // the fixture's pages, and two that no real book at hand gives: artwork with lettering (digits beside words) and a long strip of a webtoon

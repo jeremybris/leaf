@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { trayIconFile, trayIconPng, shouldHideOnClose, createTrayController } = require('../src/main/tray.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), readme = read('../README.md');
+const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), readme = read('../docs/DETAILS.md');
 
 // ---------------------------------------------------------------------------------------------------- the icon
 function decode(png) {

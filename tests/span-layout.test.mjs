@@ -11,7 +11,7 @@ import { cleanMargins, createSpanLayout, watchSpanLayout } from '../src/renderer
 const require = createRequire(import.meta.url);
 const { spanMargins, createFullscreenController, planSpan } = require('../src/main/window-span.cjs');
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const reader = read('../src/renderer/reader.js'), css = read('../src/renderer/style.css'), preload = read('../src/preload/preload.cjs'), readme = read('../README.md');
+const reader = read('../src/renderer/reader.js'), css = read('../src/renderer/style.css'), preload = read('../src/preload/preload.cjs'), readme = read('../docs/DETAILS.md');
 const wait = (ms = 30) => new Promise(resolve => setTimeout(resolve, ms));
 const px = (x, y, width, height) => ({ x, y, width, height });
 

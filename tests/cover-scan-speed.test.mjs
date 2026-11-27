@@ -200,7 +200,7 @@ test('wired in: a cover the cover scan made waits for the write (a picture the p
 
 // ---- the README
 test('the README says how the cover scan works: threads for PDFs and what stays with the window, no animation frames, the cards in one pass, the library file once a second, six requests at a time', () => {
-  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = fs.readFileSync(new URL('../docs/DETAILS.md', import.meta.url), 'utf8');
   assert.match(readme, /### The cover scan/);
   assert.match(readme, /The first page of a PDF is painted on threads of their own \(src\/renderer\/pdf-cover-pool\.js, pdf-cover-worker\.js\): two at least and eight at most, two cores' worth of the computer always left over/);
   assert.match(readme, /a PDF of 1 GiB or more, a page that asks for an SVG filter \(a soft mask, a transfer function/);

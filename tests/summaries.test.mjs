@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pageRangeFor, pagesLabel, summaryTitle, summaryHtml, roughWordCount, paragraphsFromLines } from '../src/renderer/summary-text.js';
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
-const html = read('../src/renderer/index.html'), reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), main = read('../src/main/main.cjs'), readme = read('../README.md'), pkg = JSON.parse(read('../package.json'));
+const html = read('../src/renderer/index.html'), reader = read('../src/renderer/reader.js'), src = read('../src/renderer/src.js'), css = read('../src/renderer/style.css'), main = read('../src/main/main.cjs'), readme = read('../docs/DETAILS.md'), pkg = JSON.parse(read('../package.json'));
 
 test('the ⓘ (an i in a circle) sits directly to the right of the title, and opens a menu of Summarize Page, Section and Chapter, in that order', () => {
   const row = html.slice(html.indexOf('<div class="reader-title-row">'), html.indexOf('<div class="reader-chapter"'));

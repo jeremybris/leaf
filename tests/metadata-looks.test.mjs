@@ -125,7 +125,7 @@ test('the later look gives the result that one look at every source would give',
   lanes.done(); single.done();
 });
 test('wired: the settings carry the choice about the shops, the window tells the later look, and the README names both looks', () => {
-  const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), readme = read('../README.md');
+  const main = read('../src/main/main.cjs'), src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), readme = read('../docs/DETAILS.md');
   assert.ok(main.includes("allShops: true") && main.includes("allShops: typeof given.allShops === 'boolean' ? given.allShops : base.allShops"));
   assert.ok(src.includes("allShops:$('metadata-all-shops').checked") && html.includes('id="metadata-all-shops"'));
   assert.ok(src.includes('Adding ratings and details from the shops'), 'the status bar says what the later look is');

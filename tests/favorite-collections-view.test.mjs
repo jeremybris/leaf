@@ -10,7 +10,7 @@ import * as filtersModule from '../src/renderer/filters.js';
 import { scopeRoot } from '../src/renderer/view-scope.js';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
-const src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../README.md');
+const src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
 
 // ---------------------------------------------------------------------------------------------------- the rules
 test('favorite collections: the keys the computer sends, series and collections of the person\'s apart', () => {
