@@ -24,7 +24,7 @@ export function outputName(names) {
 export const baseName = name => String(name || '').replace(/(.)\.[^.\\/]{1,10}$/, '$1').trim() || 'PDF';   // (a name that is only an extension, like .hidden, is kept whole)
 
 const BACKGROUNDS = { white: null, cream: [0.99, 0.97, 0.9], gray: [0.93, 0.93, 0.93], blue: [0.9, 0.94, 0.99] };
-export const BLANK_COLORS = [['white', 'White'], ['cream', 'Cream'], ['gray', 'Light gray'], ['blue', 'Light blue']];
+export const BLANK_COLORS = [['white', 'White'], ['cream', 'Cream'], ['gray', 'Light Gray'], ['blue', 'Light Blue']];
 // Blank pages: count pages of the size, in one color. -> the PDF as bytes
 export async function blankPdf({ paper, orientation, widthMm, heightMm, count = 1, color = 'white' } = {}) {
   const pages = Math.round(Number(count)); if (!(pages >= 1 && pages <= MAX_BLANK_PAGES)) throw new Error('The number of pages must be from 1 to ' + MAX_BLANK_PAGES + '.');
@@ -56,15 +56,15 @@ export async function mergePdfs(list) {
   for (const item of list) {
     let doc;
     try { doc = await C.PDFDocument.load(item.bytes, { updateMetadata: false }); }
-    catch (error) { throw new Error('“' + item.name + '” ' + ((C.EncryptedPDFError && error instanceof C.EncryptedPDFError) || /encrypted/i.test(String(error?.message)) ? 'is protected: Unlock PDF takes the protection away.' : 'cannot be read (' + String(error?.message || 'it may be damaged').slice(0, 80) + '). Repair PDF may be able to read it.')); }
+    catch (error) { throw new Error('"' + item.name + '" ' + ((C.EncryptedPDFError && error instanceof C.EncryptedPDFError) || /encrypted/i.test(String(error?.message)) ? 'is protected: Unlock PDF takes the protection away.' : 'cannot be read (' + String(error?.message || 'it may be damaged').slice(0, 80) + '). Repair PDF may be able to read it.')); }
     const declared = doc.catalog.lookupMaybe(C.PDFName.of('Pages'), C.PDFDict)?.lookupMaybe(C.PDFName.of('Count'), C.PDFNumber)?.asNumber();
-    if (declared !== undefined && declared !== doc.getPageCount()) throw new Error('“' + item.name + '” has a damaged page list (' + doc.getPageCount() + ' of ' + declared + ' pages found). Repair PDF may be able to read it.');
+    if (declared !== undefined && declared !== doc.getPageCount()) throw new Error('"' + item.name + '" has a damaged page list (' + doc.getPageCount() + ' of ' + declared + ' pages found). Repair PDF may be able to read it.');
     const sourcePages = doc.getPages(), index = new Map(sourcePages.map((page, number) => [page.ref.tag, number]));
     eachLink(doc, sourcePages, (array, target) => { const number = index.get(target.tag); if (number === undefined) return false; array.set(0, C.PDFNumber.of(number)); return true; });   // (the page a link goes to is a page number until the pages are copied)
     const copied = await out.copyPages(doc, doc.getPageIndices());
     eachLink(out, copied, (array, target) => { const page = copied[target]; if (!page) return false; array.set(0, page.ref); return true; }, true);
     for (const page of copied) out.addPage(page); pages += copied.length;
-    if (doc.catalog.has(C.PDFName.of('Outlines'))) notes.push('The bookmarks of “' + item.name + '” are not carried over.');
+    if (doc.catalog.has(C.PDFName.of('Outlines'))) notes.push('The bookmarks of "' + item.name + '" are not carried over.');
   }
   if (!pages) throw new Error('There are no pages to put together.');
   out.setProducer('Leaf Book Library'); return { bytes: await out.save(), pages, notes };
@@ -86,7 +86,7 @@ export async function browserMeasure(bytes) {   // the width and height of a pic
 export async function picturesToPdf(files, { paper = 'A4', orientation = 'auto', marginMm = 10, dpi = 150, title = '' } = {}, { decode = browserDecode, measure = browserMeasure } = {}) {
   if (!files.length) throw new Error('There are no pictures.');
   const margin = Math.max(0, Math.min(60, Number(marginMm) || 0)) * MM, perInch = Math.max(24, Math.min(1200, Number(dpi) || 150)), fit = paper === 'fit';
-  const dims = []; if (fit || orientation === 'auto') for (const file of files) { try { dims.push(await measure(file.bytes, file.name)); } catch (error) { throw new Error('The picture “' + file.name + '” could not be read' + (error?.message ? ' (' + error.message + ')' : '') + '.'); } }
+  const dims = []; if (fit || orientation === 'auto') for (const file of files) { try { dims.push(await measure(file.bytes, file.name)); } catch (error) { throw new Error('The picture "' + file.name + '" could not be read' + (error?.message ? ' (' + error.message + ')' : '') + '.'); } }
   const sizes = index => {
     if (fit) return { width: Math.max(24, dims[index].width * 72 / perInch + 2 * margin), height: Math.max(24, dims[index].height * 72 / perInch + 2 * margin) };
     const shape = orientation === 'auto' ? (dims[index].width > dims[index].height ? 'landscape' : 'portrait') : orientation;

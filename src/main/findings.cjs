@@ -41,11 +41,11 @@ function createFindings({ dir, log = () => {} } = {}) {
   const slot = (id, kind, page) => id + '|' + kind + '|' + (page === null || page === undefined ? '' : String(page));
   const folder = (id, kind) => path.join(dir, safeName(id), safeName(kind));
   const fileFor = (id, kind, page, ext = 'json') => path.join(folder(id, kind), (page === null || page === undefined ? '_' : safeName(page)) + '.' + ext);
-  // (a name of its own: two windows may tell the same finding at once; a folder let go between the mkdir and the write - Settings emptying the caches while the worker saves - is made again: twice at most)
+  // (a name of its own: two windows may tell the same finding at once; a folder let go between the mkdir and the write - Settings emptying the caches while the worker saves - is made again: six times at most, each wait twice the last - on Windows a folder that is being let go refuses for longer than two short waits)
   async function writeFile(file, data) {
     for (let attempt = 0; ; attempt++) {
       try { await fsp.mkdir(path.dirname(file), { recursive: true }); const temp = file + '.' + crypto.randomBytes(4).toString('hex') + '.part'; await fsp.writeFile(temp, data); await fsp.rename(temp, file); return; }
-      catch (error) { if (attempt >= 2 || !['ENOENT', 'ENOTEMPTY', 'EBUSY', 'EPERM'].includes(error && error.code)) throw error; await new Promise(resolve => setTimeout(resolve, 25)); }
+      catch (error) { if (attempt >= 6 || !['ENOENT', 'ENOTEMPTY', 'EBUSY', 'EPERM', 'EACCES'].includes(error && error.code)) throw error; await new Promise(resolve => setTimeout(resolve, 25 * 2 ** attempt)); }
     }
   }
   function wake(id, kind, page, found) { const key = slot(id, kind, page), list = waiters.get(key); if (!list) return; waiters.delete(key); for (const resolve of list) { try { resolve(found); } catch {} } }

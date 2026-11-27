@@ -31,7 +31,7 @@ test('the two settings that choose a default layout list the very same layouts w
   assert.deepEqual(optionsOf('default-reading-layout').map(option => [option.value, option.label]), EXPECTED.filter(([value]) => !value.startsWith('manga') && !['manga'].includes(value) && value !== 'manga-offset'), 'Settings: default reading orientation (not Manga)');
   assert.deepEqual(optionsOf('default-manga-layout').map(option => [option.value, option.label]), EXPECTED.filter(([value]) => value.startsWith('manga')), 'Settings: default reading orientation for new Manga books');
   const library = optionsOf('library-root-default-layout');
-  assert.deepEqual(library[0], { value: '', hidden: false, label: 'Use global default and Manga folder rule' });
+  assert.deepEqual(library[0], { value: '', hidden: false, label: 'Use Global Default and Manga Folder Rule' });
   assert.deepEqual(library.slice(1).map(option => [option.value, option.label]), EXPECTED, 'Edit library: default reading orientation');
 });
 

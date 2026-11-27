@@ -47,7 +47,7 @@ test('chapters: the one a position is in; the previous one restarts the chapter 
 
 test('speed: steps of 0.05 between 0.5 and 3; the settings kept are checked (a skip that is not one of the choices is the default)', () => {
   assert.equal(stepSpeed(1, 1), 1.05); assert.equal(stepSpeed(1.95, 1), 2); assert.equal(stepSpeed(0.5, -1), SPEED_MIN); assert.equal(stepSpeed(3, 1), SPEED_MAX); assert.equal(stepSpeed(1.1, 1), 1.15, 'no drift in the decimals');
-  assert.equal(formatSpeed(1.25), '1.25x'); assert.equal(formatSpeed(2), '2x');
+  assert.equal(formatSpeed(1.25), '1.25×'); assert.equal(formatSpeed(2), '2×');
   const storage = { getItem: key => (key === SETTINGS_KEY ? JSON.stringify({ speed: 9, volume: 0.4, skipBack: 7, skipForward: 60 }) : null) };
   assert.deepEqual(loadSettings(storage), { speed: SPEED_MAX, volume: 0.4, skipBack: 10, skipForward: 60 });
   assert.deepEqual(loadSettings({ getItem: () => 'not json' }), DEFAULT_SETTINGS); assert.deepEqual(loadSettings(null), DEFAULT_SETTINGS);

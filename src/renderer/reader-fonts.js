@@ -31,8 +31,8 @@ export function fontFaceCss(value, base = '') {
 export function fillFontSelect(select, doc = globalThis.document, base = globalThis.location?.origin || '') {
   const existing = new Set([...select.options].map(option => option.value));
   const group = (label, entries) => { const holder = doc.createElement('optgroup'); holder.label = label; for (const [value, name] of entries) { if (existing.has(value)) continue; const option = doc.createElement('option'); option.value = value; option.textContent = name; option.style.fontFamily = value; holder.appendChild(option); existing.add(value); } return holder; };
-  select.appendChild(group('More fonts of this computer', SYSTEM_FONTS));
-  select.appendChild(group('Fonts that come with Leaf', BUNDLED_FONTS.map(font => [fontValue(font), font.family])));
+  select.appendChild(group('More Fonts of This Computer', SYSTEM_FONTS));
+  select.appendChild(group('Fonts That Come With Leaf', BUNDLED_FONTS.map(font => [fontValue(font), font.family])));
   let previews = doc.getElementById('leaf-font-previews');
   if (!previews) { previews = doc.createElement('style'); previews.id = 'leaf-font-previews'; doc.head.appendChild(previews); }
   previews.textContent = BUNDLED_FONTS.map(font => fontFaceCss(fontValue(font), base)).join('\n');

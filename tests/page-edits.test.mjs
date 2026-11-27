@@ -129,7 +129,7 @@ test('wired in the save: Yes puts the changed book (and a pen marking or turn ma
   assert.ok(reader.includes("note.textContent=edited?'Saving the changes\u2026':'Saving a copy with your pen markings"));
   assert.ok(html.includes('<p class="ink-dialog-text" id="ink-dialog-text">Do you want to save the changes?</p>'), 'the question as asked for');
   assert.ok(reader.includes("closePageOrganizer(true);\n  readerGeneration++;"), 'the window for the pages goes when the book does');
-  assert.ok(src.includes("window.leaf?.onPageEdit?.(kind=>{startPageEdit(kind,showMessage);});") && src.includes("import { startPageEdit, runPageTool, openBookId } from './reader.js';"));
+  assert.ok(src.includes("window.leaf?.onPageEdit?.(kind=>{startPageEdit(kind,showMessage);});") && src.includes("const startPageEdit=(...args)=>withReader(reader=>reader.startPageEdit(...args));"));
   assert.ok(reader.includes("rotatingBook=true;try{await openReader(made);}finally{rotatingBook=false;}"), 'the window is left as it is when the changed book is opened (no fullscreen again)');
   assert.ok(reader.includes("if(pdfInk.hasStrokes()){toast('Save or take away the pen markings before changing the pages.');return;}"), 'pen markings are by page of the book as it is now');
 });

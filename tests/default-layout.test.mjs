@@ -28,7 +28,7 @@ test('the default is "1 Page - Fit Both"; a library file of an earlier Leaf that
 
 test('wired: the library starts with it, writes the revision with the default, answers with it, and reads the saved one through the module', () => {
   assert.ok(main.includes("const defaultLayout = require('./default-layout.cjs');") && main.includes('defaultReadingLayout = defaultLayout.DEFAULT_LAYOUT, defaultMangaLayout = defaultLayout.DEFAULT_MANGA_LAYOUT, deletedLibraryCaches = {},'), 'the library starts with the default');
-  assert.ok(main.includes('libraryDefaultLayouts, defaultReadingLayout, defaultMangaLayout, defaultLayoutRevision: defaultLayout.LAYOUT_REVISION, deletedLibraryCaches,'), 'the file says under which revision the default was written');
+  assert.ok(main.includes('libraryDefaultLayouts, defaultReadingLayout, defaultMangaLayout, defaultLayoutRevision: defaultLayout.LAYOUT_REVISION, addedFiles, deletedLibraryCaches,'), 'the file says under which revision the default was written');
   assert.ok(main.includes('defaultReadingLayout: local ? defaultReadingLayout : defaultLayout.DEFAULT_LAYOUT, defaultMangaLayout: local ? defaultMangaLayout : defaultLayout.DEFAULT_MANGA_LAYOUT,'), 'what another computer is told');
   assert.ok(main.includes('defaultReadingLayout = defaultLayout.savedDefaultLayout(saved, defaultLayoutChoices); defaultMangaLayout = defaultLayout.savedMangaLayout(saved, defaultLayoutChoices);'), 'the saved one is read through the module');
   assert.ok(!main.includes("'single-height'") || !/defaultReadingLayout[^;]{0,80}'single-height'/.test(main), 'no default of main.cjs is the old one any more');

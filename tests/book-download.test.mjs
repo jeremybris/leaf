@@ -93,7 +93,7 @@ const line = text => { const at = main.indexOf(text); assert.ok(at >= 0, text); 
 function library({ roots = true, hostBooks, trashFails = false, linkFails = '', rmFails = false } = {}) {
   const base = temp(), root = path.join(base, 'Books'), bin = path.join(base, 'bin'); fs.mkdirSync(root, { recursive: true }); fs.mkdirSync(bin);
   const log = { downloads: [], progress: [], persisted: 0, scans: 0, trashed: [], toldHost: [], refreshes: 0 };
-  const supported = new Set(['.pdf', '.epub', '.cbz', '.cbr']);
+  const supported = new Set(['.pdf', '.epub', '.cbz', '.cbr', '.png']);
   const hostBook = { id: 'hdddddddddddddddddddd', hostId: 'dddddddddddddddddddd', remote: true, title: 'Dune', author: 'Frank Herbert', filename: 'Dune.pdf', format: 'PDF', bytes: 12, genres: ['SF'], progress: { value: 0.25, page: 20, updatedAt: 5 }, favorite: false, pageCount: 80, hostName: 'Host' };
   const hosts = hostBooks || [hostBook];
   const state = { catalog: [], libraryPaths: roots ? [root] : [], remoteFavorites: new Set(), userCollections: [], excluded: new Set(), failDownload: null, name: 'Library on HOST', hostList: hosts, connected: true };
@@ -104,7 +104,7 @@ function library({ roots = true, hostBooks, trashFails = false, linkFails = '', 
   };
   const body = [
     "const fileGone = error => error?.code === 'ENOENT' || error?.code === 'ENOTDIR';", cut('fileMayExist'), cut('existingMarkedUpCopies'), cut('localCopyFiles'), cut('removeLocalCopies'), cut('reconcileMarkedUpCopies'),
-    line('const downloadsRunning = new Set();'), line('const pendingCopies = new Map();'), line('const WINDOWS_RESERVED ='), cut('safeName'), line('const hostNameNow ='), line('const copyOfThisHost ='), cut('hostBooksShown'), cut('giveBackToHost'), cut('sendBackProgress'), cut('downloadHostBook'),
+    line('const downloadsRunning = new Set();'), line('const pendingCopies = new Map();'), line('const WINDOWS_RESERVED ='), cut('safeName'), line('const hostNameNow ='), line('const copyOfThisHost ='), cut('hostBooksShown'), cut('giveBackToHost'), cut('sendBackProgress'), cut('downloadHostBook'), cut('keepHostMarkedUpCopy'),
     'let catalog = state.catalog; const libraryPaths = state.libraryPaths, remoteFavorites = state.remoteFavorites, userCollections = state.userCollections, excludedBookIds = state.excluded;',
     // the scan: gives a record that was just written the rest of what a scan makes of a file, and forgets the records whose file is gone
     'const idFor = file => crypto.createHash("sha1").update(file.toLowerCase()).digest("hex").slice(0, 20); const coverPathFor = id => path.join(root, "covers", id + ".jpg");',
@@ -113,7 +113,7 @@ function library({ roots = true, hostBooks, trashFails = false, linkFails = '', 
     'async function scanLibrary() { log.scans++; if (state.loseCatalogBeforeScan) { catalog = []; state.loseCatalogBeforeScan = false; } const next = []; for (const rootDir of libraryPaths.filter(item => fs.existsSync(item))) for (const full of listFiles(rootDir)) { if (!supported.has(path.extname(full).toLowerCase()) || excludedBookIds.has(idFor(full))) continue; const old = catalog.find(book => book.path === full) || pendingCopies.get(full); next.push({ id: idFor(full), filename: path.basename(full), format: path.extname(full).slice(1).toUpperCase(), title: path.basename(full), progress: { value: 0, locator: null, page: 1 }, ...(old || {}), path: full }); } catalog = next; for (const book of next) pendingCopies.delete(book.path); state.catalog = catalog; }',
     'const libraryReply = () => ({ books: catalog.concat(hostBooksShown()) }); const persist = () => { log.persisted++; };',
     'const shell = { trashItem: async file => { if (trashFails) throw new Error("no bin"); log.trashed.push(file); fs.renameSync(file, path.join(bin, path.basename(file))); } };',
-    'return { downloadHostBook, hostBooksShown, removeLocalCopies, reconcileMarkedUpCopies, giveBackToHost, safeName, getCatalog: () => catalog, downloadsRunning, pendingCopies };',
+    'return { downloadHostBook, keepHostMarkedUpCopy, hostBooksShown, removeLocalCopies, reconcileMarkedUpCopies, giveBackToHost, safeName, getCatalog: () => catalog, downloadsRunning, pendingCopies };',
   ].join('\n');
   const fspUsed = { ...fs.promises, async statfs(dir) { return state.space || fs.promises.statfs(dir); }, async link(from, to) { if (linkFails) throw Object.assign(new Error('no links here'), { code: linkFails }); return fs.promises.link(from, to); }, async rm(file, options) { if (rmFails && /\.part$/.test(file)) throw Object.assign(new Error('busy'), { code: 'EBUSY' }); return fs.promises.rm(file, options); } };
   const api = new Function('fs', 'fsp', 'path', 'crypto', 'supported', 'hostConn', 'markedUp', 'annotationCopies', 'userCollectionsModel', 'state', 'log', 'root', 'bin', 'trashFails', 'console', 'bookMetadata', body)(fs, fspUsed, path, crypto, supported, hostConn, markedUp, { copyFiles: file => [file] }, userCollectionsModel, state, log, root, bin, trashFails, { error() {}, warn() {} }, createRequire(import.meta.url)('../src/main/book-metadata.cjs'));
@@ -390,4 +390,39 @@ test('a name taken while the book was coming gets the next number and the other 
 
 test('the window is told how far the download has come, at most a few times a second, and always at the end', () => {
   assert.ok(main.includes("let last = 0; const report = (received, total) => { const now = Date.now(); if (now - last < 400 && received !== total) return; last = now; try { event.sender.send('leaf:download-progress', { id: String(id), received, total }); } catch {} }; return downloadHostBook(String(id), report);"));
+});
+
+// ---------------------------------------------------------------------------------------------------- 2.0.1: the marked up copy of a streamed book
+test('2.0.1: the marked up copy of a book read from the shared library is kept on this computer, in the folder of downloads, and stands in for the streamed book; nothing is sent to the host', async () => {
+  const lib = library(), pdf = Buffer.from('%PDF-1.7\n' + 'x'.repeat(80));
+  try {
+    const kept = await lib.keepHostMarkedUpCopy('hdddddddddddddddddddd', pdf, '');
+    assert.equal(kept.ok, true, JSON.stringify(kept)); assert.equal(kept.folder, lib.at('Downloaded from Library on HOST'), 'in the first library folder of this computer'); assert.equal(kept.name, 'Dune (with pen markings).pdf');
+    assert.equal(fs.readdirSync(kept.folder).join(), 'Dune (with pen markings).pdf', 'no temporary file is left'); assert.ok(fs.readFileSync(path.join(kept.folder, kept.name)).equals(pdf), 'the bytes the reader wrote');
+    assert.equal(lib.log.downloads.length, 0, 'the host\'s file is not fetched'); assert.deepEqual(lib.log.toldHost, [], 'and the host is told nothing');
+    const [copy] = lib.getCatalog(); assert.equal(copy.id, kept.id); assert.deepEqual(copy.downloadedFrom, { id: 'dddddddddddddddddddd', name: 'Library on HOST', folder: '' }, 'it knows which book of the host it is');
+    assert.equal(copy.title, 'Dune'); assert.equal(copy.author, 'Frank Herbert'); assert.deepEqual(copy.progress, { value: 0.25, page: 20, updatedAt: 5 }, 'the page the book was at'); assert.equal(copy.pageCount, 80);
+    assert.equal(lib.hostBooksShown().length, 0, 'the streamed book is left out of the list while the copy is here'); assert.ok(lib.log.scans === 1 && lib.log.persisted >= 1);
+    const second = await lib.keepHostMarkedUpCopy('hdddddddddddddddddddd', pdf, ''); assert.equal(second.ok, true); assert.equal(second.name, 'Dune (with pen markings 2).pdf', 'a second copy gets a number and the first is not touched');
+    assert.ok(fs.readFileSync(path.join(kept.folder, kept.name)).equals(pdf));
+  } finally { lib.done(); }
+});
+
+test('2.0.1: what cannot be kept says why and leaves nothing behind: not a PDF, a book that is not the host\'s, no library folder, a kind that has no markings; a turned picture is kept as a picture', async () => {
+  const lib = library(), pdf = Buffer.from('%PDF-1.7\n' + 'x'.repeat(80));
+  try {
+    assert.deepEqual(await lib.keepHostMarkedUpCopy('hdddddddddddddddddddd', Buffer.from('<html>' + 'x'.repeat(80)), ''), { ok: false, status: 400, error: 'The markings did not arrive as a PDF.' });
+    assert.equal((await lib.keepHostMarkedUpCopy('heeeeeeeeeeeeeeeeeeee', pdf, '')).status, 409, 'not a book of the connected host');
+    assert.ok(!fs.existsSync(lib.at('Downloaded from Library on HOST')), 'nothing was written');
+  } finally { lib.done(); }
+  const bare = library({ roots: false });
+  try { const answer = await bare.keepHostMarkedUpCopy('hdddddddddddddddddddd', pdf, ''); assert.equal(answer.ok, false); assert.match(answer.error, /Add a library folder first/); } finally { bare.done(); }
+  const epub = library({ hostBooks: [{ id: 'hdddddddddddddddddddd', hostId: 'dddddddddddddddddddd', remote: true, title: 'Novel', filename: 'Novel.epub', format: 'EPUB' }] });
+  try { assert.equal((await epub.keepHostMarkedUpCopy('hdddddddddddddddddddd', pdf, '')).error, 'Markings can only be saved for PDF books and pictures.'); } finally { epub.done(); }
+  const picture = library({ hostBooks: [{ id: 'hdddddddddddddddddddd', hostId: 'dddddddddddddddddddd', remote: true, title: 'Map', filename: 'Map.bmp', format: 'BMP' }] });
+  try {
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(40)]);
+    assert.equal((await picture.keepHostMarkedUpCopy('hdddddddddddddddddddd', png, 'jpg')).error, 'The turned picture did not arrive as a picture.', 'the bytes are not what the name says');
+    const kept = await picture.keepHostMarkedUpCopy('hdddddddddddddddddddd', png, 'png'); assert.equal(kept.ok, true, JSON.stringify(kept)); assert.equal(kept.name, 'Map (with pen markings).png');
+  } finally { picture.done(); }
 });

@@ -22,7 +22,7 @@ function functionSource(name) {
 function harness({ catalog = [], looseBooks = new Map(), last = null, existing = null, appWindow = true, persistFails = false, openRequest = async asked => (asked.error ? { error: asked.error } : { book: { id: 'asked', path: asked.file } }) } = {}) {
   const log = { persisted: 0, warned: [] };
   const win = {}, other = {}, appWindows = new Set(appWindow ? [win] : []);
-  const code = 'let lastReading = init, hostResume = null;\nconst foreignCopyById = () => null;\n' + ['setLastReading', 'readingChanged', 'resumeRequest', 'startupRequests', 'cleanProgress', 'saveProgressNow', 'applyProgress', 'catalogBook', 'bookById', 'cancelHostResume'].map(functionSource).join('\n')
+  const code = 'let lastReading = init, hostResume = null;\nconst foreignCopyById = () => null, keepAwake = { reading() {} };\n' + ['setLastReading', 'readingChanged', 'resumeRequest', 'startupRequests', 'cleanProgress', 'saveProgressNow', 'applyProgress', 'catalogBook', 'bookById', 'cancelHostResume'].map(functionSource).join('\n')
     + '\nreturn { setLastReading, readingChanged, resumeRequest, startupRequests, cleanProgress, saveProgressNow, applyProgress, bookById, last: () => lastReading };';
   const api = new Function('BrowserWindow', 'appWindows', 'persist', 'fileMayExist', 'catalog', 'looseBooks', 'pageEditBooks', 'localRequest', 'buildOpenRequest', 'hostConn', 'init', 'Date', 'console', 'readState', code)(
     { fromWebContents: contents => (contents === win ? win : contents === other ? other : null) }, appWindows, () => { if (persistFails) throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' }); log.persisted++; }, file => (existing ? existing.has(file) : true), catalog, looseBooks, { get: () => undefined }, req => !req || req.local !== false, openRequest, { hasBook: () => false, publicState: () => ({ url: '' }) }, last, { now: () => 4242 }, { warn: (...args) => log.warned.push(args[0]) }, require('../src/main/read-state.cjs'));
@@ -121,15 +121,15 @@ test('wired: lastReading is saved and loaded, dropped when its book is removed, 
   assert.match(main, /openedFiles: \[\.\.\.looseBooks\.values\(\)\], lastReading, minimizeToTray, useGpu, autoColorize \}/); assert.match(main, /lastReading = saved\.lastReading && typeof saved\.lastReading\.id === 'string' \? \(typeof saved\.lastReading\.host === 'string' && saved\.lastReading\.host \? \{ id: saved\.lastReading\.id, host: saved\.lastReading\.host \} : \{ id: saved\.lastReading\.id \}\) : null;/);
   assert.match(main, /excludedBookIds\.add\(book\.id\); userCollectionsModel\.dropBook\(userCollections, book\.id\); if \(lastReading\?\.id === book\.id\) lastReading = null; persist\(\);/, '"Remove from library" forgets it');
   assert.match(main, /ipcMain\.on\('leaf:reading', readingChanged\); ipcMain\.on\('leaf:quit-app', quitFromReader\); ipcMain\.on\('leaf:rotatable', rotatableChanged\); ipcMain\.on\('leaf:save-progress-sync', saveProgressNow\);/);
-  assert.match(main, /openRequests\.pending\.push\(\.\.\.await startupRequests\(asked\)\);\n  registerPrintingHandlers\(\);\n  hostConn\.start\(\);[^\n]*\n  createWindow\(\);/);
+  assert.match(main, /openRequests\.pending\.push\(\.\.\.await startupRequests\(asked\)\);\n  registerPrintingHandlers\(\);\n  hostConn\.start\(\);[^\n]*\n  const firstWindow = createWindow\(\{ hidden: backgroundStart \}\);/);
   assert.match(main, /const asked = openFiles\.pickFile\(process\.argv,/, 'the command line is read first: Explorer\'s book overrides');
 });
 
 test('a window\'s first page keeps what the last start left (the reader is about to reopen); a page that loads again (reload) has no reader open any more', () => {
   const calls = [], menus = [], listeners = {}, appWindows = new Set(), openRequests = { pending: [], ready: new WeakSet() };
   class FakeWindow { constructor() { this.webContents = { setWindowOpenHandler() {}, on: (name, fn) => { listeners[name] = fn; } }; } loadURL() {} on() {} }
-  const create = new Function('BrowserWindow', 'path', '__dirname', 'watchMinimumSize', 'require', 'appWindows', 'openRequests', 'openFiles', 'shell', 'origin', 'pagesLoaded', 'setLastReading', 'convertService', 'hidePageItems', functionSource('createWindow') + '\nreturn createWindow;')(
-    FakeWindow, path, 'X:\\app', () => {}, () => ({ screen: {} }), appWindows, openRequests, require('../src/main/open-files.cjs'), { openExternal() {} }, 'http://127.0.0.1:1', new WeakSet(), id => calls.push(id), { cancel() {} }, () => menus.push('plain'));
+  const create = new Function('BrowserWindow', 'path', '__dirname', 'watchMinimumSize', 'require', 'appWindows', 'openRequests', 'openFiles', 'shell', 'origin', 'pagesLoaded', 'setLastReading', 'convertService', 'hidePageItems', 'keepAwake', functionSource('createWindow') + '\nreturn createWindow;')(
+    FakeWindow, path, 'X:\\app', () => {}, () => ({ screen: {}, watch() {} }), appWindows, openRequests, require('../src/main/open-files.cjs'), { openExternal() {} }, 'http://127.0.0.1:1', new WeakSet(), id => calls.push(id), { cancel() {} }, () => menus.push('plain'), { reading() {}, hidden() {}, forget() {} });   // (require: './titlebar.cjs' is asked for watch (1.9.65), 'electron' for screen; keepAwake: 1.9.67)
   create(); const page = { isMainFrame: true, isSameDocument: false };
   listeners['did-start-navigation'](page); assert.deepEqual(calls, [], 'the first load');
   listeners['did-start-navigation']({ isMainFrame: false, isSameDocument: false }); listeners['did-start-navigation']({ isMainFrame: true, isSameDocument: true }); assert.deepEqual(calls, [], 'a frame, or a change of address inside the page');
@@ -260,5 +260,5 @@ test('the README explains starting where you stopped, and the README names the i
   assert.match(readme, /replaces it: that book opens, and it is the one Leaf will reopen next time/);
   assert.match(readme, /Pen markings that were not saved when the window was closed are not kept/);
   assert.match(readme, /A book that is still loading when Leaf is closed counts as open; a book that failed to load is not reopened, and neither is a book that crashed the page\./);
-  assert.match(readme, new RegExp('Leaf Book Library Setup ' + pkg.version.replace(/\./g, '\\.') + '\\.exe')); assert.match(pkg.version, /^1\.\d+\.\d+$/);
+  assert.match(readme, new RegExp('Leaf Book Library Setup ' + pkg.version.replace(/\./g, '\\.') + '\\.exe')); assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 });

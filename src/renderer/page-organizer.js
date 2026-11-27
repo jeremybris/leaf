@@ -6,7 +6,7 @@ const THUMB_JOBS = 2;
 const INTRO = {
   delete: 'Click the pages to delete, or type their numbers. The pages after them move down to fill the gap.',
   move: 'Choose the pages to move, then the page they go in front of. The pages you move keep the order they have now; the pages between move up to fill the gap.',
-  insert: 'Each picture becomes a page. Choose where they go: type the page they go in front of (or “end”), or click a page. The pages after them move up.'
+  insert: 'Each picture becomes a page. Choose where they go: type the page they go in front of (or "end"), or click a page. The pages after them move up.'
 };
 
 export function createPageOrganizer({ $, document: doc = document }) {
@@ -28,13 +28,13 @@ export function createPageOrganizer({ $, document: doc = document }) {
     s.change = null;
     if (!error) {
       if (s.kind === 'insert') {
-        if (s.before === null) text = 'Now choose where they go: type the page they go in front of (or “end”) in the box, or click a page.';
+        if (s.before === null) text = 'Now choose where they go: type the page they go in front of (or "end") in the box, or click a page.';
         else { const plan = insertPlan(s.total, s.pictures.length, s.before); if (plan.error) error = plan.error; else { text = describeInsert(s.pictures.length, s.total, plan.before); s.change = { kind: 'insert', order: [], pages: plan.pages, before: plan.before, after: plan.after, total: plan.total }; } }
       } else if (!s.selected.size) text = s.kind === 'delete' ? 'Choose the pages to delete.' : 'Choose the pages to move.';
       else if (s.kind === 'delete') {
         const result = deleteOrder(s.total, [...s.selected]);
         if (result.error) error = result.error; else { text = describeChange('delete', result.order, s.total, result.pages); s.change = { kind: 'delete', order: result.order, pages: result.pages, before: 0 }; }
-      } else if (s.before === null) text = 'Now choose where they go: type the page they go in front of (or “end”) in the second box, or choose “the page they go in front of” above and click the page.';
+      } else if (s.before === null) text = 'Now choose where they go: type the page they go in front of (or "end") in the second box, or choose "the page they go in front of" above and click the page.';
       else {
         const result = moveOrder(s.total, [...s.selected], s.before);
         if (result.error) error = result.error; else { text = describeChange('move', result.order, s.total, result.pages, result.before); s.change = { kind: 'move', order: result.order, pages: result.pages, before: result.before }; }
@@ -124,12 +124,12 @@ export function createPageOrganizer({ $, document: doc = document }) {
     const s = state = { kind: kind === 'move' || kind === 'insert' ? kind : 'delete', total, thumbnail: options.thumbnail, apply: options.apply, pictures: Array.isArray(options.pictures) ? options.pictures.map(String) : [], selected: new Set(), before: null, pick: kind === 'insert' ? 'place' : 'pages', anchor: 0, fieldError: '', beforeError: '', change: null, busy: false, tiles: new Map(), queue: [], running: 0, observer: null, previous: doc.activeElement };
     const move = s.kind === 'move', insert = s.kind === 'insert', placing = move || insert;
     $('pages-heading').textContent = insert ? 'Insert Pages' : move ? 'Move Pages' : 'Delete Pages'; $('pages-intro').textContent = INTRO[s.kind];
-    $('pages-pages-label').textContent = move ? 'Pages to move' : 'Pages to delete';
+    $('pages-pages-label').textContent = move ? 'Pages to Move' : 'Pages to Delete';
     $('pages-fields').classList.toggle('is-move', move); $('pages-pages-field').hidden = insert; $('pages-before-field').hidden = !placing; $('pages-pick').hidden = !move;
-    $('pages-before').setAttribute('aria-label', insert ? 'The page the pictures go in front of' : 'The page the moved pages go in front of');
+    $('pages-before').setAttribute('aria-label', insert ? 'The Page the Pictures Go in Front Of' : 'The Page the Moved Pages Go in Front Of');
     $('pages-pictures').hidden = !insert; $('pages-pictures-list').replaceChildren(...(insert ? s.pictures : []).map(name => { const item = doc.createElement('li'); item.textContent = name; item.title = name; return item; }));
     $('pages-pages').value = ''; $('pages-before').value = ''; $('pages-pick-pages').checked = true; $('pages-pick-place').checked = false;
-    $('pages-hint').textContent = (options.note || 'Page numbers are the places of the pages in the file, counting from the first page.') + (insert ? ' Type a page number, or “end” to put the pictures after the last page.' : ' Type numbers or ranges such as 5, 3-6 or 1, 4, 8-9.');
+    $('pages-hint').textContent = (options.note || 'Page numbers are the places of the pages in the file, counting from the first page.') + (insert ? ' Type a page number, or "end" to put the pictures after the last page.' : ' Type numbers or ranges such as 5, 3-6 or 1, 4, 8-9.');
     $('pages-go').textContent = insert ? 'Insert' : move ? 'Move' : 'Delete'; busy(false); setError('');
     const fragment = doc.createDocumentFragment();
     const makeTile = (page, caption, extra = '') => {
@@ -139,10 +139,10 @@ export function createPageOrganizer({ $, document: doc = document }) {
     };
     for (let page = 1; page <= total; page++) {
       const printed = options.label ? String(options.label(page) || '') : '';
-      const tile = makeTile(page, printed && printed !== String(page) ? page + ' (' + printed + ')' : String(page)); tile.setAttribute('aria-label', 'Page ' + page + (printed && printed !== String(page) ? ', numbered ' + printed : ''));
+      const tile = makeTile(page, printed && printed !== String(page) ? page + ' (' + printed + ')' : String(page)); tile.setAttribute('aria-label', 'Page ' + page + (printed && printed !== String(page) ? ', Numbered ' + printed : ''));
       s.tiles.set(page, tile); fragment.appendChild(tile);
     }
-    if (placing) { const end = makeTile(total + 1, 'End of the book', ' pages-end'); end.setAttribute('aria-label', 'The end of the book'); s.tiles.set(total + 1, end); fragment.appendChild(end); end.querySelector('.pages-thumb').textContent = '⤓'; end.dataset.state = 'done'; }
+    if (placing) { const end = makeTile(total + 1, 'End of the Book', ' pages-end'); end.setAttribute('aria-label', 'The End of the Book'); s.tiles.set(total + 1, end); fragment.appendChild(end); end.querySelector('.pages-thumb').textContent = '⤓'; end.dataset.state = 'done'; }
     grid.replaceChildren(fragment); grid.scrollTop = 0;
     if (typeof IntersectionObserver === 'function') {
       s.observer = new IntersectionObserver(entries => {

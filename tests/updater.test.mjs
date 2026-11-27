@@ -145,7 +145,7 @@ test('what became of an update is told from the note the old Leaf left: done whe
 
 test('wired: the button is in Settings > Application, a newer version asks "Do you want to download version" with Yes and No, only this computer can update, and Leaf closes once the installer has started', () => {
   const application = html.slice(html.indexOf('data-panel="application"'), html.indexOf('data-panel="metadata"'));
-  for (const piece of ['id="settings-update"', 'id="update-check"', '>Search for an update</button>', 'id="update-cancel"', 'id="settings-update-progress"']) assert.ok(application.includes(piece), piece);
+  for (const piece of ['id="settings-update"', 'id="update-check"', '>Search for an Update</button>', 'id="update-cancel"', 'id="settings-update-progress"']) assert.ok(application.includes(piece), piece);
   assert.ok(src.includes("title:'Do you want to download version '+result.latest+'?'") && src.includes("confirm:'Yes',cancelLabel:'No'"), 'the question, with Yes and No');
   assert.ok(src.includes("if(!yes){release();return;}"), 'No leaves the person in Settings: the pop-up closes over it and nothing else happens');
   assert.ok(src.includes("function openCollectionDialog({eyebrow,title,text='',confirm,cancelLabel='Cancel',") && src.includes('cancel.textContent=cancelLabel;'), 'the pop-up can name its buttons');
@@ -155,10 +155,12 @@ test('wired: the button is in Settings > Application, a newer version asks "Do y
   assert.ok(main.indexOf("await updater.launchInstaller(") < main.indexOf('setTimeout(() => app.quit(), 1500);'));
   assert.ok(!application.includes('update-repository') && !main.includes('updateRepository') && !src.includes('update-repository') && !src.includes('updateRepository') && !main.includes('req.body?.repository'), 'there is no address to set any more');
   assert.ok(!/\/api\/update/.test(main.slice(main.indexOf('function accessGate'), main.indexOf('function loopbackHostGuard'))), 'and another computer is not let through the gate to it');
-  assert.ok(readme.includes('**Search for an update**') && readme.includes('Do you want to download version X?'), 'the README says what it does');
-  assert.ok(/^const REPOSITORY = 'jeremybris\/leaf-releases';$/m.test(read('../src/main/updater.cjs')), 'the repository built in is one line');
-  assert.equal(updater.REPOSITORY, 'jeremybris/leaf-releases', 'github.com/jeremybris/leaf-releases (public) is where updates come from'); assert.equal(updater.parseRepository(updater.REPOSITORY), 'jeremybris/leaf-releases');
+  assert.ok(readme.includes('**Search for an Update**') && readme.includes('Do you want to download version X?'), 'the README says what it does');
+  assert.ok(/^const REPOSITORY = 'jeremybris\/leaf';$/m.test(read('../src/main/updater.cjs')), 'the repository built in is one line');
+  assert.equal(updater.REPOSITORY, 'jeremybris/leaf', 'github.com/jeremybris/leaf (public since 2.0.3, with the source) is where updates come from'); assert.equal(updater.parseRepository(updater.REPOSITORY), 'jeremybris/leaf');
   assert.ok(main.includes('const repository = updater.REPOSITORY, current = app.getVersion();'), 'the button always asks that page');
   const code = text => text.split('\n').filter(line => !line.trim().startsWith('//')).join('\n');
-  assert.ok(!/jeremybris\/leaf(?![-\w])/.test(code(read('../src/main/updater.cjs')) + code(main) + code(src)), 'the private page (jeremybris/leaf, the source) is never asked for an update: only the public one is');
+  assert.ok(!/jeremybris\/leaf-releases/.test(code(read('../src/main/updater.cjs')) + code(main) + code(src)), 'the old page of installers (jeremybris/leaf-releases) is not asked any more: the public repository is');
+  const license = read('../LICENSE'); assert.ok(/All rights reserved\./.test(license) && /prior written permission/.test(license) && /intends to publish Leaf Book Library under the Apache\s+License, Version 2\.0 at a later date/.test(license) && /THIRD-PARTY-NOTICES\.md/.test(license), 'the notice: permission is asked for now, Apache 2.0 later, the parts of others keep their licenses');
+  assert.equal(JSON.parse(read('../package.json')).license, 'SEE LICENSE IN LICENSE');
 });

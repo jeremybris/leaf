@@ -98,7 +98,7 @@ export function createBookEditor({ request, toast, coverUrl, onSaved, showInFold
     header.append(pen, heading, close);
 
     const body = el('div', 'be-body'), nav = el('nav', 'be-tabs'), panels = el('div', 'be-panels');
-    nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-orientation', 'vertical'); nav.setAttribute('aria-label', 'Book details');
+    nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-orientation', 'vertical'); nav.setAttribute('aria-label', 'Book Details');
     const tabButtons = {}, tabPanels = {};
     for (const [id, label] of TABS) {
       const button = el('button', 'be-tab'); button.type = 'button'; button.id = 'be-tab-' + id; button.setAttribute('role', 'tab'); button.setAttribute('aria-controls', 'be-panel-' + id); button.dataset.tab = id;
@@ -115,7 +115,7 @@ export function createBookEditor({ request, toast, coverUrl, onSaved, showInFold
       field('Author', general.author), field('Publisher', general.publisher), field('Release Date', general.releaseDate), field('Tagline', general.tagline), field('Summary', general.summary));
 
     // Tags
-    const tags = { genres: chipField('Add a genre', 'Genres'), authors: chipField('Add an author', 'Authors'), countries: chipField('Add a country', 'Country of Origin'), publication: el('select', 'be-input be-select'), collection: textInput('be-collection', 'Name of a collection', SINGLE.collection) };
+    const tags = { genres: chipField('Add a genre.', 'Genres'), authors: chipField('Add an author.', 'Authors'), countries: chipField('Add a country.', 'Country of Origin'), publication: el('select', 'be-input be-select'), collection: textInput('be-collection', 'Name of a collection', SINGLE.collection) };
     tags.publication.id = 'be-publication'; for (const [value, label] of [['', ''], ['Ongoing', 'Ongoing'], ['Completed', 'Completed']]) { const option = el('option', '', label); option.value = value; tags.publication.append(option); }
     tabPanels.tags.append(
       field('Genres', tags.genres.node, 'Press Enter or a comma after each one.'), field('Authors', tags.authors.node),
@@ -124,17 +124,17 @@ export function createBookEditor({ request, toast, coverUrl, onSaved, showInFold
       field('Collection', tags.collection, 'Books with the same collection name are shown together as one collection in All Books.'));
 
     // Cover
-    const cover = el('div', 'be-cover'), previewBox = el('div', 'be-cover-preview'), preview = el('img', 'be-cover-image'), placeholder = el('div', 'be-cover-none', 'No cover yet');
+    const cover = el('div', 'be-cover'), previewBox = el('div', 'be-cover-preview'), preview = el('img', 'be-cover-image'), placeholder = el('div', 'be-cover-none', 'No cover yet.');
     preview.alt = 'Cover'; previewBox.append(preview, placeholder);
-    const side = el('div', 'be-cover-side'), drop = el('div', 'be-drop'), choose = el('button', 'be-link', 'choose an image'), input = el('input');
+    const side = el('div', 'be-cover-side'), drop = el('div', 'be-drop'), choose = el('button', 'be-link', 'Choose an Image…'), input = el('input');
     choose.type = 'button'; input.type = 'file'; input.accept = 'image/*'; input.hidden = true; input.id = 'be-cover-file';
     drop.append(choose, document.createTextNode(' · drag and drop a picture here')); drop.tabIndex = -1;
     const note = el('p', 'be-hint', 'The picture replaces the cover inside Leaf only; the book file is not changed.');
-    const status = el('p', 'be-cover-status'), reset = el('button', 'be-link be-reset', 'Use the book’s own cover again'); reset.type = 'button'; reset.hidden = true;
+    const status = el('p', 'be-cover-status'), reset = el('button', 'be-link be-reset', 'Use the Book\'s Own Cover Again'); reset.type = 'button'; reset.hidden = true;
     side.append(drop, input, note, status, reset); cover.append(previewBox, side); tabPanels.cover.append(cover);
 
     // Info
-    const info = el('div', 'be-info'), fileLabel = el('div', 'be-label', 'Files'), file = el('div', 'be-path'), reveal = el('button', 'be-link', 'Show in folder');
+    const info = el('div', 'be-info'), fileLabel = el('div', 'be-label', 'Files'), file = el('div', 'be-path'), reveal = el('button', 'be-link', 'Show in Folder');
     reveal.type = 'button'; reveal.hidden = !showInFolder; info.append(fileLabel, file, reveal); tabPanels.info.append(info);
 
     const footer = el('footer', 'be-footer'), cancel = el('button', 'be-cancel', 'Cancel'), save = el('button', 'be-save', 'Save Changes');
@@ -164,7 +164,7 @@ export function createBookEditor({ request, toast, coverUrl, onSaved, showInFold
     reset.onclick = () => { newCover = null; resetCover = true; paintCover(); };
     reveal.onclick = () => { if (book) showInFolder?.(book); };
     // keep the header in step with the title being typed
-    general.title.addEventListener('input', () => { heading.textContent = 'Edit ' + (clean(general.title.value) || book?.filename || 'book'); });
+    general.title.addEventListener('input', () => { heading.textContent = 'Edit ' + (clean(general.title.value) || book?.filename || 'Book'); });
     general.title.addEventListener('input', () => { general.sortTitle.placeholder = clean(general.title.value) || 'Sort title'; });
   }
 
@@ -183,7 +183,7 @@ export function createBookEditor({ request, toast, coverUrl, onSaved, showInFold
     parts.previewBox.classList.toggle('changed', Boolean(newCover));
     parts.placeholder.hidden = Boolean(shown);
     if (shown) { parts.preview.src = shown; parts.preview.hidden = false; } else { parts.preview.removeAttribute('src'); parts.preview.hidden = true; }
-    parts.status.textContent = newCover ? 'New cover chosen. Press Save Changes to use it.' : resetCover ? 'The book’s own cover will come back when you press Save Changes.' : book.customCover ? 'This book uses a picture you chose.' : '';
+    parts.status.textContent = newCover ? 'New cover chosen. Press Save Changes to use it.' : resetCover ? 'The book\'s own cover will come back when you press Save Changes.' : book.customCover ? 'This book uses a picture you chose.' : '';
     // Going back to the book's own cover is offered while the book carries a picture chosen earlier.
     parts.reset.hidden = !(book.customCover && !resetCover);
   }
@@ -205,7 +205,7 @@ export function createBookEditor({ request, toast, coverUrl, onSaved, showInFold
     build(); book = target; newCover = null; resetCover = false; busy = false;
     initial = valuesOf(book);
     const g = parts.general, t = parts.tags;
-    parts.heading.textContent = 'Edit ' + (initial.title || book.filename || 'book');
+    parts.heading.textContent = 'Edit ' + (initial.title || book.filename || 'Book');
     g.title.value = initial.title; g.sortTitle.value = initial.sortTitle; g.sortTitle.placeholder = initial.title || 'Sort title'; g.author.value = initial.author; g.publisher.value = initial.publisher; g.releaseDate.value = initial.releaseDate; g.tagline.value = initial.tagline; g.summary.value = initial.description;
     t.genres.set(initial.genres); t.authors.set(initial.authors); t.countries.set(initial.countries); t.publication.value = initial.publication; t.collection.value = initial.collection;
     parts.file.textContent = book.path || book.filename || ''; parts.file.title = book.path || '';
@@ -239,7 +239,7 @@ export function createBookEditor({ request, toast, coverUrl, onSaved, showInFold
       if (saved !== book) { book = saved; initial = valuesOf(saved); if (coverChange) { newCover = null; resetCover = false; } paintCover(); }
       parts.save.disabled = false; parts.save.textContent = 'Save Changes'; toast(failure.message || 'The changes could not be saved.'); return;
     }
-    closeEditor(); toast('Changes saved');
+    closeEditor(); toast('Changes saved.');
   }
 
   return { open, close: closeEditor };

@@ -24,7 +24,7 @@ test('pages: one page, a range, a list; each page once, in order; the dashes peo
 test('pages: what is not allowed says why in words', () => {
   const error = text => parsePageRanges(text, { max: 20 }).error;
   assert.match(error(''), /Type the pages to print/); assert.match(error('   '), /Type the pages/); assert.match(error(',,'), /Type the pages/);
-  assert.match(error('abc'), /“abc” is not a page number/); assert.match(error('3-'), /not a page number or a range/); assert.match(error('1.5'), /not a page number/); assert.match(error('-4'), /not a page number/);
+  assert.match(error('abc'), /"abc" is not a page number/); assert.match(error('3-'), /not a page number or a range/); assert.match(error('1.5'), /not a page number/); assert.match(error('-4'), /not a page number/);
   assert.match(error('6-3'), /goes backwards; write it as 3-6/); assert.match(error('0'), /no page 0/); assert.match(error('21'), /no page 21/); assert.match(error('18-25'), /no page 21/);
   assert.equal(parsePageRanges('1-20', { max: 20 }).pages.length, 20);
 });

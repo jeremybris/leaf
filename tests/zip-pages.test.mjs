@@ -371,7 +371,7 @@ test('main.cjs: the service and routes exist, the proxy to a connected library k
   assert.ok(main.includes("const zipReader = require('./zip/zip-reader.cjs'), zipClient = require('./zip/zip-service.cjs').createZipService({ reader: zipReader.createZipReader() });"));
   assert.ok(main.includes("require('./zip/zip-routes.cjs').registerZipRoutes({ web, bookById, client: zipClient, isZipFile: zipReader.isZipFile, log: (...args) => console.warn(...args) });"));
   assert.ok(main.includes("'zip-pages': ['GET', 'HEAD'], 'zip-page': ['GET', 'HEAD']"));
-  assert.ok(main.includes("kind === 'zip-pages' || kind === 'zip-page') return await hostConn.pipe(req, res, '/api/book/' + hostId + '/' + kind + (kind === 'cover' || kind === 'rar-page' || kind === 'zip-page' ? query : '')"));
+  assert.ok(main.includes("kind === 'zip-pages' || kind === 'zip-page' || kind === 'audio-info' || kind === 'audio-track') return await hostConn.pipe(req, res, '/api/book/' + hostId + '/' + kind + (kind === 'cover' || kind === 'rar-page' || kind === 'zip-page' || kind === 'audio-track' ? query : '')"));
   assert.ok(main.includes('rarClient.close(); zipClient.close();'));
   assert.ok(main.indexOf('registerZipRoutes') < main.indexOf("web.get('/api/book/:id/file'"), 'registered before the book file route, like the RAR routes');
 });

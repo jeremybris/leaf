@@ -10,5 +10,5 @@ const characters = text => {
 
 export function readerTitle(title, limit = READER_TITLE_LIMIT) {
   const text = String(title ?? '').replace(/\s+/g, ' ').trim(), letters = characters(text);
-  return letters.length > limit ? letters.slice(0, limit).join('') + '...' : text;
+  return letters.length > limit ? letters.slice(0, limit).join('') + '…' : text;
 }

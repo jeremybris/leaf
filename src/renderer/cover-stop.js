@@ -35,10 +35,10 @@ export function coverBarState({ total, completed, failures, left, sweeping, stop
   const done = completed >= total, stoppedOut = !sweeping && left > 0 && completed + left >= total && !done;
   const unavailable = failures ? ' · ' + failures + ' unavailable' : '';
   let label;
-  if (sweeping && stopping) label = 'Stopping the cover scan';
+  if (sweeping && stopping) label = 'Stopping the cover scan…';
   else if (stoppedOut) label = 'Cover scan stopped' + unavailable;
   else if (done) label = 'Cover scan complete' + unavailable;
-  else label = 'Finding cover images';
+  else label = 'Finding cover images…';
   return {
     hidden: (done || stoppedOut) && failures === 0,
     label,

@@ -20,7 +20,7 @@ function describeGpu(info, features = {}, platform = process.platform) {
   const hardware = devices.filter(device => device && Number(device.vendorId) > 0 && Number(device.vendorId) !== 0x1414 && !SOFTWARE.test(String(device.deviceString || '')));
   const softwareRenderer = SOFTWARE.test(renderer), active = hardware.find(device => device.active) || hardware[0] || null;
   const name = adapterName(softwareRenderer ? '' : renderer, active);
-  if (platform !== 'win32') return { available: false, name, hardware: hardware.length > 0, platform, reason: hardware.length ? 'The colouring model runs on a graphics card through DirectML, which is part of Windows; on this system the processor does the work.' : 'No graphics card was found on this computer, so the processor does the work.' };
+  if (platform !== 'win32') return { available: false, name, hardware: hardware.length > 0, platform, reason: hardware.length ? 'The coloring model runs on a graphics card through DirectML, which is part of Windows; on this system the processor does the work.' : 'No graphics card was found on this computer, so the processor does the work.' };
   if (!hardware.length) return { available: false, name: '', hardware: false, platform, reason: 'No graphics card was found on this computer (only Windows\' software renderer), so the processor does the work.' };
   return { available: true, name, hardware: true, platform, reason: '', compositing: features?.gpu_compositing || '' };
 }

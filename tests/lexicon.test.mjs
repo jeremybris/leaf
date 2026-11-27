@@ -141,12 +141,12 @@ test('the whole word: a selection that took only a part of a word is widened to 
   assert.ok(reader.includes('flash.locator=await widenPdfLocator(place.locator);lexiconFlash=flash;') && reader.includes('flash.locator=wholeWordCfi(place.locator);lexiconFlash=flash;'), 'at going to the word: a PDF and an EPUB, also for a word saved before');
 });
 
-test('Remove from Lexicon: a saved word has a red button that takes it out; the credit line under a definition is gone', () => {
+test('Remove From Lexicon: a saved word has a red button that takes it out; the credit line under a definition is gone', () => {
   const reader = read('../src/renderer/reader.js'), css = read('../src/renderer/style.css'), html = read('../src/renderer/index.html');
-  assert.ok(reader.includes("button.textContent=saved?'Remove from Lexicon':'Save to Lexicon';button.classList.toggle('remove',saved);") && reader.includes('const taken=await removeFromLexicon(already.id);') && reader.includes('if(!answer?.found||lexiconBusy)return;') && reader.includes("onLexiconChange(()=>{if(definitionAnswer)syncLexiconButton();});"), 'the button, what it does, and it follows the Lexicon');
+  assert.ok(reader.includes("button.textContent=saved?'Remove From Lexicon':'Save to Lexicon';button.classList.toggle('remove',saved);") && reader.includes('const taken=await removeFromLexicon(already.id);') && reader.includes('if(!answer?.found||lexiconBusy)return;') && reader.includes("onLexiconChange(()=>{if(definitionAnswer)syncLexiconButton();});"), 'the button, what it does, and it follows the Lexicon');
   assert.match(css, /\.word-definition-save\.remove\{[^}]*color:var\(--t-mdangerpanel-ffb8af\)/); assert.ok(!/\u2713 In your Lexicon/.test(reader), 'the old text is gone');
   assert.ok(reader.includes("$('word-definition-foot').textContent='';") && !/Open English WordNet \(CC BY 4\.0\)/.test(reader + html), 'no credit line under the definition');
-  assert.match(SECTIONS.flatMap(section => section.items).find(item => item[0] === 'Looking up a word')[1], /Remove from Lexicon, in red letters/);
+  assert.match(SECTIONS.flatMap(section => section.items).find(item => item[0] === 'Looking Up a Word')[1], /Remove From Lexicon, in red letters/);
 });
 
 test('wired: the button in the top bar of the library, the routes of this computer only, Save to Lexicon in the pop-up, Controls and the styles', () => {
@@ -160,7 +160,7 @@ test('wired: the button in the top bar of the library, the routes of this comput
   assert.ok(reader.includes("import { lexiconWords, lexiconKey, saveToLexicon, removeFromLexicon, lexiconEntryFrom, onLexiconChange } from './lexicon.js';") && reader.includes("$('word-definition-save').onclick=saveDefinitionToLexicon;") && reader.includes('syncLexiconButton();box.hidden=false'));
   assert.ok(css.includes('.lexicon-menu{position:absolute') && css.includes('.word-definition-save{'));
   const items = SECTIONS.find(section => section.heading === 'Annotating a Book').items, text = items.find(item => item[0] === 'The Lexicon')?.[1] || '';
-  assert.match(text, /Go to word, at the right of a word, opens the book at the place where you found it and marks that very word/); assert.match(text, /next to Scan library and Settings/);
-  const lexiconJs = read('../src/renderer/lexicon.js'); assert.ok(lexiconJs.includes("'Go to word'") && lexiconJs.includes('await goTo(entry)'), 'the button in the menu'); assert.ok(src.includes('goTo:async entry=>') && src.includes('await openReader(book);await goToLexiconWord(entry);'), 'the library opens the book, then the word');
-  assert.ok(reader.includes('export async function goToLexiconWord(entry)') && reader.includes('paintHighlights(wrap,viewport,highlightItems(),number,colorHex)') && reader.includes('entry.bookId=found.bookId;entry.hostId=found.hostId;entry.place=found.place;') && reader.includes('async function lexiconPlaceHere()'), 'the reader keeps the place and shows it'); assert.match(text, /from A to Z/); assert.match(text, /Remove, clicked twice/); assert.match(items.find(item => item[0] === 'Looking up a word')[1], /Save to Lexicon/);
+  assert.match(text, /Go to Word, at the right of a word, opens the book at the place where you found it and marks that very word/); assert.match(text, /next to Scan Library and Settings/);
+  const lexiconJs = read('../src/renderer/lexicon.js'); assert.ok(lexiconJs.includes("'Go to Word'") && lexiconJs.includes('await goTo(entry)'), 'the button in the menu'); assert.ok(src.includes('goTo:async entry=>') && src.includes('await openReader(book);await goToLexiconWord(entry);'), 'the library opens the book, then the word');
+  assert.ok(reader.includes('export async function goToLexiconWord(entry)') && reader.includes('paintHighlights(wrap,viewport,highlightItems(),number,colorHex)') && reader.includes('entry.bookId=found.bookId;entry.hostId=found.hostId;entry.place=found.place;') && reader.includes('async function lexiconPlaceHere()'), 'the reader keeps the place and shows it'); assert.match(text, /from A to Z/); assert.match(text, /Remove, clicked twice/); assert.match(items.find(item => item[0] === 'Looking Up a Word')[1], /Save to Lexicon/);
 });

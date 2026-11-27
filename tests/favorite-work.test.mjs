@@ -59,7 +59,7 @@ test('books that already had a heart when this came are looked at but not colour
   const w = world(); const old = w.add(1); w.heart(1, 100);
   const work = w.make(); work.load(); await work.tick();   // (the first look: the earlier hearts are the baseline)
   for (const kind of ['mono', 'pdf-index', 'puzzle']) { const item = w.state.asked.at(-1); assert.equal(item.kind, kind); await w.finish(work, item, { verdicts: [true, true, true] }); await work.tick(); }
-  assert.equal(work.ledger().books[old.id].baseline, true); assert.equal(w.state.colourStarted.length, 0, 'an earlier favorite is not coloured of itself'); assert.equal(work.status().earlier, 1);
+  assert.equal(work.ledger().books[old.id].baseline, true); assert.equal(w.state.colourStarted.length, 0, 'an earlier favorite is not colored of itself'); assert.equal(work.status().earlier, 1);
   const fresh = w.add(2); w.heart(2, 300); await work.tick();   // a heart given now
   assert.equal(work.ledger().books[fresh.id].baseline, false);
   for (const kind of ['mono', 'pdf-index', 'puzzle']) { const item = w.state.asked.at(-1); assert.equal(item.bookId, fresh.id); assert.equal(item.kind, kind); await w.finish(work, item, { verdicts: [true, true, true] }); await work.tick(); }
@@ -136,7 +136,7 @@ test('the colouring: asked for as an automatic job when a book is black and whit
   const w = world(); const a = w.add(1, { bytes: 10 * 1024 * 1024 }), b = w.add(2); w.heart(1, 200); w.heart(2, 100);
   const work = w.make(); work.load(); work.refresh(); for (const entry of Object.values(work.ledger().books)) { entry.baseline = false; entry.bw = true; for (const name of ['mono', 'index', 'puzzle']) entry.steps[name] = { state: 'done', tries: 0, nextAt: 0, error: '' }; }
   w.state.free = 1024 ** 3; await work.tick(); assert.equal(w.state.colourStarted.length, 0, 'not enough room on the disk: it waits'); assert.match(work.ledger().books[a.id].steps.colour.error, /room/); assert.ok(work.ledger().books[a.id].steps.colour.nextAt > w.state.clock);
-  w.state.free = 50 * 1024 ** 3; w.state.clock += 61 * 60 * 1000; await work.tick(); assert.deepEqual(w.state.colourStarted, [{ id: a.id, opts: { auto: true } }]); assert.equal(work.status().working.step, 'colouring');
+  w.state.free = 50 * 1024 ** 3; w.state.clock += 61 * 60 * 1000; await work.tick(); assert.deepEqual(w.state.colourStarted, [{ id: a.id, opts: { auto: true } }]); assert.equal(work.status().working.step, 'coloring');
   await work.tick(); assert.equal(w.state.colourStarted.length, 1, 'while it runs nothing else is started');
   w.state.colourJobs.get(a.id).state = 'interrupted'; await work.tick(); assert.equal(work.ledger().books[a.id].steps.colour.tries, 0, 'cut short: not a failure'); assert.equal(w.state.colourStarted.length, 2, 'asked for again at once: it goes on from the pages kept (colour-copies.cjs)');
   w.state.colourJobs.get(a.id).state = 'done'; await work.tick(); assert.equal(work.ledger().books[a.id].steps.colour.state, 'done');
@@ -155,7 +155,7 @@ test('the findings of an original are given to the copy that stands in for it (a
   w.cleanup();
 });
 
-test('colouring books together (Colorize all books): they are queued for good, one at a time, after the cheap work; the batch is counted (done, already in colour, failed); only books that can be coloured', async () => {
+test('colouring books together (Colorize All Books): they are queued for good, one at a time, after the cheap work; the batch is counted (done, already in colour, failed); only books that can be coloured', async () => {
   const w = world(); const a = w.add(1), b = w.add(2), epub = w.add(3, { format: 'EPUB' }), remote = w.add(4, { remote: true });
   const work = w.make(); work.load();
   assert.deepEqual(work.addColour([a.id, b.id, epub.id, remote.id, 'ffffffffffffffffffff']), { added: 2, already: 0, skipped: 3 }); assert.deepEqual(work.addColour([a.id]), { added: 0, already: 1, skipped: 0 });

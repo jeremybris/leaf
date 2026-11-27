@@ -9,7 +9,7 @@ const formats = require('./formats.cjs');
 const output = require('./output.cjs');
 const { ZipFileWriter } = require('./zip.cjs');
 const { PdfFileWriter, classifyImage } = require('./pdf-write.cjs');
-const { packageToKepub } = require('./engine.cjs');
+const packageToKepub = (...args) => require('./engine.cjs').packageToKepub(...args);   // (2.0: the converters are loaded at the first conversion)
 
 class ServiceError extends Error { constructor(message, code = 'failed') { super(message); this.name = 'ServiceError'; this.code = code; } }
 const PICTURE = /\.(jpe?g|png|gif|webp|bmp|avif)$/i;

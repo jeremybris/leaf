@@ -110,9 +110,9 @@ test('the tab a page shows is the one scopeName and scopeBooks give: the books o
 
 test('the tab is named as its own page names it', () => {
   const page = loadPage({ hostName: 'Desktop library', libraryName: 'My books' });
-  assert.equal(page.scopeLabel(''), 'All books'); assert.equal(page.scopeLabel('Favorites'), 'Favorites'); assert.equal(page.scopeLabel('host'), 'Desktop library');
+  assert.equal(page.scopeLabel(''), 'All Books'); assert.equal(page.scopeLabel('Favorites'), 'Favorites'); assert.equal(page.scopeLabel('host'), 'Desktop library');
   assert.equal(page.scopeLabel('folder:' + encodeURIComponent('Manga/Naruto')), 'Naruto'); assert.equal(page.scopeLabel(folderView('Manga/Naruto', 'Favorites')), 'Naruto'); assert.equal(page.scopeLabel('folder:'), 'My books');
-  assert.equal(loadPage().scopeLabel('host'), 'Host library', 'without a connection');
+  assert.equal(loadPage().scopeLabel('host'), 'Host Library', 'without a connection');
 });
 
 test('the reported case: two of the three Zelda guides have a heart; the Favorites tab shows them as one collection of 2, and the page opened from it holds those 2 only', () => {
@@ -148,7 +148,7 @@ test('a page that was opened from a tab is passed over on the way back when none
   assert.equal(page.viewStillExists('ucoll:9'), false, 'a collection of the person that is gone');
 });
 
-test('a collection page opened from a tab is of that tab: its books are the tab\'s (the Duplicate label, the numbers of "Group into collection again"), a collection of All Books is of no tab', () => {
+test('a collection page opened from a tab is of that tab: its books are the tab\'s (the Duplicate label, the numbers of "Group Into Collection Again"), a collection of All Books is of no tab', () => {
   const twinA = book('ta', 'Twin', { folder: 'Manga' }), twinB = book('tb', 'Twin', { folder: 'Novels' }), other = book('o', 'Other', { folder: 'Manga' });
   const books = [twinA, twinB, other], duplicateGroups = [{ books: [twinA, twinB] }], at = view => loadPage({ view, books, favorites: ['ta', 'o'], duplicateGroups });
   assert.equal(at('All books').duplicateIdsHere().size, 2, 'All Books: the twins are twins');
@@ -212,11 +212,11 @@ test('wired: the card opens the page from the tab it is shown in (once), the pag
   assert.ok(src.includes("n.classList.toggle('active',n.dataset.view===scopeRoot(view))"), 'the tab of the sidebar that lights up is the one the page was opened from');
   assert.ok(src.includes("const here=parseFolderView(scopeRoot(state.view))?.path??null;"), 'the tab of a library folder lights up for its folders and the collections opened from it, not for a folder opened from Favorites');
   assert.ok(src.includes("(folder?(folderScope()?'::folder@'+folderScope()+'::':'::folder::')+folder:") && src.includes("page&&page.path?(page.scope?'folder@'+page.scope+':':'folder:')+page.path:"), 'a folder opened from a tab remembers its own place');
-  assert.ok(src.includes("host-library-tab'+(scopeRoot(state.view)==='host'?' active':'')"), 'the host tab stays lit on the pages opened from it'); assert.ok(src.includes("||!!userCollection||overview||scopeRoot(state.view)==='host';"), 'and they have no \"Choose library folder\" button either');
+  assert.ok(src.includes("host-library-tab'+(scopeRoot(state.view)==='host'?' active':'')"), 'the host tab stays lit on the pages opened from it'); assert.ok(src.includes("||!!userCollection||overview||scopeRoot(state.view)==='host';"), 'and they have no \"Choose Library Folder…\" button either');
   assert.ok(src.includes("const folder=parseFolderView(view);if(folder&&folder.scope)return state.books.some(book=>bookInScopeView(book,view));"), 'a folder page of a tab with no book of the tab is passed over on the way back');
   assert.ok(src.includes("const scopeBooks=()=>scopeName()?state.books.filter(scopeTest(scopeView())):state.books;") && src.includes("const scopeView=()=>{const series=parseSeriesView(state.view);return series?series.scope:state.view;};"), 'the books of a page are the books of its tab (a collection page: the tab it was opened from)');
   assert.ok(src.includes("const twinsHere=duplicateIdsHere();if(twinsHere.has(book.id)){") && src.includes("twins=(twinGroup?.books||[]).filter(item=>item.id!==book.id&&twinsHere.has(item.id));"), 'the Duplicate tag and its text are those of the tab');
-  assert.ok(src.includes("regroup.hidden=!(series&&state.splitCollections.has(series.key)&&scopeBooks().filter(item=>seriesOf(item)?.key===series.key).length>=2);"), '"Group into collection again" counts the books of the tab');
+  assert.ok(src.includes("regroup.hidden=!(series&&state.splitCollections.has(series.key)&&scopeBooks().filter(item=>seriesOf(item)?.key===series.key).length>=2);"), '"Group Into Collection Again" counts the books of the tab');
   assert.ok(src.includes("state.favorites=new Set(state.favorites);   // (a new set, not the same one changed: see duplicateIdsHere)"), 'a heart makes a new set of the hearts');
   assert.equal(src.split("setView('collection:'").length - 1, 0, 'no page of a collection is opened by its bare name'); assert.equal(src.split("startsWith('collection:')").length - 1, 0, 'and none is read by hand'); assert.equal(src.split("slice(7)):null").length - 1, 0, 'no folder page is read by hand');
   assert.match(readme, /opened from the Favorites tab/i);

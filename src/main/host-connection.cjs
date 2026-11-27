@@ -6,7 +6,7 @@
 // The connection is made once with the host's address and PIN and is remembered (the PIN is sealed with the operating system's key store when there is one), so every later start connects again by
 // itself, and again whenever the internet comes back. It ends only when the person disconnects (disconnect()). A host book's id on this computer is "h" + its id on the host.
 
-const http = require('node:http'), https = require('node:https'), fs = require('node:fs'), { pipeline } = require('node:stream/promises');
+const http = require('node:http'), https = require('node:https'), fs = require('node:fs'), crypto = require('node:crypto'), { pipeline } = require('node:stream/promises');
 
 const DEFAULT_PORT = 47281, POLL_MS = 15000, RETRY_STEPS = [3000, 6000, 12000, 24000, 30000], REFRESH_MIN_MS = 60000, REQUEST_TIMEOUT_MS = 10000, PREVIEW_MS = 3000, FIRST_LOGIN_MS = 5000, STATE_TIMEOUT_MS = 90000, SCAN_TIMEOUT_MS = 10 * 60 * 1000, MAX_BOOKS = 200000;
 const ID = /^[a-f0-9]{8,64}$/, CLIENT_ID = /^h[a-f0-9]{8,64}$/;
@@ -45,11 +45,11 @@ const UNREACHABLE = /^(ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|
 
 function create(options = {}) {
   const o = {
-    now: Date.now, setTimer: setTimeout, clearTimer: clearTimeout, onChange() {}, onTick() {}, onConnected() {}, persist() {}, log() {}, isFavorite: () => false, loadSnapshot: async () => null, saveSnapshot() {}, clearSnapshot() {}, allowHost: async () => null, profile: () => null,
+    now: Date.now, setTimer: setTimeout, clearTimer: clearTimeout, onChange() {}, onTick() {}, onConnected() {}, persist() {}, log() {}, isFavorite: () => false, loadSnapshot: async () => null, saveSnapshot() {}, clearSnapshot() {}, holdFirst: null, allowHost: async () => null, profile: () => null,
     seal: value => 'plain:' + value, unseal: value => (String(value).startsWith('plain:') ? String(value).slice(6) : null), ...options,
   };
   const agents = { 'http:': new http.Agent({ keepAlive: true, maxSockets: 12 }), 'https:': new https.Agent({ keepAlive: true, maxSockets: 12 }) };
-  let hostHearts = null, saved = null, status = 'none', message = '', session = '', previewBooks = [], previewTimer = null, books = [], roots = [], byId = new Map(), hostName = '', revision = null, lastFull = 0, failures = 0, retries = 0, timer = null, running = false, busy = null, connecting = false, epoch = 0;
+  let hostHearts = null, saved = null, status = 'none', message = '', session = '', previewBooks = [], previewTimer = null, books = [], roots = [], byId = new Map(), hostName = '', revision = null, lastFull = 0, failures = 0, retries = 0, timer = null, running = false, busy = null, connecting = false, epoch = 0, previewLoading = null, keptDigest = '', attemptStarted = false;
 
   // ---- plain requests (the host's own API; the session cookie is added)
   function open(method, pathname, { headers = {}, timeout = REQUEST_TIMEOUT_MS, base = saved?.url } = {}) {
@@ -79,10 +79,10 @@ function create(options = {}) {
 
   // ---- a host book as this computer shows it
   function clientBook(hostBook) {
-    const copy = { ...hostBook };
-    for (const key of PRIVATE_FIELDS) delete copy[key];
+    const copy = {}, keys = Object.keys(hostBook), PRIVATE = clientBook.hidden || (clientBook.hidden = new Set(PRIVATE_FIELDS));   // (2.0: one pass and no delete: with a shared library of 12,000 books this runs 12,000 times at every start and at every list)
+    for (let at = 0; at < keys.length; at++) if (!PRIVATE.has(keys[at])) copy[keys[at]] = hostBook[keys[at]];
     // (the host's list says markedUp for a copy; its answers about one book carry markedUpFrom instead: both mean the same)
-    return { ...copy, markedUp: !!(hostBook.markedUp || hostBook.markedUpFrom), id: 'h' + hostBook.id, hostId: hostBook.id, remote: true, hostName: saved?.name || hostName, folder: cleanFolder(hostBook.folder), favorite: hostHearts === true ? !!hostBook.favorite : !!o.isFavorite(hostBook.id) };   // (a host that keeps a heart for each profile (its ping says so) answers with the heart of this computer's profile; an older host knows nothing of them: they are kept here)
+    copy.markedUp = !!(hostBook.markedUp || hostBook.markedUpFrom); copy.id = 'h' + hostBook.id; copy.hostId = hostBook.id; copy.remote = true; copy.hostName = saved?.name || hostName; copy.folder = cleanFolder(hostBook.folder); copy.favorite = hostHearts === true ? !!hostBook.favorite : !!o.isFavorite(hostBook.id); return copy;   // (a host that keeps a heart for each profile (its ping says so) answers with the heart of this computer's profile; an older host knows nothing of them: they are kept here)
   }
   function setBooks(list) {
     const next = [], map = new Map();
@@ -132,23 +132,24 @@ function create(options = {}) {
     if (mine !== epoch) throw new HostError('The connection was changed meanwhile.', 'failed');
     if (reply.status !== 200 || !reply.json || !Array.isArray(reply.json.books)) throw new HostError('The host could not send its library (' + reply.status + ').', 'failed', reply.status);
     hostName = (named || String(reply.json.libraryName || '')).slice(0, 80) || hostName;
-    setBooks(reply.json.books); dropPreview(); roots = hostRoots(reply.json); revision = seen; lastFull = o.now(); remember(reply.json.books); return books.length;
+    setBooks(reply.json.books); dropPreview(); roots = hostRoots(reply.json); revision = seen; lastFull = o.now(); remember(reply.json.books, reply.buffer); return books.length;
   }
 
   // The list as the host sent it, kept on disk (host-snapshot.cjs) without what is the host's own (its paths): the next start shows the host's books from it while the connection is being made.
-  function remember(list) {
-    if (!saved || !Array.isArray(list)) return;
-    try { o.saveSnapshot({ url: saved.url, name: hostName, books: list.slice(0, MAX_BOOKS).filter(item => item && typeof item === 'object').map(item => { const copy = { ...item }; for (const key of PRIVATE_FIELDS) if (key !== 'folder') delete copy[key]; return copy; }) }); } catch {}   /* (the folder is a name to show, not a place: it is kept) */
+  function remember(list, raw) {
+    if (!saved || !Array.isArray(list)) return; let digest = ''; try { if (raw && raw.length) digest = saved.url + '|' + hostName + '|' + crypto.createHash('sha1').update(raw).digest('hex'); } catch {} if (digest && digest === keptDigest) return; keptDigest = digest;   // (2.0: a list that is the one already on the disk, byte for byte, is not written again)
+    try { o.saveSnapshot({ url: saved.url, name: hostName, digest, books: list.slice(0, MAX_BOOKS).filter(item => item && typeof item === 'object').map(item => { const copy = { ...item }; for (const key of PRIVATE_FIELDS) if (key !== 'folder') delete copy[key]; return copy; }) }); } catch {}   /* (the folder is a name to show, not a place: it is kept) */
   }
   // At a start: the books of the last list, until the connection is made (then the host's own list replaces them) or fails (then they go).
   function dropPreview() { if (previewTimer) { o.clearTimer(previewTimer); previewTimer = null; } const had = previewBooks.length > 0; previewBooks = []; return had; }
+  function armPreview() { if (previewTimer || !previewBooks.length || status !== 'connecting' || session) return; previewTimer = o.setTimer(() => { previewTimer = null; if (status === 'connecting' && !session && dropPreview()) { try { o.onChange(); } catch {} } }, PREVIEW_MS); previewTimer?.unref?.(); }   // (2.0: the time a host has to let the person in counts from the first attempt, which may be held back until the window has its page)
   function loadPreview() {
     const mine = epoch, url = saved?.url; if (!url) return;
-    Promise.resolve().then(() => o.loadSnapshot()).then(snapshot => {
+    return Promise.resolve().then(() => o.loadSnapshot()).then(snapshot => {
       if (mine !== epoch || !saved || saved.url !== url || status !== 'connecting' || !snapshot || snapshot.url !== url || !Array.isArray(snapshot.books)) return;
-      const next = []; for (const item of snapshot.books.slice(0, MAX_BOOKS)) if (item && typeof item === 'object' && typeof item.id === 'string' && ID.test(item.id)) next.push(clientBook(item));
+      if (typeof snapshot.digest === 'string' && !keptDigest) keptDigest = snapshot.digest; const next = []; for (const item of snapshot.books.slice(0, MAX_BOOKS)) if (item && typeof item === 'object' && typeof item.id === 'string' && ID.test(item.id)) next.push(clientBook(item));
       if (!next.length) return; previewBooks = next; try { o.onChange(); } catch {}
-      previewTimer = o.setTimer(() => { previewTimer = null; if (status === 'connecting' && !session && dropPreview()) { try { o.onChange(); } catch {} } }, PREVIEW_MS); previewTimer?.unref?.();   /* (1.9.78: a host that has not even let the person in after this long is most likely away: its books go from the list at once, not when the attempt gives up) */
+      if (attemptStarted) armPreview();   /* (1.9.78: a host that has not even let the person in after this long is most likely away: its books go from the list at once, not when the attempt gives up) */
     }).catch(() => {});
   }
 
@@ -156,7 +157,7 @@ function create(options = {}) {
   function stopTimer() { if (timer) { o.clearTimer(timer); timer = null; } }
   function schedule(delay) { stopTimer(); if (running) timer = o.setTimer(() => { timer = null; tick(); }, delay); if (timer?.unref) timer.unref(); }
   function goOffline(error) {
-    session = ''; books = []; dropPreview(); roots = []; byId = new Map(); revision = null; try { o.clearSnapshot(); } catch {}   /* (1.9.81: the last run ended without the host: the next start does not show its books, the list is kept again at the next connection) */
+    session = ''; books = []; dropPreview(); roots = []; byId = new Map(); revision = null; keptDigest = ''; try { o.clearSnapshot(); } catch {}   /* (1.9.81: the last run ended without the host: the next start does not show its books, the list is kept again at the next connection) */
     if (error?.kind === 'rejected') { change('rejected', error.message); stopTimer(); return; }   // the PIN changed: asking again would only be refused; the person decides
     if (status === 'connected') retries = 0;   // the connection has just been lost: the first retry is soon
     change(error?.kind === 'blocked' ? 'blocked' : 'offline', error?.message || ''); schedule(RETRY_STEPS[Math.min(retries, RETRY_STEPS.length - 1)]); retries++;
@@ -201,7 +202,7 @@ function create(options = {}) {
       if (value && typeof value === 'object' && typeof value.url === 'string' && typeof value.pin === 'string' && savedUrl(value.url)) saved = { url: savedUrl(value.url), name: String(value.name || '').slice(0, 80), pin: value.pin, lastConnected: Number(value.lastConnected) || 0 };
     },
     persisted() { return saved && saved.pin ? { url: saved.url, name: saved.name, pin: saved.pin, lastConnected: saved.lastConnected } : null; },
-    start() { running = true; if (saved && status !== 'connected') { change('connecting', ''); loadPreview(); schedule(0); } },
+    start() { running = true; if (saved && status !== 'connected') { change('connecting', ''); attemptStarted = false; previewLoading = loadPreview() || null; if (!o.holdFirst) { attemptStarted = true; schedule(0); } else { const mine = epoch; Promise.resolve().then(() => o.holdFirst()).catch(() => {}).then(() => { if (mine === epoch && running && saved && status === 'connecting' && !timer && !busy && !connecting) { attemptStarted = true; armPreview(); schedule(0); } }); } } },   /* (2.0: holdFirst lets the window load its page before the host's list, megabytes of it, is fetched and read on the same thread) */ previewSettled(ms = 1500) { if (!previewLoading) return Promise.resolve(); return Promise.race([previewLoading.catch(() => {}), new Promise(resolve => { const wait = setTimeout(resolve, ms); wait.unref?.(); })]); },   // (the books of the last list are read from the disk at a start: the page's first question waits this long for them, so that it draws the library once and not twice)
     stop() { running = false; stopTimer(); },
     tickNow() { return tick(); },   // (for tests: one pass of the keep-alive loop, now)
     destroy() { running = false; stopTimer(); for (const agent of Object.values(agents)) agent.destroy(); },
@@ -221,7 +222,7 @@ function create(options = {}) {
       } finally { connecting = false; }
     },
     disconnect() {   // forgets the host, the PIN and its books
-      epoch++; stopTimer(); saved = null; session = ''; books = []; dropPreview(); roots = []; byId = new Map(); revision = null; failures = 0; busy = null; message = ''; try { o.clearSnapshot(); } catch {}
+      epoch++; stopTimer(); saved = null; session = ''; books = []; dropPreview(); roots = []; byId = new Map(); revision = null; failures = 0; busy = null; message = ''; keptDigest = ''; try { o.clearSnapshot(); } catch {}
       status = 'none'; o.persist(); o.onChange();
       return api.publicState();
     },

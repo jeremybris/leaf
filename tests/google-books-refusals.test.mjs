@@ -59,12 +59,12 @@ test('Test says why Google refused the key, and where to go: the Books API switc
   const run = async (body, status) => { reset(() => respond(body, status)); return providers.testKey('google', 'G-KEY'); };
   const disabled = await run(DISABLED, 403);
   assert.equal(disabled.ok, false); assert.equal(disabled.final, true); assert.match(disabled.message, /^Google Books refused the key \(HTTP 403\)\. The Books API is switched off in the Google Cloud project 123456789012\. Switch it on, wait a minute or two/);
-  assert.deepEqual(disabled.link, { url: 'https://console.cloud.google.com/apis/library/books.googleapis.com?project=123456789012', label: 'Switch on the Books API' }, 'the page that switches it on, for that project');
+  assert.deepEqual(disabled.link, { url: 'https://console.cloud.google.com/apis/library/books.googleapis.com?project=123456789012', label: 'Switch On the Books API' }, 'the page that switches it on, for that project');
   const noProject = await run(failure(403, 'PERMISSION_DENIED', 'The Books API is off.', 'accessNotConfigured'), 403); assert.match(noProject.message, /the Google Cloud project that this key belongs to/); assert.equal(noProject.link.url, 'https://console.cloud.google.com/apis/library/books.googleapis.com');
   const api = await run(API_BLOCKED, 403); assert.match(api.message, /limited to other Google services than the Books API[^]*"API restrictions"/); assert.equal(api.link.url, 'https://console.cloud.google.com/apis/credentials');
   const referrer = await run(REFERRER, 403); assert.match(referrer.message, /limited to certain websites[^]*"Application restrictions" to None/);
   assert.match((await run(REFERRER_OLD, 403)).message, /limited to certain websites or internet addresses/); assert.match((await run(ANDROID, 403)).message, /limited to certain apps/); assert.match((await run(IP, 403)).message, /limited to certain internet addresses/);
-  const bad = await run(CAPTURED_BAD_KEY, 400); assert.match(bad.message, /^Google Books refused the key \(HTTP 400\)\. Google does not recognise this key\./); assert.equal(bad.link.url, 'https://console.cloud.google.com/apis/credentials');
+  const bad = await run(CAPTURED_BAD_KEY, 400); assert.match(bad.message, /^Google Books refused the key \(HTTP 400\)\. Google does not recognize this key\./); assert.equal(bad.link.url, 'https://console.cloud.google.com/apis/credentials');
   const usedUp = await run(USED_UP, 429); assert.equal(usedUp.ok, false); assert.equal(usedUp.final, true); assert.match(usedUp.message, /^Google accepted the key, but says its allowance of look-ups is used up/, 'not a refused key'); assert.equal(usedUp.link, undefined);
   assert.match((await run(CAPTURED_NO_KEY, 429)).message, /^Google accepted the key, but the project it belongs to has a daily allowance of 0 look-ups/);
   const other = await run(OTHER, 403); assert.equal(other.message, 'Google Books refused the key (HTTP 403). Google said: The caller does not have permission.'); assert.equal(other.final, true);
@@ -118,9 +118,9 @@ test('the key line in Settings: the explanation is the whole line, a link to Goo
     render(id => elements[id] || { value: '', textContent: '', className: '', append() {} }, { metadataSettings: { keys: { google: saved } } }, { google: tested }, [['google', 'Google Books', true]], document)();
     return status;
   };
-  const refused = world({ key: 'G-KEY', ok: false, message: 'Google Books refused the key (HTTP 403). The Books API is switched off.', final: true, link: { url: 'https://console.cloud.google.com/apis/library/books.googleapis.com?project=1234567', label: 'Switch on the Books API' } });
+  const refused = world({ key: 'G-KEY', ok: false, message: 'Google Books refused the key (HTTP 403). The Books API is switched off.', final: true, link: { url: 'https://console.cloud.google.com/apis/library/books.googleapis.com?project=1234567', label: 'Switch On the Books API' } });
   assert.equal(refused.textContent, 'Google Books refused the key (HTTP 403). The Books API is switched off.', 'no "Check the key and try again" after an explanation'); assert.equal(refused.className, 'settings-key-status bad');
-  assert.equal(refused.children.length, 2); assert.equal(refused.children[0], ' '); assert.equal(refused.children[1].tag, 'a'); assert.equal(refused.children[1].href, 'https://console.cloud.google.com/apis/library/books.googleapis.com?project=1234567'); assert.equal(refused.children[1].target, '_blank'); assert.equal(refused.children[1].rel, 'noopener noreferrer'); assert.equal(refused.children[1].textContent, 'Switch on the Books API');
+  assert.equal(refused.children.length, 2); assert.equal(refused.children[0], ' '); assert.equal(refused.children[1].tag, 'a'); assert.equal(refused.children[1].href, 'https://console.cloud.google.com/apis/library/books.googleapis.com?project=1234567'); assert.equal(refused.children[1].target, '_blank'); assert.equal(refused.children[1].rel, 'noopener noreferrer'); assert.equal(refused.children[1].textContent, 'Switch On the Books API');
   for (const url of ['javascript:alert(1)//https://console.cloud.google.com/', 'https://evil.example/#https://console.cloud.google.com/', 'https://evil.example/apis', 'http://console.cloud.google.com/apis', 'javascript:alert(1)', 'https://console.cloud.google.com.evil.example/', '//console.cloud.google.com/']) assert.equal(world({ key: 'G-KEY', ok: false, message: 'm', final: true, link: { url, label: 'x' } }).children.length, 0, url + ' is not offered');
   assert.equal(world({ key: 'G-KEY', ok: false, message: 'Google could not be asked.' }).textContent, 'Google could not be asked. Check the key and try again.', 'a line without an explanation keeps asking to check the key');
   assert.equal(world({ key: 'G-KEY', ok: true, message: 'Connected to Google Books with the key.', link: { url: 'https://console.cloud.google.com/apis', label: 'x' } }).children.length, 0, 'no link on a connection');
@@ -128,7 +128,7 @@ test('the key line in Settings: the explanation is the whole line, a link to Goo
   assert.equal(world(undefined, '').textContent, 'Not connected: Google Books needs a key.');
   assert.ok(src.includes("keyTestResults[id]={key,ok:!!result.ok,message:result.message||(result.ok?'Connected.':'The key was refused.'),final:!!result.final,link:result.link||null};"), 'what Test found, with its link, is kept');
   const block = html.match(/<div class="settings-key-source" data-source="google">[\s\S]*?<div class="settings-key-status" id="metadata-key-status-google"><\/div><\/div>/)[0];
-  assert.ok(block.includes('<span class="settings-key-need">key required</span>') && !block.includes('optional') && !block.includes('Works without a key'));
+  assert.ok(block.includes('<span class="settings-key-need">Key Required</span>') && !block.includes('optional') && !block.includes('Works without a key'));
   assert.ok(/Google no longer answers look-ups that come without a key/.test(block) && block.includes('"Application restrictions" on None'));
   assert.ok(main.includes("res.json(await metadataProviders.testKey(source, key))"), 'Test sends the whole result (the link too) to the window');
 });

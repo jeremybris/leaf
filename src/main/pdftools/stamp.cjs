@@ -17,7 +17,7 @@ function contentRefs(doc, page) { const ctx = doc.context, c = page.node.get(N('
 const markOf = (ctx, ref) => { const s = ctx.lookup(ref); const m = s && s.dict && s.dict.get(N('LeafMark')); return m ? m.decodeText() : null; };
 const idOf = (ctx, ref) => { const s = ctx.lookup(ref); const m = s && s.dict && s.dict.get(N('LeafId')); return m ? m.decodeText() : null; };
 
-function ensureWrapped(doc, page, refs) {              // returns refs with q ... Q around the original (only once); the marks behind the page stay outside the q ... Q, below it
+function ensureWrapped(doc, page, refs) {              // returns refs with q ... Q around the original, only once (the marks behind the page stay outside the q ... Q, below it)
   const ctx = doc.context; let lead = 0; while (lead < refs.length && BEHIND_RANK[markOf(ctx, refs[lead]) || ''] !== undefined) lead++;
   if (lead < refs.length && markOf(ctx, refs[lead]) === 'Wrap') return refs;
   const open = ctx.register(ctx.flateStream(OPEN, { LeafMark: C.PDFString.of('Wrap') })), close = ctx.register(ctx.flateStream(CLOSE, { LeafMark: C.PDFString.of('Wrap') }));

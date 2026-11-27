@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseFolderView, parseSeriesView } from '../src/renderer/view-scope.js';
 import { inFolder } from '../src/renderer/book-folders.js';
+import { booksOfLibraryTab } from '../src/renderer/library-tabs.js';
 
 const src = fs.readFileSync(new URL('../src/renderer/src.js', import.meta.url), 'utf8');
 function functionSource(name) {
@@ -40,6 +41,7 @@ test('a folder tab holds the books of its folder and of the folders inside it, a
   assert.equal(ids(page({ view: 'folder:Manga' }).scopeBooks()), 'abc', 'Manga Extra is another folder');
   assert.equal(ids(page({ view: 'folder:' + encodeURIComponent('Manga/Naruto') }).scopeBooks()), 'bc');
   assert.equal(ids(page({ view: 'All books' }).scopeBooks()), 'abcdefg', 'All Books is every book');
+  for (const name of ['Manga', 'Novels', 'Manga Extra']) assert.equal(ids(booksOfLibraryTab(LIBRARY, { name })), ids(page({ view: 'folder:' + encodeURIComponent(name) }).scopeBooks()), name + ': the books of a library tab (what Rename books based on covers reads, 1.9.89) are the books its page shows');
   const tab = page({ view: 'folder:Novels' });
   assert.ok(tab.isBrowseView() && page({ view: 'All books' }).isBrowseView(), 'the same view of the page');
   assert.ok(page({ view: 'Favorites' }).isBrowseView() && page({ view: 'host' }).isBrowseView() && !page({ view: 'collection:x' }).isBrowseView() && !page({ view: 'Home' }).isBrowseView() && !page({ view: 'Collections' }).isBrowseView(), 'Favorites and the tab of the host are the same view of the page too (1.8.68); a collection and Home are not');

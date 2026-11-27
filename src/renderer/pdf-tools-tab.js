@@ -40,10 +40,10 @@ export function wirePdfToolsTab({ request, toast, leaf, getBooks, openBookId = (
   if (!panel) return null;
   if (!leaf || typeof leaf.pdfToolsPick !== 'function') { el('settings-tab-pdftools')?.remove(); panel.remove(); return null; }
   const state = { source: null, form: '', running: false, cancelled: false, startedAt: 0, cancellable: false, lastBookId: '', tokens: new Map(), text: '', output: '', boxes: new Map(), props: null, arrangement: null, arrangementTotal: 0, placeBoxes: new Map() };
-  const FORMS = { crop: { label: 'Crop PDF', run: 'Crop' }, 'page-numbers': { label: 'Page Numbers', run: 'Add the page numbers' }, 'compress-reduce': { label: 'Reduce file size', run: 'Reduce the file size' }, 'compress-advanced': { label: 'Advanced optimization', run: 'Optimize' }, unlock: { label: 'Unlock PDF', run: 'Unlock' }, repair: { label: 'Repair PDF', run: 'Repair' },
-    'redact-boxes': { label: 'Redact text and images', run: 'Cover the places' }, 'redact-find': { label: 'Find text and redact', run: 'Find the words and cover them' }, 'redact-pages': { label: 'Redact pages', run: 'Cover the pages' }, properties: { label: 'Set properties', run: 'Set the properties' }, sanitize: { label: 'Sanitize document', run: 'Take it out' },
-    extract: { label: 'Extract', run: 'Extract the pages' }, organize: { label: 'Organize pages', run: 'Make the new PDF' }, combine: { label: 'Combine files', run: 'Put them together' }, headerfooter: { label: 'Header and footer', run: 'Add' }, watermark: { label: 'Watermark', run: 'Add' }, background: { label: 'Background', run: 'Add' }, bates: { label: 'Bates numbering', run: 'Add' }, text: { label: 'Text', run: 'Add' }, image: { label: 'Images', run: 'Add' }, link: { label: 'Link', run: 'Add the links' }, attach: { label: 'Attach file', run: 'Attach' },
-    'create-single': { label: 'Single file', run: 'Make the PDF' }, 'create-multiple': { label: 'Multiple files', run: 'Put them in one PDF' }, 'create-separate': { label: 'Separate PDFs', run: 'Make a PDF of each' }, 'create-images': { label: 'Images', run: 'Make the PDF of the pictures' }, 'create-clipboard': { label: 'Clipboard', run: 'Make a PDF of the clipboard' }, 'create-blank': { label: 'Blank page', run: 'Make the blank pages' } };
+  const FORMS = { crop: { label: 'Crop PDF', run: 'Crop' }, 'page-numbers': { label: 'Page Numbers', run: 'Add the Page Numbers' }, 'compress-reduce': { label: 'Reduce File Size', run: 'Reduce the File Size' }, 'compress-advanced': { label: 'Advanced Optimization', run: 'Optimize' }, unlock: { label: 'Unlock PDF', run: 'Unlock' }, repair: { label: 'Repair PDF', run: 'Repair' },
+    'redact-boxes': { label: 'Redact Text and Images', run: 'Cover the Places' }, 'redact-find': { label: 'Find Text and Redact', run: 'Find the Words and Cover Them' }, 'redact-pages': { label: 'Redact Pages', run: 'Cover the Pages' }, properties: { label: 'Set Properties', run: 'Set the Properties' }, sanitize: { label: 'Sanitize Document', run: 'Take It Out' },
+    extract: { label: 'Extract', run: 'Extract the Pages' }, organize: { label: 'Organize Pages', run: 'Make the New PDF' }, combine: { label: 'Combine Files', run: 'Put Them Together' }, headerfooter: { label: 'Header and Footer', run: 'Add' }, watermark: { label: 'Watermark', run: 'Add' }, background: { label: 'Background', run: 'Add' }, bates: { label: 'Bates Numbering', run: 'Add' }, text: { label: 'Text', run: 'Add' }, image: { label: 'Images', run: 'Add' }, link: { label: 'Link', run: 'Add the Links' }, attach: { label: 'Attach File', run: 'Attach' },
+    'create-single': { label: 'Single File', run: 'Make the PDF' }, 'create-multiple': { label: 'Multiple Files', run: 'Put Them in One PDF' }, 'create-separate': { label: 'Separate PDFs', run: 'Make a PDF of Each' }, 'create-images': { label: 'Images', run: 'Make the PDF of the Pictures' }, 'create-clipboard': { label: 'Clipboard', run: 'Make a PDF of the Clipboard' }, 'create-blank': { label: 'Blank Page', run: 'Make the Blank Pages' } };
   const fill = (select, entries, value) => { select.replaceChildren(...entries.map(([key, text]) => { const option = document.createElement('option'); option.value = String(key); option.textContent = text; return option; })); select.value = String(value); };
   const post = (url, body) => request(url, { method: 'POST', body: JSON.stringify(body || {}) });
   // A token the program is told to forget is forgotten here too (a PDF chosen with Browse and a library book can be the same file, hence the same token).
@@ -60,10 +60,10 @@ export function wirePdfToolsTab({ request, toast, leaf, getBooks, openBookId = (
     const { shown, more } = matchBooks(getBooks(), el('pdft-find').value, { first: [chosen, openBookId(), state.lastBookId] });
     const chosenBook = chosen ? getBooks().find(book => book.id === chosen) : null;
     if (chosen && !chosenBook) { state.source = null; state.text = ''; state.output = ''; sourceChanged(); }   // (the book was taken out of the library)
-    const entries = [['', shown.length || more ? 'Choose a PDF of your library…' : 'No PDF of your library matches'], ...shown.map(book => [book.id, bookLabel(book)])];
+    const entries = [['', shown.length || more ? 'Choose a PDF of your library.' : 'No PDF of your library matches.'], ...shown.map(book => [book.id, bookLabel(book)])];
     if (chosenBook && !shown.some(book => book.id === chosen)) entries.splice(1, 0, [chosen, '✓ ' + bookLabel(chosenBook)]);   // (the PDF that Run acts on is always in the list, whatever is typed in the box)
     fill(select, entries, chosenBook ? chosen : '');
-    if (more) { const option = document.createElement('option'); option.disabled = true; option.textContent = '… and ' + more + ' more: type in the box above to narrow the list'; select.appendChild(option); }
+    if (more) { const option = document.createElement('option'); option.disabled = true; option.textContent = '… and ' + more + ' more: type in the box above to narrow the list.'; select.appendChild(option); }
     if (!state.source) { const open = openBookId(); if (open && shown.some(book => book.id === open)) { select.value = open; state.source = { kind: 'book', bookId: open }; sourceChanged(); } }
   }
   const currentBook = () => (state.source?.kind === 'book' ? getBooks().find(book => book.id === state.source.bookId) : null);
@@ -183,7 +183,7 @@ export function wirePdfToolsTab({ request, toast, leaf, getBooks, openBookId = (
         } finally { searcher.close(); }
         if (!perPage.size) throw new Error('Nothing was found, so nothing was written.');
         if (el('pdft-rf-look').checked) {
-          const places = countBoxes(perPage); state.text = 'Found ' + places.marks + (places.marks === 1 ? ' place' : ' places') + ' on ' + places.pages + (places.pages === 1 ? ' page' : ' pages') + '. Look at them, then press Cover these places.'; state.cancellable = false; draw();
+          const places = countBoxes(perPage); state.text = 'Found ' + places.marks + (places.marks === 1 ? ' place' : ' places') + ' on ' + places.pages + (places.pages === 1 ? ' page' : ' pages') + '. Look at them, then press Cover These Places.'; state.cancellable = false; draw();
           const reviewed = await view.open(pdf, perPage, { review: true, page: Math.min(...perPage.keys()) }); if (!reviewed) throw new Cancelled();
           perPage = new Map([...reviewed].filter(([, rects]) => rects.length)); needles = []; state.cancellable = true; draw();
         }
@@ -222,7 +222,7 @@ export function wirePdfToolsTab({ request, toast, leaf, getBooks, openBookId = (
     if (stamps.families.includes(form)) return !stamps.ready(form) || ((form === 'text' || form === 'image') && stamps.mode(form) === 'add' && !countBoxes(state.placeBoxes).marks);
     return false;
   }
-  function runLabel() { const form = state.form; if (form === 'attach') return attach.mode() === 'remove' ? 'Take it out' : 'Attach'; if (stamps.families.includes(form)) return { add: 'Add', update: 'Change it', remove: 'Take it out' }[stamps.mode(form)] || 'Run'; return FORMS[form]?.run || 'Run'; }
+  function runLabel() { const form = state.form; if (form === 'attach') return attach.mode() === 'remove' ? 'Take It Out' : 'Attach'; if (stamps.families.includes(form)) return { add: 'Add', update: 'Change It', remove: 'Take It Out' }[stamps.mode(form)] || 'Run'; return FORMS[form]?.run || 'Run'; }
   async function arrange() {
     if (!state.source || state.running) return;
     const wanted = state.source; let opened; try { opened = await openSource(await tokenOf()); } catch (error) { state.text = String(error?.message || 'The PDF cannot be opened.'); draw(); return; }

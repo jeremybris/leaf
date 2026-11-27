@@ -1,7 +1,7 @@
 // The covers of the PDFs in a library are made on threads of their own (pdf-cover-worker.js), several at once, and not in the window.
 // Painting the first page of a PDF took about 100 ms of the window's one thread; a library of hundreds of PDFs kept that thread (and with it the whole window) busy for a minute while the rest of the computer idled.
 // Anything that goes wrong here - no module workers, a thread that stops or does not start, a page a thread cannot paint faithfully - comes back to the caller as a rejection, and the caller makes that cover in the window instead.
-import { pdfWorkerSrc, pdfWasmUrl } from './pdf-documents.js';
+import { pdfWorkerSrc, pdfWasmUrl } from './pdf-urls.js';
 
 export const COVER_WIDTH = 380, COVER_HEIGHT = 540, COVER_MAX_SCALE = 1.2, COVER_JPEG_QUALITY = 0.84;
 const JOB_TIMEOUT_MS = 30000, IDLE_CLOSE_MS = 30000, RETRY_AFTER_MS = 60000;

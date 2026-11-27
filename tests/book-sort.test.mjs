@@ -86,7 +86,7 @@ test('wired: the button sits right of the All button, with the menu, remembering
 test('wired: By Title keeps the lettered view, the other orders are drawn without the letters; Recently Read is in day sections', () => {
   assert.ok(src.includes("$('alphabet-scroll').hidden=sort!=='title'||duplicates;if(duplicates)renderDuplicateGroups(visible);else if(sort==='title')renderAlphabeticalBooks(visible,{collections:!filtering,favorites:favoritesList,posters:favoritePosterList,reverse:state.sortReverse===true});else{renderSortedBooks(visible,sort);drawFavoritePosters(favoritePosterList);}"), 'the Duplicates filter sets the order aside (the copies of a book side by side)');
   const draw = src.slice(src.indexOf('function renderSortedBooks'), src.indexOf('function renderAlphabeticalBooks'));
-  assert.match(draw, /orderBooks\(books,sort,state\.sortReverse===true\)/); assert.match(draw, /if\(sort==='recent'\)\{content\.replaceChildren\(\.\.\.daySections\(ordered,'Not read yet',state\.sortReverse===true\)\);return;\}/);
+  assert.match(draw, /orderBooks\(books,sort,state\.sortReverse===true\)/); assert.match(draw, /if\(sort==='recent'\)\{content\.replaceChildren\(\.\.\.daySections\(ordered,'Not Read Yet',state\.sortReverse===true\)\);return;\}/);
   assert.match(css, /\.alphabet-scroll\[hidden\]\{display:none\}/);
   assert.ok(src.includes("scheduleSortRender();state.books="), 'pages arriving put the list in order again');
 });
@@ -124,5 +124,5 @@ test('1.9.83: the page keeps the direction: the same order clicked again turns i
   assert.ok(src.includes("check.textContent=sortArrow(state.sortReverse===true);"));
   assert.ok(src.includes("(reverse?-1:1)*compareNames(a.name,b.name)") && src.includes("a==='#'?1:b==='#'?-1:(reverse?-1:1)*a.localeCompare(b)"));
   assert.ok(src.includes("reverse:state.sortReverse===true,shelf:validShelf(state.shelf)") && src.includes("state.sortReverse=position?.reverse===true;"));
-  assert.ok(src.includes("orderBooks(books,sort,state.sortReverse===true)") && src.includes("daySections(ordered,'Not read yet',state.sortReverse===true)"));
+  assert.ok(src.includes("orderBooks(books,sort,state.sortReverse===true)") && src.includes("daySections(ordered,'Not Read Yet',state.sortReverse===true)"));
 });

@@ -7,7 +7,7 @@ export function toFormats(conversions, from) { return conversions.filter(entry =
 export function findConversion(conversions, from, to) { return conversions.find(entry => entry.from === from && entry.to === to) || null; }
 
 // "to" words: what the menus say for the target formats (the formats table names the sources).
-const TARGET_LABELS = { doc: 'Word 97-2003 (.doc)', docx: 'Word (.docx)', epub: 'EPUB (.epub)', kepub: 'KEPUB (Kobo)', mobi: 'MOBI (.mobi)', pdf: 'PDF (.pdf)', cbz: 'Comic archive (.cbz)', images: 'Pictures in a folder' };
+const TARGET_LABELS = { doc: 'Word 97-2003 (.doc)', docx: 'Word (.docx)', epub: 'EPUB (.epub)', kepub: 'KEPUB (Kobo)', mobi: 'MOBI (.mobi)', pdf: 'PDF (.pdf)', cbz: 'Comic Archive (.cbz)', images: 'Pictures in a Folder' };
 export const targetLabel = (formats, id) => TARGET_LABELS[id] || (formats[id] && formats[id].label) || id;
 export const sourceLabel = (formats, id) => (formats[id] && formats[id].label) || id;
 
@@ -19,8 +19,8 @@ export const hasReverse = (conversions, entry) => !!findConversion(conversions, 
 export const inFormatOrder = (ids, formats) => { const order = Object.keys(formats); return [...ids].sort((a, b) => order.indexOf(a) - order.indexOf(b)); };
 export function directionOf(reversed) {
   return reversed
-    ? { arrow: '←', left: 'Convert to', right: 'Convert from', label: 'The conversion goes from the format on the right to the one on the left. Click to turn it round.' }
-    : { arrow: '→', left: 'Convert from', right: 'Convert to', label: 'The conversion goes from the format on the left to the one on the right. Click to turn it round.' };
+    ? { arrow: '←', left: 'Convert To', right: 'Convert From', label: 'The conversion goes from the format on the right to the one on the left. Click to turn it round.' }
+    : { arrow: '→', left: 'Convert From', right: 'Convert To', label: 'The conversion goes from the format on the left to the one on the right. Click to turn it round.' };
 }
 
 export function sizeText(bytes) {
@@ -35,7 +35,7 @@ export function sizeText(bytes) {
 export const OPTION_CONTROLS = {
   dpi: { label: 'Resolution', values: [[100, '100 dpi (small)'], [150, '150 dpi (good for reading)'], [200, '200 dpi'], [300, '300 dpi (large)']] },
   imageFormat: { label: 'Picture format', values: [['jpeg', 'JPEG (smaller files)'], ['png', 'PNG (sharper, bigger files)']] },
-  pageSize: { label: 'Page size', values: [['image', 'The size of the picture'], ['a4', 'A4'], ['letter', 'Letter']] },
+  pageSize: { label: 'Page size', values: [['image', 'The Size of the Picture'], ['a4', 'A4'], ['letter', 'Letter']] },
   combine: { label: 'Put all the pictures in one PDF', values: [[true, 'Yes'], [false, 'No']] },
   kepubName: { label: 'File name', values: [['kepub.epub', 'name.kepub.epub (what Kobo readers expect)'], ['kepub', 'name.kepub']] },
 };
@@ -87,7 +87,7 @@ export function pictureKind(bytes) {
 export function notesText(rows, limit = 5) {
   const lines = [];
   for (const row of rows) if (row.state === 'done') for (const note of row.notes || []) lines.push(shortName(row.name, 40) + ': ' + note);
-  return lines.length > limit ? [...lines.slice(0, limit), '... and ' + (lines.length - limit) + ' more notes.'] : lines;
+  return lines.length > limit ? [...lines.slice(0, limit), '… and ' + (lines.length - limit) + ' more notes.'] : lines;
 }
 
 // A picture is made to go into a PDF only up to this many pixels (the program refuses a PNG with transparency that is larger: its colours and alpha are held in memory while they are written).

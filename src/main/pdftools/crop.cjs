@@ -5,7 +5,7 @@ const stamp = require('./stamp.cjs');
 const { parseRange } = require('./ranges.cjs');
 const MM = 72 / 25.4, MIN_SIDE = 20;
 class CropError extends Error { constructor(message) { super(message); this.name = 'ServiceError'; this.code = 'bad'; } }
-const finite = (value, name) => { const n = Number(value); if (!Number.isFinite(n) || n < 0 || n > 2000) throw new CropError('The ' + name + ' margin must be a number of millimetres (0 or more).'); return n; };
+const finite = (value, name) => { const n = Number(value); if (!Number.isFinite(n) || n < 0 || n > 2000) throw new CropError('The ' + name + ' margin must be a number of millimeters (0 or more).'); return n; };
 
 // The display rectangle [left, bottom, right, top] of a page (origin at the bottom left of the page as it is shown), as a box in the page's own units.
 function userBox(page, rect) {

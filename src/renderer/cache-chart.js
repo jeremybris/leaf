@@ -5,14 +5,14 @@
 // The four caches carry the names of the four buttons they replaced. What is in the downloaded folder (what the host sent here) is counted there once: the coloured pages, the puzzle matches and the panels and indexes the
 // host sent are parts of it, and the sections of the other three caches are the rest (so that the sections add up to what is on the drive).
 export const CACHE_KINDS = [
-  { key: 'downloaded', name: 'Delete downloaded content', hue: 205,
-    help: 'When this computer reads a book of the library it is connected to, the host computer does the heavy work — colouring the pages of a black-and-white comic, finding the panels of a comic’s pages, finding a book’s contents page, chapters and page numbers, reading the text for searching — and sends the results here, where they are kept in a folder so that nothing is asked for twice. When the host cannot be reached, or the book is a downloaded copy, this computer does the work itself. Deleting the folder loses nothing but time: whatever is needed again is fetched from the host again.' },
-  { key: 'colorized', name: 'Delete the cache for all colorized books', hue: 150,
-    help: 'Every page the colorization paints is kept on this computer, under its book, so that it is painted once: the pages painted here, and the pages painted by the host for a book of its library. The cache grows with the books you read in colour; deleting it loses nothing but the time of painting again — a page is painted anew when it is next on screen.' },
-  { key: 'puzzles', name: 'Delete the cache for all puzzle books', hue: 35,
-    help: 'A book with its solutions at the back (a last chapter called Solutions or Answers, or the word on page after page among its last sixteen) is a puzzle book: when it opens, Leaf matches every solution to its puzzle and keeps the matches — one record a solution, “Solution 1”, “Solution 2”… — so that the Puzzle Book layout can show a puzzle beside the page with its solution. The matches stay when the book closes and when Leaf closes; deleting them loses nothing but the time of matching again, which happens when the book is next opened.' },
-  { key: 'panels-indexes', name: 'Delete local cache for finding panels and indexes', hue: 285,
-    help: 'Leaf keeps what it finds, so that it is found once. Two of these caches are deleted here: the panels of the pages of a comic or a PDF that Animation Mode reads one panel at a time (with the balloons read on them), and the indexes of the books (the contents page and chapters Leaf finds for a PDF, the contents page it finds for a comic). They are kept on this computer, in the reader and in the program’s folders — what this computer found itself and what the host sent for a book of its library — and they stay when a book closes and when Leaf closes. Deleting them loses nothing but time: the panels of a page and the index of a book are found again when the page or the book is next opened. The page numbers and the text kept for searching are other caches and stay.' },
+  { key: 'downloaded', name: 'Delete Downloaded Content', hue: 205,
+    help: 'When this computer reads a book of the library it is connected to, the host computer does the heavy work — coloring the pages of a black-and-white comic, finding the panels of a comic\'s pages, finding a book\'s contents page, chapters and page numbers, reading the text for searching — and sends the results here, where they are kept in a folder so that nothing is asked for twice. When the host cannot be reached, or the book is a downloaded copy, this computer does the work itself. Deleting the folder loses nothing but time: whatever is needed again is fetched from the host again.' },
+  { key: 'colorized', name: 'Delete the Cache for All Colorized Books', hue: 150,
+    help: 'Every page the colorization paints is kept on this computer, under its book, so that it is painted once: the pages painted here, and the pages painted by the host for a book of its library. The cache grows with the books you read in color; deleting it loses nothing but the time of painting again — a page is painted anew when it is next on screen.' },
+  { key: 'puzzles', name: 'Delete the Cache for All Puzzle Books', hue: 35,
+    help: 'A book with its solutions at the back (a last chapter called Solutions or Answers, or the word on page after page among its last sixteen) is a puzzle book: when it opens, Leaf matches every solution to its puzzle and keeps the matches — one record a solution, "Solution 1", "Solution 2"… — so that the Puzzle Book layout can show a puzzle beside the page with its solution. The matches stay when the book closes and when Leaf closes; deleting them loses nothing but the time of matching again, which happens when the book is next opened.' },
+  { key: 'panels-indexes', name: 'Delete Local Cache for Finding Panels and Indexes', hue: 285,
+    help: 'Leaf keeps what it finds, so that it is found once. Two of these caches are deleted here: the panels of the pages of a comic or a PDF that Animation Mode reads one panel at a time (with the balloons read on them), and the indexes of the books (the contents page and chapters Leaf finds for a PDF, the contents page it finds for a comic). They are kept on this computer, in the reader and in the program\'s folders — what this computer found itself and what the host sent for a book of its library — and they stay when a book closes and when Leaf closes. Deleting them loses nothing but time: the panels of a page and the index of a book are found again when the page or the book is next opened. The page numbers and the text kept for searching are other caches and stay.' },
 ];
 export const CONFIRM_TEXT = 'Are you sure you want to delete this cache?';
 export const MIN_ANGLE = 16;   // (degrees: the least a section is given, so that an empty or tiny cache can still be pointed at and clicked)
@@ -51,15 +51,15 @@ export const showSize = (bytes, formatSize) => { const b = n(bytes); return b ==
 export function cacheFacts(kind, s, formatSize) {
   if (!s) return [];
   const size = showSize(s.bytes, formatSize), lines = [];
-  if (kind === 'downloaded') lines.push(s.files ? formatSize(n(s.bytes)) + ' in ' + plural(s.files, 'file') : 'Nothing downloaded yet');
+  if (kind === 'downloaded') lines.push(s.files ? formatSize(n(s.bytes)) + ' in ' + plural(s.files, 'file') : 'Nothing downloaded yet.');
   else if (kind === 'colorized') {
-    lines.push(s.files ? size + ' in ' + plural(s.files, 'page') + ' of ' + plural(s.books, 'book') : 'No pages have been coloured yet');
+    lines.push(s.files ? size + ' in ' + plural(s.files, 'page') + ' of ' + plural(s.books, 'book') : 'No pages have been colored yet.');
     if (n(s.hostPainted?.files)) lines.push(plural(s.hostPainted.files, 'page') + ' painted by the host (' + showSize(s.hostPainted.bytes, formatSize) + ') ' + (s.hostPainted.files === 1 ? 'is' : 'are') + ' kept in the downloaded content and counted there; they go with this cache too.');
   } else if (kind === 'puzzles') {
-    lines.push(s.records || s.files ? size + ' for ' + plural(s.books, 'puzzle book') + ' (' + s.matches + ' solutions matched)' : 'No puzzle book has been matched yet');
+    lines.push(s.records || s.files ? size + ' for ' + plural(s.books, 'puzzle book') + ' (' + s.matches + ' solutions matched)' : 'No puzzle book has been matched yet.');
     if (n(s.hostSent?.files)) lines.push('The matches the host sent (' + showSize(s.hostSent.bytes, formatSize) + ') are kept in the downloaded content and counted there; they go with this cache too.');
   } else {
-    lines.push(s.records || s.files ? size + ' (panels ' + showSize(s.panels?.bytes, formatSize) + ', indexes ' + showSize(s.indexes?.bytes, formatSize) + ')' : 'Nothing is kept');
+    lines.push(s.records || s.files ? size + ' (panels ' + showSize(s.panels?.bytes, formatSize) + ', indexes ' + showSize(s.indexes?.bytes, formatSize) + ')' : 'Nothing is kept.');
     if (n(s.hostSent?.files)) lines.push('The panels and indexes the host sent (' + showSize(s.hostSent.bytes, formatSize) + ') are kept in the downloaded content and counted there; they go with this cache too.');
   }
   return lines;
@@ -114,7 +114,7 @@ export function createCachePie({ doc, side, formatSize, requestDelete, confirm }
   const root = make('section', 'cache-chart'); root.dataset.side = side;
   const titleEl = make('h5', 'cache-chart-title'), figure = make('div', 'cache-figure'), tip = make('div', 'cache-tip'), note = make('p', 'cache-chart-note'), detail = make('div', 'cache-detail');
   tip.hidden = true; tip.setAttribute('role', 'status'); detail.hidden = true; detail.setAttribute('aria-live', 'polite');
-  const svg = doc.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', '0 0 ' + VIEW.width + ' ' + VIEW.height); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', side === 'host' ? 'Caches on the host computer' : 'Caches on this computer');
+  const svg = doc.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', '0 0 ' + VIEW.width + ' ' + VIEW.height); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', side === 'host' ? 'Caches on the Host Computer' : 'Caches on This Computer');
   figure.append(svg, tip); root.append(titleEl, figure, note, detail);
   let summary = null, selected = null, hovered = null, busy = false, shown = [];
 
@@ -191,7 +191,7 @@ export function createCacheCharts({ doc, root, formatSize, confirm, measureLocal
   const sides = {};
   function side(name, title, measure, remove) {
     const pie = createCachePie({ doc, side: name, formatSize, confirm, requestDelete: async kind => {
-      try { await remove(kind); toast('The cache was deleted'); }
+      try { await remove(kind); toast('The cache was deleted.'); }
       catch (error) { toast('The cache could not be deleted: ' + (error?.message || 'unknown error')); }
       await refresh(name);
     } });
@@ -203,10 +203,10 @@ export function createCacheCharts({ doc, root, formatSize, confirm, measureLocal
     const title = typeof entry.title === 'function' ? entry.title() : entry.title;
     if (!entry.last) entry.pie.update({ title, summary: null, message: 'Measuring…' });
     try { const raw = await entry.measure(); entry.last = summarizeCaches(raw); entry.pie.update({ title, summary: entry.last, message: '' }); }
-    catch (error) { entry.last = null; entry.pie.update({ title, summary: null, message: (name === 'host' ? 'The host computer’s caches could not be measured: ' : 'The caches could not be measured: ') + (error?.message || 'unknown error') }); }
+    catch (error) { entry.last = null; entry.pie.update({ title, summary: null, message: (name === 'host' ? 'The host computer\'s caches could not be measured: ' : 'The caches could not be measured: ') + (error?.message || 'unknown error') }); }
   }
-  side('local', 'This computer', measureLocal, deleteLocal);
-  side('host', () => 'Host computer' + (sides.host?.hostName ? ' — ' + sides.host.hostName : ''), measureHost, deleteHost);
+  side('local', 'This Computer', measureLocal, deleteLocal);
+  side('host', () => 'Host Computer' + (sides.host?.hostName ? ' — ' + sides.host.hostName : ''), measureHost, deleteHost);
   sides.host.pie.hidden(true);
   return {
     // Draws both: the host's chart only when this computer is connected to one (`host`: { name } or null).

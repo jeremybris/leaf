@@ -62,7 +62,7 @@ export function jpegInfo(bytes) {
   const out = { width: frame.width, height: frame.height, components: frame.components, progressive: frame.marker === 0xc2, orientation, profile: null, embeddable: true, reason: '' };
   if (![0xc0, 0xc1, 0xc2].includes(frame.marker)) return { ...out, embeddable: false, reason: 'an arithmetic-coded or lossless JPEG' };
   if (frame.precision !== 8) return { ...out, embeddable: false, reason: 'a JPEG with ' + frame.precision + ' bits' };
-  if (![1, 3].includes(frame.components)) return { ...out, embeddable: false, reason: 'a JPEG with ' + frame.components + ' colour channels' };
+  if (![1, 3].includes(frame.components)) return { ...out, embeddable: false, reason: 'a JPEG with ' + frame.components + ' color channels' };
   return { ...out, profile: jpegProfile(pieces, frame.components) };
 }
 export const isJpeg = bytes => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;

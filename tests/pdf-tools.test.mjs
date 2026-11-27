@@ -37,7 +37,7 @@ test('crop by margins: millimetres off each side of the page as it is shown (a t
   near(plain.x, 10 * MM, 'plain left'); near(plain.y, 0, 'plain bottom'); near(plain.width, 612 - 10 * MM, 'plain width'); near(plain.height, 792 - 20 * MM, 'plain height');
   near(turned.x, 20 * MM, 'a page turned a quarter: the top of the shown page is the left of the page itself'); near(turned.y, 10 * MM, 'and its left is the bottom of the page itself');
   near(shifted.x, 50 + 10 * MM, 'a crop box that was smaller is cut from where it was'); near(shifted.height, 400 - 20 * MM, 'shifted height');
-  assert.throws(() => cropByMargins(doc, { left: 400, right: 400 }), /larger than the pages/); assert.throws(() => cropByMargins(doc, {}), /at least one side/); assert.throws(() => cropByMargins(doc, { left: -3 }), /millimetres/);
+  assert.throws(() => cropByMargins(doc, { left: 400, right: 400 }), /larger than the pages/); assert.throws(() => cropByMargins(doc, {}), /at least one side/); assert.throws(() => cropByMargins(doc, { left: -3 }), /millimeters/);
   const some = cropByMargins(await sample(), { top: 1, pages: '2-3' }); assert.equal(some.cropped, 2);
 });
 

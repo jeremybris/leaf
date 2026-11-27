@@ -23,8 +23,8 @@ test('blank pages: a count of pages of one size and one color; limits are told i
 test('several PDFs as one, in the order given; a protected one is named and told where to go; a damaged one too', async () => {
   const merged = await mergePdfs([{ name: 'a.pdf', bytes: await docOf(2) }, { name: 'b.pdf', bytes: await docOf(3) }]); assert.equal(merged.pages, 5); assert.equal(await pageCountOf(merged.bytes), 5);
   const locked = await C.PDFDocument.create(); locked.addPage([100, 100]); locked.encrypt({ userPassword: '', ownerPassword: 'o', permissions: { printing: false } });
-  await assert.rejects(mergePdfs([{ name: 'ok.pdf', bytes: await docOf(1) }, { name: 'locked.pdf', bytes: await locked.save() }]), /“locked\.pdf” is protected: Unlock PDF/);
-  await assert.rejects(mergePdfs([{ name: 'broken.pdf', bytes: new TextEncoder().encode('not a pdf at all, only words') }]), /“broken\.pdf” cannot be read.*Repair PDF/); await assert.rejects(mergePdfs([]), /no pages/); assert.equal(await pageCountOf(new Uint8Array([1, 2, 3])), 0);
+  await assert.rejects(mergePdfs([{ name: 'ok.pdf', bytes: await docOf(1) }, { name: 'locked.pdf', bytes: await locked.save() }]), /"locked\.pdf" is protected: Unlock PDF/);
+  await assert.rejects(mergePdfs([{ name: 'broken.pdf', bytes: new TextEncoder().encode('not a pdf at all, only words') }]), /"broken\.pdf" cannot be read.*Repair PDF/); await assert.rejects(mergePdfs([]), /no pages/); assert.equal(await pageCountOf(new Uint8Array([1, 2, 3])), 0);
 });
 
 test('pictures as pages: a paper (the orientation follows the picture, or is fixed) with a margin around the picture, or each page as large as its picture at the dots per inch chosen', async () => {
@@ -36,7 +36,7 @@ test('pictures as pages: a paper (the orientation follows the picture, or is fix
   const m = content(auto, 0).match(/q ([\d. -]+) cm/)[1].split(' ').map(Number); assert.ok(m[4] >= 10 * MM - 0.01 && m[5] >= 10 * MM - 0.01, 'the picture is inside the margin: ' + m.join(' ')); assert.ok(m[4] + m[0] <= PAPERS.A4[1] - 10 * MM + 0.01, 'and does not touch the other side');
   const fixed = await C.PDFDocument.load(await picturesToPdf(files, { paper: 'Letter', orientation: 'portrait', marginMm: 0 }, { decode, measure })); near(fixed.getPage(0).getSize().height, 792, 'a fixed orientation'); near(fixed.getPage(1).getSize().height, 792, 'for both');
   const fit = await C.PDFDocument.load(await picturesToPdf(files, { paper: 'fit', dpi: 100, marginMm: 0 }, { decode, measure })); near(fit.getPage(0).getSize().width, 400 * 72 / 100, 'a picture of 400 dots at 100 per inch is 4 inches wide'); near(fit.getPage(1).getSize().height, 400 * 72 / 100, 'and the tall one 4 inches high');
-  await assert.rejects(picturesToPdf([{ name: 'bad.png', bytes: new Uint8Array([1]) }], { paper: 'fit' }, { decode, measure: async () => { throw new Error('this picture cannot be read'); } }), /“bad\.png” could not be read/); await assert.rejects(picturesToPdf([], {}), /no pictures/);
+  await assert.rejects(picturesToPdf([{ name: 'bad.png', bytes: new Uint8Array([1]) }], { paper: 'fit' }, { decode, measure: async () => { throw new Error('this picture cannot be read'); } }), /"bad\.png" could not be read/); await assert.rejects(picturesToPdf([], {}), /no pictures/);
 });
 
 test('mergePdfs: a link goes to the copy of the page it went to, a link to a page that is not there is taken off, a damaged page list is told, bookmarks lost are told', async () => {
@@ -51,7 +51,7 @@ test('mergePdfs: a link goes to the copy of the page it went to, a link to a pag
   assert.equal(out.getPages()[2].ref.tag, dest.get(0).tag, 'Dest goes to the page in the page list'); assert.ok(tags.has(goto.get(0).tag), 'the action goes to a page in the page list');
   assert.equal((merged.bytes.length ? Buffer.from(merged.bytes).toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) : []).length, 3, 'no page that is not in the document');
   const damaged = await C.PDFDocument.load(await docOf(2)); damaged.catalog.lookup(C.PDFName.of('Pages'), C.PDFDict).set(C.PDFName.of('Count'), C.PDFNumber.of(5));
-  await assert.rejects(mergePdfs([{ name: 'bad.pdf', bytes: await damaged.save() }]), /bad\.pdf” has a damaged page list \(2 of 5 pages found\)/);
+  await assert.rejects(mergePdfs([{ name: 'bad.pdf', bytes: await damaged.save() }]), /bad\.pdf" has a damaged page list \(2 of 5 pages found\)/);
   const marked = await C.PDFDocument.create(); marked.addPage([300, 400]); const outline = marked.context.register(marked.context.obj({ Type: 'Outlines', Count: 0 })); marked.catalog.set(C.PDFName.of('Outlines'), outline);
-  assert.deepEqual((await mergePdfs([{ name: 'm.pdf', bytes: await marked.save() }])).notes, ['The bookmarks of “m.pdf” are not carried over.']);
+  assert.deepEqual((await mergePdfs([{ name: 'm.pdf', bytes: await marked.save() }])).notes, ['The bookmarks of "m.pdf" are not carried over.']);
 });

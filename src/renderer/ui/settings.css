@@ -1,0 +1,1229 @@
+/* Settings: a rail of sections at the left, the section itself at the right, and the buttons that close the dialog below it.
+   The dialog keeps one size whatever section is shown; only the section scrolls. No markup is moved for this: the dialog is a grid
+   (its children are the close button, the eyebrow, the title, the list of sections, the eight sections and the row of buttons).
+
+   What every section shares is written for .settings-panel, so PDF Tools and Convert (settings-tools.css, which comes after this
+   sheet) get it without asking: the first explanation, group headings, check-box rows, the "?" and its tip, sub-notes, status
+   lines, progress bars, a label over a field. */
+
+/* ================================================================== The frame */
+
+.library-settings-dialog {
+  /* Pictures used as masks: only their shape counts, the ink is the colour of the text they stand in. */
+  --icon-folder: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
+  --icon-folder-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18V7a2 2 0 0 1 2-2h4l2 2.5h6a2 2 0 0 1 2 2V11'/%3E%3Cpath d='M3.2 18.4l2.3-6.6a1.2 1.2 0 0 1 1.1-.8H20a1 1 0 0 1 .95 1.3L19 18a1.5 1.5 0 0 1-1.4 1H4a.9.9 0 0 1-.8-.6z'/%3E%3C/svg%3E");
+  --icon-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16zM13 7l4 4'/%3E%3C/svg%3E");
+  --icon-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E");
+  /* How far a line that belongs to a check box stands in: the box and the gap after it. */
+  --settings-indent: 28px;
+  /* The space over the first line of a section (the samples of Customization, which stay in sight, reach up over it). */
+  --settings-panel-top: 8px;
+
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title title"
+    "tabs  panel"
+    "tabs  actions";
+  width: min(880px, 100%);
+  height: min(720px, 92vh);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+}
+
+.library-settings-dialog > .eyebrow {
+  display: none;
+}
+
+.library-settings-dialog > h2 {
+  grid-area: title;
+  margin: 0;
+  padding: 18px 24px 12px;
+}
+
+.library-settings-dialog > .close {
+  right: 14px;
+  top: 16px;
+}
+
+/* While colours are tried the window behind is the sample: it is not blurred. */
+#library-settings-backdrop.customizing {
+  backdrop-filter: none;
+}
+
+/* ================================================================== The rail */
+
+.library-settings-dialog > .settings-tab-list {
+  grid-area: tabs;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 12px 16px;
+  border-bottom: 0;
+  border-right: 1px solid var(--hairline);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.settings-tab {
+  flex: none;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--control-md);
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--text-soft);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.settings-tab::before {
+  opacity: .8;
+}
+
+.settings-tab:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.settings-tab:active {
+  background: var(--pressed);
+}
+
+.settings-tab.active {
+  background: var(--accent-soft);
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.settings-tab.active::before {
+  opacity: 1;
+}
+
+/* The ring is drawn inside the item: the list clips what stands out of it. */
+.settings-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  border-radius: var(--radius-md);
+}
+
+/* ================================================================== The section */
+
+.library-settings-dialog > .settings-panel {
+  grid-area: panel;
+  min-width: 0;
+  padding: var(--settings-panel-top) 14px 28px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* the place of the scrollbar is kept, so a short section is as wide as a long one */
+  scrollbar-gutter: stable;
+}
+
+/* ---- The first explanation of a section */
+.settings-explanation {
+  max-width: 76ch;
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+/* ---- Group headings (a heading is followed by its "?") */
+.settings-panel .settings-model-heading,
+.settings-panel .settings-keys-heading,
+.settings-panel .settings-subheading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* A group: 24 above, no rule. */
+.settings-panel .settings-model,
+.settings-panel .settings-voices,
+.settings-panel .settings-colorizer,
+.settings-panel .settings-update,
+.settings-panel .settings-downloaded,
+.settings-panel .settings-colorized,
+.settings-panel .settings-caches {
+  margin-top: var(--space-6);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.settings-panel > .settings-caches:first-child {
+  margin-top: 0;
+}
+
+/* ---- A check box with its name: a plain row. (display and font-size of .share-toggle are !important in the old sheet.) */
+.settings-panel .share-toggle {
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+/* The box is 18 high and a line of the name 19: they start together, so a name of three lines keeps its box at the first. */
+.settings-panel .share-toggle input {
+  height: 18px;
+  /* (width is 17px !important in the old sheet: the drawn box is made square again) */
+  width: 18px !important;
+}
+
+.settings-panel .share-toggle > span {
+  min-width: 0;
+}
+
+.settings-panel .settings-tray-toggle {
+  margin-top: 0;
+}
+
+.settings-application-panel > .settings-tray-toggle:first-child {
+  margin-top: 0;
+}
+
+.settings-panel :not(.settings-tray-toggle) + .settings-tray-toggle {
+  margin-top: var(--space-3);
+}
+
+.settings-panel .settings-gpu-toggle {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* ---- What stands under a check box and belongs to it */
+.settings-panel .settings-tray-note,
+.settings-panel .settings-favorite-note,
+.settings-panel .settings-model-status.settings-gpu-status {
+  max-width: 76ch;
+  margin: 0 0 var(--space-1) var(--settings-indent);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.settings-panel .settings-favorite-note:empty {
+  display: none;
+}
+
+.settings-panel .settings-favorite-actions {
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-1) var(--settings-indent);
+}
+
+/* ---- The "?" beside a name */
+.settings-help {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-left: 0;
+  border: 1px solid var(--hairline-strong);
+  color: var(--muted);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* It is small to look at, not to hit. */
+.settings-help::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.settings-help:hover,
+.settings-help:focus-visible,
+.settings-help[aria-expanded="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--mint);
+}
+
+.settings-help:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- The tip a "?" opens (a script measures it when it appears, then places it: its size is not animated) */
+.settings-help-tip {
+  padding: 12px 14px;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.settings-help-tip p {
+  margin: 0 0 6px;
+}
+
+.settings-help-tip > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---- A status line, and the bar of a download */
+.settings-panel .settings-model-status {
+  max-width: 76ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.settings-panel .settings-model-status.error {
+  color: var(--t-mdangerpanel-ffb8af);
+}
+
+.settings-panel .settings-gpu-status.unavailable {
+  color: var(--t-mwarnpanel-d9b36b);
+}
+
+.settings-panel .settings-model-progress {
+  max-width: 420px;
+  height: 4px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--hairline-strong);
+}
+
+.settings-panel .settings-model-progress i {
+  border-radius: inherit;
+}
+
+.settings-panel .settings-model-actions {
+  gap: var(--space-2);
+  margin-top: 10px;
+}
+
+/* ---- A label over a field: the field is as wide as what it holds needs, not as the section */
+.settings-library-panel > label,
+.settings-application-panel > label:not(.share-toggle),
+.settings-panel .settings-keys label,
+.settings-panel .settings-voice-choice label {
+  display: block;
+  max-width: 340px;
+  margin: var(--space-4) 0 0;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.settings-library-panel > label select,
+.settings-application-panel > label select,
+.settings-panel .settings-keys select,
+.settings-panel .settings-voice-choice select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+}
+
+/* ---- Every field of a section: the field colour and a hairline, as in the other dialogs. (:where() keeps the rule as light as
+   the old `.dialog input`, so a section that says more about its own fields is heard.) */
+.settings-panel input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"])),
+.settings-panel select,
+.settings-panel textarea {
+  border-color: var(--hairline-strong);
+  background-color: var(--field);
+  color: var(--text);
+}
+
+.settings-panel select {
+  cursor: pointer;
+}
+
+.settings-panel ::placeholder {
+  color: var(--muted);
+  opacity: .8;
+}
+
+.settings-panel select:focus-visible,
+.settings-panel input:not([type="checkbox"]):not([type="color"]):focus-visible {
+  border-color: var(--accent-line);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* ================================================================== Cancel and Save */
+
+.library-settings-dialog > .settings-actions {
+  grid-area: actions;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* The same row on Customization: the old sheet made it a bar that sticks to the bottom of a scrolling dialog, wider than the
+   dialog's padding; the dialog no longer scrolls, so it is the row of every other section. */
+#library-settings-backdrop.customizing .settings-actions {
+  position: static;
+  margin: 0;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--hairline);
+  background: transparent;
+}
+
+.settings-actions .btn {
+  flex: none;
+  min-width: 84px;
+}
+
+/* What a section adds to the row stands at the left. */
+.settings-actions .settings-metadata-tools {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-right: auto;
+}
+
+/* Should their names ever be too long for the row, they are cut short (each has its whole name in its title): the row keeps
+   its height and Cancel and Save their place. */
+.settings-actions .settings-metadata-tools .btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-actions .settings-default-colors {
+  margin-right: auto;
+}
+
+.settings-actions .btn.settings-metadata-delete {
+  border-color: var(--t-tdangerpanel-5b3b3c);
+}
+
+/* ================================================================== Library */
+
+/* ---- The folders: one list, a hairline between two folders. It grows with the folders; the section scrolls, not the list. */
+.settings-panel .library-folder-list {
+  gap: 0;
+  max-height: none;
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.settings-panel .library-folder-list:empty {
+  display: none;
+}
+
+.settings-panel .library-folder-row {
+  gap: var(--space-3);
+  padding: 10px 10px 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-panel .library-folder-row + .library-folder-row {
+  border-top: 1px solid var(--hairline);
+}
+
+/* The sign of a folder, and the two buttons of a row, are letters and emoji in the page: they are not shown, a drawn sign is. */
+.settings-panel .library-folder-icon {
+  width: 18px;
+  height: 18px;
+  background: var(--muted);
+  font-size: 0;
+  -webkit-mask: var(--icon-folder) center / contain no-repeat;
+  mask: var(--icon-folder) center / contain no-repeat;
+}
+
+.settings-panel .library-folder-details {
+  gap: 2px;
+}
+
+.settings-panel .library-folder-details strong {
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.settings-panel .library-folder-details small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.settings-panel .library-folder-rename,
+.settings-panel .library-folder-remove {
+  display: grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0;
+  cursor: pointer;
+}
+
+.settings-panel .library-folder-remove {
+  margin-left: calc(var(--space-1) - var(--space-3));
+}
+
+.settings-panel .library-folder-rename::before,
+.settings-panel .library-folder-remove::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icon-pencil) center / contain no-repeat;
+  mask: var(--icon-pencil) center / contain no-repeat;
+}
+
+.settings-panel .library-folder-remove::before {
+  -webkit-mask-image: var(--icon-trash);
+  mask-image: var(--icon-trash);
+}
+
+.settings-panel .library-folder-rename:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.settings-panel .library-folder-remove:hover {
+  background: var(--t-tdangerpanel-382629);
+  color: var(--t-mdangerpanel-ffb8af);
+}
+
+.settings-panel .library-folder-rename:active,
+.settings-panel .library-folder-remove:active {
+  background: var(--pressed);
+}
+
+/* The name while it is typed: the field stands where the name stood, so the row does not jump. */
+/* (the selector is as heavy as the one of controls.css that gives every field of a dialog its height: this field is the small one) */
+.dialog .library-folder-details input.library-folder-name-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) {
+  min-height: var(--control-sm);
+  margin: -5px 0 -3px -9px;
+  padding: 3px 8px;
+  border-color: var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  color: var(--text);
+  font: 600 var(--text-md) / 1.4 var(--font-ui);
+}
+
+.dialog .library-folder-details .library-folder-name-input:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* ---- Add a folder; the cache of removed libraries */
+.settings-panel .settings-folder-actions {
+  gap: var(--space-2) var(--space-3);
+}
+
+.settings-panel .settings-folder-actions-right {
+  gap: var(--space-3);
+  margin-right: 0;
+}
+
+.settings-panel .settings-folder-actions .muted,
+.settings-panel .settings-maintenance .muted {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* A button that begins with a sign (an emoji in the page: a drawn one here). */
+.settings-panel .btn > .maintenance-icon,
+.settings-panel .settings-maintenance .btn > span[aria-hidden="true"] {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 6px 0 0;
+  background: currentColor;
+  font-size: 0;
+  /* (hidden overflow puts the base line of the sign at its foot, not at the hidden letter) */
+  overflow: hidden;
+  vertical-align: -2px;
+  -webkit-mask: var(--icon-trash) center / contain no-repeat;
+  mask: var(--icon-trash) center / contain no-repeat;
+}
+
+.settings-panel .settings-maintenance .btn > span[aria-hidden="true"] {
+  -webkit-mask-image: var(--icon-folder-open);
+  mask-image: var(--icon-folder-open);
+}
+
+/* ---- Favorites: its buttons are of the size of the others in a section */
+.settings-panel .settings-favorite-actions .btn,
+.settings-panel .host-actions .btn {
+  min-height: var(--control-sm);
+  padding: 4px 11px;
+  font-size: var(--text-sm);
+}
+
+/* ---- The folder and the logs: apart from the settings above them */
+.settings-library-panel .settings-maintenance,
+.settings-panel .settings-maintenance {
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+}
+
+/* ================================================================== Application */
+
+.settings-panel .settings-voice-choice {
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.settings-panel .settings-voice-choice label {
+  flex: 0 1 300px;
+  margin-top: var(--space-2);
+}
+
+.settings-panel .settings-voice-choice label + label {
+  flex-basis: 140px;
+}
+
+/* ================================================================== Sharing */
+
+.settings-panel .network-info {
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.settings-panel .network-info .muted,
+.settings-panel .network-way,
+.settings-panel .host-connected .muted {
+  max-width: 76ch;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.settings-sharing-panel > .network-info {
+  margin-left: var(--settings-indent);
+}
+
+.settings-panel .network-pin-line {
+  gap: var(--space-3);
+}
+
+.settings-panel .network-pin {
+  color: var(--mint);
+  font: 600 var(--text-xl) / 1.2 var(--font-mono);
+  letter-spacing: .12em;
+}
+
+/* The arrow that folds the details of the connection open. */
+.settings-panel .network-details-toggle {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+}
+
+.settings-panel .network-details-toggle:hover,
+.settings-panel .network-details-toggle[aria-expanded="true"] {
+  border-color: var(--hairline-strong);
+  background: var(--hover);
+  color: var(--text);
+}
+
+.settings-panel .network-details-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.settings-panel .network-details-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--motion-2) var(--ease-out);
+}
+
+.settings-panel .network-way {
+  margin: 0;
+}
+
+/* The details: a list with a hairline between two lines; a dot says how each stands (the emoji of the page is not shown). */
+.settings-panel .network-details {
+  gap: 0;
+  margin-top: var(--space-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+}
+
+.settings-panel .sharing-row {
+  gap: var(--space-3);
+  align-items: start;
+  padding: 10px 12px 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--text-sm);
+}
+
+.settings-panel .sharing-row + .sharing-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.settings-panel .sharing-row .sharing-icon {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  font-size: 0;
+}
+
+.settings-panel .sharing-row.is-good .sharing-icon {
+  background: var(--mint);
+}
+
+.settings-panel .sharing-row.is-bad .sharing-icon {
+  background: var(--t-mdangerpanel-ffb8af);
+}
+
+.settings-panel .sharing-row.is-busy .sharing-icon {
+  background: var(--t-mwarnpanel-d9b36b);
+}
+
+.settings-panel .sharing-row .sharing-body {
+  gap: 2px;
+}
+
+.settings-panel .sharing-row .sharing-title {
+  font-weight: 600;
+}
+
+.settings-panel .sharing-row .sharing-text {
+  line-height: 1.5;
+}
+
+.settings-panel .sharing-row .sharing-text a {
+  color: var(--mint);
+}
+
+/* The warning about the PIN: the one tinted note of the section. */
+.settings-panel .network-note {
+  max-width: 76ch;
+  margin: var(--space-3) 0 0 var(--settings-indent);
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.settings-panel .dialog-rule {
+  margin: var(--space-6) 0 var(--space-5);
+  border-top-color: var(--hairline);
+}
+
+/* "CONNECT TO A LIBRARY" is a small label in capitals in the page; here it is a group heading as the others are. */
+.settings-panel .eyebrow-help {
+  display: block;
+  margin: 0 0 var(--space-2);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  opacity: 1;
+}
+
+.settings-panel .eyebrow-help::first-letter {
+  text-transform: uppercase;
+}
+
+.settings-panel .eyebrow-help .settings-help {
+  margin-left: var(--space-2);
+  vertical-align: 1px;
+}
+
+/* The libraries found on the network: a list, as the folders are. */
+.settings-panel [id="discovered-libraries"] {
+  gap: 0;
+  margin-top: 0;
+}
+
+.settings-panel .library-row {
+  gap: var(--space-3);
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--text-md);
+}
+
+.settings-panel .library-row + .library-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.settings-panel .library-row .library-name {
+  font-weight: 600;
+}
+
+.settings-panel .library-row .library-meta {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+/* Address, PIN and Connect: one row, one height. */
+.settings-panel .connect-row {
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.settings-panel .connect-row input {
+  margin-top: 0;
+}
+
+.settings-panel .connect-row .host-pin {
+  flex: 0 0 110px;
+}
+
+.settings-panel [id="remote-connect-error"] {
+  font-size: var(--text-sm);
+}
+
+.settings-panel [id="remote-connect-error"]:empty {
+  display: none;
+}
+
+/* Connected to a library: what it is, and the way to end it. */
+.settings-panel .host-connected {
+  margin-top: 0;
+  padding: 14px 16px;
+  border-color: var(--hairline);
+  border-radius: var(--radius-lg);
+  background: transparent;
+}
+
+.settings-panel .host-status {
+  color: var(--text);
+  font: 600 var(--text-base) / 1.35 var(--font-ui);
+}
+
+.settings-panel .host-connected .muted {
+  margin: var(--space-1) 0 0;
+}
+
+.settings-panel .host-actions {
+  justify-content: flex-start;
+  margin-top: var(--space-3);
+}
+
+/* ================================================================== Metadata */
+
+.settings-panel .settings-keys {
+  gap: 0;
+  margin: 0;
+}
+
+.settings-panel .settings-keys-heading {
+  margin-top: var(--space-6);
+}
+
+/* A source that needs a key: its name, the key, what the test said. No box around each. */
+.settings-panel .settings-key-sources {
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+
+.settings-panel .settings-key-source {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-panel .settings-key-head {
+  gap: var(--space-2);
+  min-height: 20px;
+}
+
+.settings-panel .settings-key-head b {
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.settings-panel .settings-key-need {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.settings-panel .settings-key-link {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.settings-panel .settings-key-row {
+  gap: var(--space-2);
+  margin-top: 6px;
+}
+
+.settings-panel .settings-key-row input {
+  margin-top: 0;
+}
+
+/* Test stands beside a field: it has the field's height. */
+.settings-panel .settings-key-row .btn,
+.settings-panel .library-row .btn {
+  min-height: var(--control-md);
+  padding: 7px 14px;
+  font-size: var(--text-md);
+}
+
+/* "Use" stands in every row of the list: it is drawn as a secondary button (the page gives it the filled one), and Connect
+   stays the one filled button of the group. */
+.settings-panel .library-row .btn {
+  min-height: var(--control-sm);
+  padding: 4px 14px;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.settings-panel .library-row .btn:hover {
+  background: var(--hover);
+}
+
+.settings-panel .library-row .btn:active {
+  background: var(--pressed);
+}
+
+.settings-panel .settings-key-status {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.settings-panel .settings-key-status:empty {
+  display: none;
+}
+
+.settings-panel [id="open-metadata-log"] {
+  margin-top: var(--space-5);
+}
+
+/* ================================================================== Customization */
+
+/* The two samples stay in sight while the rows scroll under them. */
+.settings-customization-panel {
+  scroll-padding-top: 124px;
+}
+
+/* (a sticky box is held at the edge of the section's content, under its padding: it is drawn up over the padding, or the rows
+   would show in that strip as they pass) */
+.settings-panel .cz-preview {
+  top: calc(-1 * var(--settings-panel-top));
+  gap: var(--space-3);
+  margin: calc(-1 * var(--settings-panel-top)) 0 0;
+  padding: var(--settings-panel-top) 0 var(--space-3);
+}
+
+.settings-panel .cz-pv {
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+}
+
+.settings-customization-panel .cz-group {
+  margin: 0;
+}
+
+.settings-customization-panel .cz-heading {
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+/* A colour: its name, the picker, the code, Reset. One height, no rule between two rows. */
+.settings-panel .cz-row {
+  column-gap: var(--space-2);
+  padding: 3px 0;
+  border-bottom: 0;
+}
+
+.settings-customization-panel .cz-name {
+  color: var(--text-soft);
+  font-size: var(--text-md);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.settings-panel .cz-row.is-changed .cz-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.settings-panel .cz-row.has-problem .cz-name {
+  color: var(--t-mdangerpanel-ffb8af);
+}
+
+.settings-customization-panel .cz-picker {
+  height: var(--control-md);
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+}
+
+.settings-panel .cz-picker::-webkit-color-swatch-wrapper {
+  padding: 4px;
+}
+
+.settings-panel .cz-picker::-webkit-color-swatch {
+  border-radius: var(--radius-xs);
+}
+
+.settings-customization-panel .cz-hex {
+  border-color: var(--hairline-strong);
+  background: var(--field);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* Reset is the quietest thing of the row: most rows have nothing to reset. */
+.settings-panel .cz-reset {
+  height: var(--control-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.settings-panel .cz-reset:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.settings-panel .cz-reset:active:not(:disabled) {
+  background: var(--pressed);
+}
+
+.settings-panel .cz-reset:disabled {
+  opacity: .4;
+}
+
+.settings-panel .cz-picker:focus-visible,
+.settings-panel .cz-reset:focus-visible {
+  outline-color: var(--focus-ring);
+}
+
+.settings-panel .cz-message {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* ================================================================== Clean Up */
+
+.settings-panel .cache-charts {
+  gap: var(--space-6);
+  margin-top: var(--space-3);
+}
+
+/* Two charts side by side: what a click shows starts at the same height under both (the note of a chart comes last). */
+.settings-panel .cache-chart:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-panel .cache-chart-note {
+  order: 1;
+  margin-top: var(--space-3);
+}
+
+.settings-panel .cache-chart-title {
+  margin: 0 0 var(--space-1);
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.settings-panel .cache-figure {
+  max-width: 280px;
+}
+
+/* Between two parts of a chart the dialog shows through. */
+.settings-panel .cache-slice {
+  stroke: var(--t-spanelpanel-192129);
+  transition: fill var(--motion-1) ease-out;
+}
+
+.settings-panel .cache-slice:focus-visible {
+  stroke: var(--focus-ring);
+}
+
+.settings-panel .cache-slice.is-selected {
+  stroke: var(--text);
+}
+
+.settings-panel .cache-size-label {
+  font-family: var(--font-ui);
+}
+
+.settings-panel .cache-tip {
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.settings-panel .cache-chart-note {
+  color: var(--muted);
+}
+
+/* What a part of the chart holds: words beside the chart, not another box. */
+.settings-panel .cache-detail {
+  margin-top: var(--space-3);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.settings-panel .cache-detail-name {
+  margin: 0 0 var(--space-1);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.settings-panel .cache-detail-help {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+}
+
+.settings-panel .cache-detail-hint {
+  color: var(--muted);
+  text-align: center;
+}
+
+.settings-panel .cache-delete {
+  border-color: var(--t-tdangerpanel-5b3b3c);
+  color: var(--t-mdangerpanel-ffb8af);
+}
+
+.settings-panel .cache-delete:hover:not(:disabled) {
+  background: var(--t-tdangerpanel-382629);
+}
+
+/* One chart (no host): the chart at the left, what a click shows at its right. */
+@media (min-width: 721px) {
+  .settings-panel .cache-chart:not([hidden]):has(+ .cache-chart[hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  .settings-panel .cache-chart:not([hidden]):has(+ .cache-chart[hidden]) > .cache-figure,
+  .settings-panel .cache-chart:not([hidden]):has(+ .cache-chart[hidden]) > .cache-chart-title,
+  .settings-panel .cache-chart:not([hidden]):has(+ .cache-chart[hidden]) > .cache-chart-note {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .settings-panel .cache-chart:not([hidden]):has(+ .cache-chart[hidden]) > .cache-detail {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .settings-panel .cache-chart:not([hidden]):has(+ .cache-chart[hidden]) .cache-detail-hint {
+    text-align: left;
+  }
+}
+
+/* ================================================================== A narrow window
+   (Leaf's own window is never this narrow; the library read in a browser on a phone is.)
+   The rail goes back on top, as a row that scrolls sideways; its end fades where there is more. */
+@media (max-width: 720px) {
+  .library-settings-dialog {
+    --settings-panel-top: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "title" "tabs" "panel" "actions";
+  }
+
+  .library-settings-dialog > h2 {
+    padding: 16px 18px 10px;
+  }
+
+  .library-settings-dialog > .settings-tab-list {
+    flex-direction: row;
+    padding: 0 28px 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* (a mask: "black" is what stays, not a colour that is seen) */
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  }
+
+  .library-settings-dialog > .settings-tab-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .settings-tab {
+    width: auto;
+    padding: 7px 12px 7px 10px;
+  }
+
+  .library-settings-dialog > .settings-panel {
+    padding: var(--settings-panel-top) 8px 24px 18px;
+  }
+
+  .library-settings-dialog > .settings-actions,
+  #library-settings-backdrop.customizing .settings-actions {
+    flex-wrap: wrap;
+    padding: 12px 18px 14px;
+  }
+
+  /* What a section adds takes a row of its own; Cancel and Save stay together under it. */
+  .settings-actions .settings-metadata-tools {
+    flex: 1 1 100%;
+  }
+}

@@ -81,7 +81,7 @@ test('Settings > Library ends with the puzzle caches: how much they hold, and a 
   const src = read('src/renderer/src.js'), store = read('src/renderer/offline-store.js');
   const library = html.slice(html.indexOf('id="settings-panel-library"'), html.indexOf('id="settings-panel-application"')), chart = fs.readFileSync(new URL('../src/renderer/cache-chart.js', import.meta.url), 'utf8');
   assert.ok(html.includes('id="cache-charts"') && !library.includes('id="cache-charts"') && !html.includes('id="delete-puzzles"'), 'the puzzle books are a section of the chart in the Clean Up tab (1.9.21; the tab, 1.9.22)');
-  assert.ok(chart.includes("key: 'puzzles', name: 'Delete the cache for all puzzle books'") && chart.includes('The matches stay when the book closes and when Leaf closes'));
+  assert.ok(chart.includes("key: 'puzzles', name: 'Delete the Cache for All Puzzle Books'") && chart.includes('The matches stay when the book closes and when Leaf closes'));
   assert.ok(src.includes('refreshColorizerStatus();refreshGpuStatus();') && src.includes("clearReader:()=>kind==='downloaded'?clearHostReaderCache():kind==='puzzles'?clearPuzzleReaderCache():"), 'the reader\'s records and the program\'s findings both go');
   assert.ok(store.includes("if(/^(?:puzzle|solution):/.test(String(cursor.key)))cursor.delete();"), 'the finding and the Solution records');
   assert.ok(main.includes("web.get('/api/puzzles/cache'") && main.includes("await findings.clearKind('puzzle'); await downloaded.clearKind('puzzle');"));

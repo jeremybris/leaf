@@ -99,7 +99,7 @@ test('the reader: a single selected word opens the pop-up from the selection men
   assert.ok(reader.includes("fetch('/api/dictionary/lookup?word='+encodeURIComponent(word))") && main.includes("web.get('/api/dictionary/lookup'") && main.includes("web.get('/api/dictionary/status'"));
   assert.ok(reader.includes("'Similar: '+sense.similar.join(', ')") && !reader.includes('Open English WordNet (CC BY 4.0)') && /Open English WordNet/.test(read('../THIRD-PARTY-NOTICES.md')), 'the synonyms are shown; the credit is in the notices, not under the definition');
   for (const id of ['word-definition', 'word-definition-word', 'word-definition-ipa', 'word-definition-close', 'word-definition-body', 'word-definition-foot']) assert.ok(html.includes('id="' + id + '"'), id);
-  assert.match(controls, /\['Looking up a word', 'Select \(highlight\) just one word/);
+  assert.match(controls, /\['Looking Up a Word', 'Select \(highlight\) just one word/);
 });
 
 test('a word selected only in part defines the whole word (the text around the selection is looked at); a phrase, a hyphen or a number does not; the blanks at the ends of a selection do not glue the next word on', () => {

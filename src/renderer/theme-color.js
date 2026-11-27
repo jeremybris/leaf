@@ -1,4 +1,4 @@
-﻿// oklab.mjs - dependency-free colour maths for Leaf's theme engine (copy into src/renderer/theme-color.js).
+// oklab.mjs - dependency-free colour maths for Leaf's theme engine (copy into src/renderer/theme-color.js).
 // sRGB <-> linear <-> OKLab <-> OKLCH, gamut mapping by chroma reduction, WCAG contrast, alpha compositing, OKLab mixing,
 // and a polarity (isLight) rule. Pure functions, no DOM, no Node APIs.
 //

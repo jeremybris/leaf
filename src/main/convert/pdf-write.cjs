@@ -24,7 +24,7 @@ function classifyFull(data, keep = true) {
     if (!frame || !(info.width > 0 && info.height > 0)) return { kind: 'jpeg', embeddable: false, width: info.width, height: info.height, reason: 'a JPEG whose size could not be read' };
     if (frame.marker === 0xc9 || frame.marker === 0xca || frame.marker === 0xcb || frame.marker === 0xcd || frame.marker === 0xce || frame.marker === 0xcf) return { kind: 'jpeg', embeddable: false, width: info.width, height: info.height, reason: 'an arithmetic-coded or lossless JPEG' };
     if (frame.precision !== 8) return { kind: 'jpeg', embeddable: false, width: info.width, height: info.height, reason: 'a JPEG with ' + frame.precision + ' bits' };
-    if (![1, 3, 4].includes(frame.components)) return { kind: 'jpeg', embeddable: false, width: info.width, height: info.height, reason: 'a JPEG with ' + frame.components + ' colour channels' };
+    if (![1, 3, 4].includes(frame.components)) return { kind: 'jpeg', embeddable: false, width: info.width, height: info.height, reason: 'a JPEG with ' + frame.components + ' color channels' };
     const orientation = jpegOrientation(data);
     if (orientation > 1) return { kind: 'jpeg', embeddable: false, width: info.width, height: info.height, orientation, reason: 'a JPEG that is stored turned (the camera orientation is ' + orientation + ')' };
     return { kind: 'jpeg', embeddable: true, width: info.width, height: info.height, components: frame.components, adobe: frame.adobe };
@@ -39,7 +39,7 @@ function classifyFull(data, keep = true) {
       if (png.width * png.height > MAX_ALPHA_PIXELS) return { ...out, embeddable: false, reason: 'a PNG with transparency that is too large (' + Math.round(png.width * png.height / 1e6) + ' million pixels)' };
       return { ...out, embeddable: true, alpha: true };
     }
-    if (png.hasTransparency) return { ...out, embeddable: false, reason: 'a PNG with a transparent colour' };
+    if (png.hasTransparency) return { ...out, embeddable: false, reason: 'a PNG with a transparent color' };
     if (png.colorType === 3 && !png.palette) return { ...out, embeddable: false, reason: 'a PNG without its palette' };
     return { ...out, embeddable: true };
   }

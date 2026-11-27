@@ -54,7 +54,7 @@ export function nearlySame(a, b) {
 export function coverLines(lines, { wordConfidence = WORD_CONFIDENCE } = {}) {
   const out = [];
   for (const line of lines || []) {
-    const words = (line.words || []).filter(word => { const box = word.box || word.bbox; return box && Number(word.confidence) >= wordConfidence && (letters(word.text) >= 2 || (isNumeric(word.text) && plain(word.text).length <= 4) || /^[&+]$/.test(String(word.text).trim()) || (/^[AaIi]$/.test(String(word.text).trim()) && Number(word.confidence) >= 80)); })   // (a lone letter is a picture's stroke, unless it is a sure "A" or "I").map(word => ({ text: String(word.text).trim(), confidence: Number(word.confidence) || 0, box: word.box || word.bbox }));
+    const words = (line.words || []).filter(word => { const box = word.box || word.bbox; return box && Number(word.confidence) >= wordConfidence && (letters(word.text) >= 2 || (isNumeric(word.text) && plain(word.text).length <= 4) || /^[&+]$/.test(String(word.text).trim()) || (/^[AaIi]$/.test(String(word.text).trim()) && Number(word.confidence) >= 80)); })   /* (a lone letter is a picture's stroke, unless it is a sure "A" or "I") */.map(word => ({ text: String(word.text).trim(), confidence: Number(word.confidence) || 0, box: word.box || word.bbox }));
     if (!words.length) continue;
     const heights = words.map(word => word.box.y1 - word.box.y0).sort((a, b) => a - b), height = heights[Math.floor(heights.length / 2)];
     const text = words.map(word => word.text).join(' ');

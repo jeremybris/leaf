@@ -26,7 +26,7 @@ test('the folder All Books opens on: the top with several library folders (a car
 });
 
 test('wired: the Books button sits between the All button and the By Title button, with its menu; Folders hides the other two and the count', () => {
-  const filter = html.indexOf('<div class="filter-anchor" id="filter-anchor"><button type="button" id="filter-button"'), shelf = html.indexOf('<div class="filter-anchor" id="shelf-anchor"><button type="button" id="shelf-button" class="filter-chip" aria-haspopup="menu" aria-expanded="false" title="Show the books as a list, or as the folders they are in"><span id="shelf-label">Books</span>'), sort = html.indexOf('<div class="filter-anchor" id="sort-anchor"><button type="button" id="sort-button"');
+  const filter = html.indexOf('<div class="filter-anchor" id="filter-anchor"><button type="button" id="filter-button"'), shelf = html.indexOf('<div class="filter-anchor" id="shelf-anchor"><button type="button" id="shelf-button" class="filter-chip" aria-haspopup="menu" aria-expanded="false" title="Show the Books as a List, or as the Folders They Are In"><span id="shelf-label">Books</span>'), sort = html.indexOf('<div class="filter-anchor" id="sort-anchor"><button type="button" id="sort-button"');
   assert.ok(filter > 0 && shelf > filter && sort > shelf, 'in that order');
   assert.ok(html.includes('<div id="shelf-menu" class="filter-menu" role="menu" hidden></div></div><div class="filter-anchor" id="sort-anchor">'), 'its menu, like the others');
   assert.ok(src.includes("import { SHELF_MODES, validShelf, shelfLabel, allBooksFolderRoot } from './shelf-mode.js';"));
@@ -49,8 +49,8 @@ test('wired: Folders draws All Books with the folder browser of a library tab, a
 
 test('wired: the choice is remembered with the filters and the order (and by itself when the folders are shown, since there is no list position to capture)', () => {
   assert.ok(src.includes("sort:'title', shelf:'books', userCollections:[]"), 'Books by default');
-  assert.ok(src.includes("sort:validSort(state.sort),shelf:validShelf(state.shelf)};"), 'captured with the position');
-  assert.ok(src.includes("state.sort=validSort(position?.sort);state.shelf=validShelf(position?.shelf);"), 'restored with it');
+  assert.ok(src.includes("sort:validSort(state.sort),reverse:state.sortReverse===true,shelf:validShelf(state.shelf)};"), 'captured with the position');
+  assert.ok(src.includes("state.sort=validSort(position?.sort);state.sortReverse=position?.reverse===true;state.shelf=validShelf(position?.shelf);"), 'restored with it');
   assert.ok(src.includes("function saveAllBooksShelf(){try{const position=readAllBooksScrollPosition()||{scrollY:0,bookId:null,offset:0,filters:[],sort:'title'};position.shelf=validShelf(state.shelf);localStorage.setItem(allBooksScrollStorageKey(),JSON.stringify(position));}catch{}}"));
   assert.ok(src.includes("function setShelf(mode){closeShelfMenu();if(isAllBooksBrowseVisible())captureAllBooksScrollPosition();state.shelf=validShelf(mode);saveAllBooksShelf();window.scrollTo(0,0);render();window.scrollTo(0,0);if(state.shelf==='books')captureAllBooksScrollPosition();}"));
 });

@@ -34,9 +34,9 @@ test('the button is hidden while the panel has nothing but its close button or h
 });
 
 test('wired: the button starts hidden, follows the panel by itself (every way it is filled), and the CSS lets hidden win', () => {
-  assert.ok(html.includes('<button class="reader-button" id="reader-toc-toggle" title="Show contents" hidden>☰</button>'));
+  assert.ok(html.includes('<button class="reader-button" id="reader-toc-toggle" title="Show Contents" hidden>☰</button>'));
   assert.ok(reader.includes("syncContentsButton();new MutationObserver(syncContentsButton).observe($('toc'),{childList:true});"), 'it follows the panel');
   assert.ok(reader.includes("$('toc').replaceChildren($('reader-toc-close'));"), 'a book that is opened or left empties the panel (and so hides the button)');
   assert.ok(css.includes('.reader-toc-return[hidden],.reader-button[hidden]{display:none}'));
-  assert.ok(readme.includes('"Show contents" button (the three lines in the top bar) is shown only when the book has contents (1.8.62)'));
+  assert.ok(readme.includes('"Show Contents" button (the three lines in the top bar) is shown only when the book has contents (1.8.62)'));
 });

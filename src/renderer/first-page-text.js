@@ -2,6 +2,7 @@
 // matcher's settleCover): how many words are on it, and whether the book's title is among them. Pure functions,
 // so they can be tested without a page or an engine.
 
+export const EXAMINABLE_FORMATS = new Set(['PDF', 'EPUB', 'KEPUB', 'CBZ', 'CBR', 'CB7', 'CBT', 'ZIP', 'RAR', 'RAR5', '7Z', 'JPG', 'JPEG', 'PNG', 'GIF', 'WEBP', 'BMP', 'AVIF']);   // (2.0: here, in the module that imports nothing, so that the library can know the formats without loading the tools that read them)
 export const WORD_LIMIT = 20;   // more words than this and the page is a page of text, not a cover
 const STOP = new Set(['the', 'a', 'an', 'of', 'and', '&', 'in', 'on', 'to', 'for', 'at', 'by', 'or', 'de', 'la', 'le', 'der', 'die', 'das', 'el', 'los', 'las', 'il', 'lo', 'vol', 'volume', 'edition', 'ed']);
 

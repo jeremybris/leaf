@@ -1,4 +1,4 @@
-﻿// Run with: node --test
+// Run with: node --test
 // cache-report.cjs (1.9.21): what Leaf keeps on a computer's drive in four caches, measured in parts as they are kept, and emptied wherever they are kept; the routes that give the pie charts of Settings > Library their sizes.
 import test from 'node:test';
 import assert from 'node:assert/strict';

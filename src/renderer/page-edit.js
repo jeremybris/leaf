@@ -20,12 +20,12 @@ export function parsePageList(text, total) {
 // Where the moved pages go, as the person says it: a page number ("before page 12") or the end of the book. "end", "last" and "the end" mean the end; a number is a page of the book or the place after its last page.
 export function parseDestination(text, total) {
   const source = String(text ?? '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
-  if (!source) return { error: 'Type the page the moved pages go before, or “end”.' };
+  if (!source) return { error: 'Type the page the moved pages go before, or "end".' };
   if (/^(end|last|the end|(the )?end of (the )?book)$/.test(source)) return { before: total + 1 };
   const match = /^(\d{1,7})$/.exec(source);
-  if (!match) return { error: '“' + String(text).trim() + '” is not a page number. Type a page number, or “end”.' };
+  if (!match) return { error: '"' + String(text).trim() + '" is not a page number. Type a page number, or "end".' };
   const number = Number(match[1]);
-  if (number < 1 || number > total + 1) return { error: 'The book has no page ' + number + '. Type a page from 1 to ' + total + ', or “end”.' };
+  if (number < 1 || number > total + 1) return { error: 'The book has no page ' + number + '. Type a page from 1 to ' + total + ', or "end".' };
   return { before: number };
 }
 
@@ -114,10 +114,10 @@ export function orderPictures(names) {
 export const UNCLEAR_ORDER_TITLE = 'The order of the pictures is unclear';
 // What the pop-up says when the order cannot be told (orderPictures answered with an error).
 export function unclearOrderMessage(result) {
-  const quoted = names => names.map(name => '“' + name + '”').join(', ');
-  if (result?.error === 'same') return 'It is unclear in which order the pictures should be placed in the book, because ' + result.same.map(group => quoted(group) + ' have the same number').join(' and ') + '. Give every picture a number of its own in its name (for example “page 4” and “page 5”), then choose the pictures again.';
+  const quoted = names => names.map(name => '"' + name + '"').join(', ');
+  if (result?.error === 'same') return 'It is unclear in which order the pictures should be placed in the book, because ' + result.same.map(group => quoted(group) + ' have the same number').join(' and ') + '. Give every picture a number of its own in its name (for example "page 4" and "page 5"), then choose the pictures again.';
   const some = result?.unnumbered?.length ? ' These have no number: ' + quoted(result.unnumbered) + '.' : '';
-  return 'It is unclear in which order the pictures should be placed in the book, because they are not numbered.' + some + ' Put a number in the name of each picture (for example “page 4” and “page 5”), then choose them again.';
+  return 'It is unclear in which order the pictures should be placed in the book, because they are not numbered.' + some + ' Put a number in the name of each picture (for example "page 4" and "page 5"), then choose them again.';
 }
 
 // Where the pictures go: in front of the page `before` (1 to total + 1; total + 1 = the end of the book). -> { before, pages (the places of the new pages in the new book), after (PDF.js's insertAfter: the index of the page they go after, -1 = at the front) } or { error }.

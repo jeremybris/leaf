@@ -18,7 +18,7 @@ async function addPageNumbers(doc, options = {}, listing = null) {
   const start = Math.round(Number(options.start ?? 1)), size = Number(options.size ?? 10), margin = Number(options.margin ?? 12) * MM;   // (points; each page divides them by its own unit)
   if (!Number.isFinite(start) || start < -9999 || start > 99999) throw new NumberError('The first number must be a whole number.');
   if (!Number.isFinite(size) || size < 4 || size > 72) throw new NumberError('The size of the numbers must be between 4 and 72 points.');
-  if (!Number.isFinite(margin) || margin < 0 || margin > 300 * MM) throw new NumberError('The distance from the edge must be between 0 and 300 millimetres.');
+  if (!Number.isFinite(margin) || margin < 0 || margin > 300 * MM) throw new NumberError('The distance from the edge must be between 0 and 300 millimeters.');
   const pages = doc.getPages(), firsts = stamp.firstOccurrences(pages), chosen = parseRange(options.pages, pages.length).filter(index => firsts.has(index) && !(options.skipFirst && index === 0));
   if (!chosen.length) throw new NumberError('No page is left to number.');
   for (const page of pages) stamp.removeMarks(doc, page, 'PageNumber');   // (numbers this program wrote before are replaced, not doubled)

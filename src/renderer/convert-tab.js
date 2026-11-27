@@ -126,7 +126,7 @@ export function wireConvertTab({ request, toast, leaf }) {
       control.value = String(state.options[name] ?? state.spec[name]?.default);
     }
   }
-  function showButton(file) { const show = document.createElement('button'); show.type = 'button'; show.className = 'btn secondary small convert-show'; show.textContent = 'Show'; show.title = 'Show the result in its folder'; show.onclick = () => leaf.convertShow(file.output); return show; }
+  function showButton(file) { const show = document.createElement('button'); show.type = 'button'; show.className = 'btn secondary small convert-show'; show.textContent = 'Show'; show.title = 'Show the Result in Its Folder'; show.onclick = () => leaf.convertShow(file.output); return show; }
   function drawFiles() {
     const list = el('convert-files');
     rowEls.clear();
@@ -137,7 +137,7 @@ export function wireConvertTab({ request, toast, leaf }) {
       const status = document.createElement('span'); status.className = 'convert-file-state'; status.textContent = file.text || ''; status.title = file.title || (file.notes || []).join(' ');
       row.append(name, status);
       if (file.state === 'done' && file.output && leaf.convertShow) row.append(showButton(file));
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'convert-file-remove'; remove.textContent = '✕'; remove.setAttribute('aria-label', 'Remove ' + file.name + ' from the list'); remove.title = 'Remove from the list'; remove.disabled = state.running;
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'convert-file-remove'; remove.textContent = '×'; remove.setAttribute('aria-label', 'Remove ' + file.name + ' From the List'); remove.title = 'Remove From the List'; remove.disabled = state.running;
       remove.onclick = () => { state.files = state.files.filter(item => item !== file); leaf.convertForget?.([file.token]); draw(); };
       row.append(remove); rowEls.set(file.token, row); return row;
     }));
@@ -157,7 +157,7 @@ export function wireConvertTab({ request, toast, leaf }) {
     const arrow = el('convert-arrow'); arrow.textContent = way.arrow; arrow.title = way.label; arrow.setAttribute('aria-label', way.label); arrow.disabled = state.running;
     const conversion = current(), note = el('convert-note'); note.textContent = conversion && conversion.note ? conversion.note : ''; note.hidden = !note.textContent;
     drawOptions(conversion);
-    el('convert-output').value = state.mode; el('convert-folder-row').hidden = state.mode !== 'folder'; el('convert-folder-path').textContent = state.folder || 'No folder chosen';
+    el('convert-output').value = state.mode; el('convert-folder-row').hidden = state.mode !== 'folder'; el('convert-folder-path').textContent = state.folder || 'No folder chosen.';
     drawFiles();
     el('convert-clear').hidden = !state.files.length || state.running;
     el('convert-add').disabled = state.running; el('convert-from').disabled = state.running; el('convert-to').disabled = state.running; el('convert-output').disabled = state.running; el('convert-folder').disabled = state.running;

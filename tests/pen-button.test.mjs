@@ -9,14 +9,14 @@ const reader = fs.readFileSync(new URL('../src/renderer/reader.js', import.meta.
 const between = (text, from, to) => { const start = text.indexOf(from), end = text.indexOf(to, start); assert.ok(start >= 0 && end > start, 'reader.js no longer contains: ' + from); return text.slice(start, end + to.length); };
 const ANIMATION = "function isAnimation(){return readerLayout==='reading-mode'||readerLayout==='manga-reading-mode';}";
 const AVAILABLE = "function penAvailable(){return currentBook?.format==='PDF'&&!!pdfDoc&&!isAnimation()&&readerRotation===0;}";
-const BLOCK = between(reader, 'function penShown(){', 'pdfInk.setActive(false);}');
+const BLOCK = between(reader, 'function penShown(){', 'pdfInk.setActive(false);syncAnnotationControls();}');   // (syncPenButton ends by bringing the Annotations button in line: a PDF is annotated while the pen is off)
 const FAILED = "bookLoaded=false;bookFailed=true;syncPenButton();reportRotatable();finishLoadWatch('failed',error);";
 assert.ok(reader.includes(ANIMATION) && reader.includes(AVAILABLE));
 
 // The reader's state is whatever the test sets: the book (its format), whether the PDF has opened, the layout, the rotation, and whether the pen is on.
 function reading({ format = 'PDF', opened = true, layout = 'single-height', rotation = 0, active = false, failed = false } = {}) {
   const button = { hidden: true, disabled: true, title: '' }, ink = { on: active, isActive: () => ink.on, setActive: value => { ink.on = value; } };
-  const factory = new Function('$', 'pdfInk', `let currentBook=null,pdfDoc=null,readerLayout='single-height',readerRotation=0,bookFailed=false;
+  const factory = new Function('$', 'pdfInk', `let currentBook=null,pdfDoc=null,readerLayout='single-height',readerRotation=0,bookFailed=false;const syncAnnotationControls=()=>{};
 ${ANIMATION}
 ${AVAILABLE}
 ${BLOCK}

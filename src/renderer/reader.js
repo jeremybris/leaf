@@ -72,7 +72,7 @@ const CONTINUOUS_LAYOUT_NOTE='This document is made of pages of one width and ve
 new MutationObserver(()=>{const element=$('reader-subtitle');element.title=element.textContent;}).observe($('reader-subtitle'),{childList:true,characterData:true,subtree:true});
 function setReaderTitle(full){const element=$('reader-title'),shown=readerTitle(full);element.textContent=shown;if(shown!==String(full??'').trim())element.title=String(full);else element.removeAttribute('title');syncSummaryButton();syncVoiceButton();}
 function lockLayoutToContinuous(){const select=$('reader-layout');select.value='continuous';select.disabled=true;select.title=CONTINUOUS_LAYOUT_NOTE;}
-function unlockLayoutSelect(){const select=$('reader-layout');select.disabled=false;select.title='Page layout';}
+function unlockLayoutSelect(){const select=$('reader-layout');select.disabled=false;select.title='Page Layout';}
 const archiveFormats=new Set(['CBR','CBZ','ZIP','RAR','RAR5','7Z']),imageFormats=new Set(['JPG','JPEG','PNG','GIF','WEBP','BMP','AVIF']);
 const isArchiveFormat=format=>archiveFormats.has(format),isImageFormat=format=>imageFormats.has(format),isVisualFormat=format=>isArchiveFormat(format)||isImageFormat(format);
 // Panel detection for Animation Mode runs in a worker; if the worker cannot start it runs inline instead. A job is either the pixels of a page scaled
@@ -347,7 +347,7 @@ function addDefinitionParts(body,parts,limit){
       const item=document.createElement('li');
       if(sense.labels&&!sense.base){const label=document.createElement('span');label.className='word-definition-label';label.textContent='('+sense.labels+') ';item.append(label);}
       item.append(document.createTextNode(sense.def));
-      if(sense.example){const example=document.createElement('span');example.className='word-definition-eg';example.textContent='“'+sense.example+'”';item.append(example);}
+      if(sense.example){const example=document.createElement('span');example.className='word-definition-eg';example.textContent='"'+sense.example+'"';item.append(example);}
       if(sense.similar&&sense.similar.length){const similar=document.createElement('span');similar.className='word-definition-eg';similar.textContent='Similar: '+sense.similar.join(', ');item.append(similar);}
       list.append(item);
     }
@@ -365,14 +365,14 @@ function renderWordDefinition(){
   else if(!answer.found)note('No definition was found for this word.');
   else{
     const parts=definitionMore?6:3,senses=definitionMore?12:3;
-    if(answer.via)note('A form of “'+answer.via+'”','word-definition-label');
+    if(answer.via)note('A form of "'+answer.via+'"','word-definition-label');
     addDefinitionParts(body,answer.entry.parts.slice(0,parts),senses);
     if(answer.base){
       const head=document.createElement('div');head.className='word-definition-base';head.textContent=answer.base.word+(answer.base.ipa?'  '+answer.base.ipa:'');body.append(head);
       addDefinitionParts(body,answer.base.parts.slice(0,definitionMore?6:2),definitionMore?12:2);
     }
     const more=!definitionMore&&(answer.entry.parts.length>3||answer.entry.parts.some(part=>part.senses.length>3)||(answer.base&&(answer.base.parts.length>2||answer.base.parts.some(part=>part.senses.length>2))));
-    if(more){const button=document.createElement('button');button.type='button';button.className='word-definition-more';button.textContent='Show more';button.onclick=()=>{definitionMore=true;renderWordDefinition();};body.append(button);}
+    if(more){const button=document.createElement('button');button.type='button';button.className='word-definition-more';button.textContent='Show More';button.onclick=()=>{definitionMore=true;renderWordDefinition();};body.append(button);}
   }
   syncLexiconButton();box.hidden=false;placeWordDefinition();
 }
@@ -381,7 +381,7 @@ function lexiconEntryOf(answer){const key=lexiconKey(lexiconEntryFrom(answer).wo
 function syncLexiconButton(){
   const button=$('word-definition-save');if(!button)return;const answer=definitionAnswer;
   button.hidden=!(answer?.installed&&answer.found);if(button.hidden)return;
-  const saved=Boolean(lexiconEntryOf(answer));button.textContent=saved?'Remove from Lexicon':'Save to Lexicon';button.classList.toggle('remove',saved);button.disabled=false;
+  const saved=Boolean(lexiconEntryOf(answer));button.textContent=saved?'Remove From Lexicon':'Save to Lexicon';button.classList.toggle('remove',saved);button.disabled=false;
 }
 /* The whole word of a selection that took only a part of it (a range inside one piece of text): the range widened to the letters and digits around it, white space at its ends left out; null when it already is the whole word. */
 function wholeWordRange(range){
@@ -523,9 +523,9 @@ function renderAnnotationPanel(){const list=$('annotations-list');if(!list)retur
     const head=document.createElement('header');head.innerHTML='<span class="annotation-avatar" aria-hidden="true"></span>';const who=document.createElement('span');who.className='annotation-card-author';who.textContent=item.author||'';const when=document.createElement('span');when.className='annotation-card-date';when.textContent=annotationDate(item.createdAt);head.append(who,when);
     const text=document.createElement('p');text.className='annotation-card-text';text.textContent=excerpt(item.text,180);text.onclick=()=>openAnnotationSheet('view',{id:item.id});
     const note=document.createElement('p');note.className='annotation-card-note';note.hidden=!item.note;note.textContent=item.note||'';
-    const foot=document.createElement('footer');const page=document.createElement('button');page.type='button';page.className='annotation-card-page';page.textContent=item.where||('Page '+item.page);page.title='Go to this passage';page.onclick=()=>goToAnnotation(item);
-    const pen=document.createElement('button');pen.type='button';pen.className='annotation-card-pen';pen.title='Write a note';pen.setAttribute('aria-label','Write a note');pen.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L9.6 19.8 4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';pen.onclick=()=>openAnnotationSheet('edit',{id:item.id});
-    const bin=document.createElement('button');bin.type='button';bin.className='annotation-card-trash';bin.title='Delete this annotation';bin.setAttribute('aria-label','Delete this annotation');bin.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';bin.onclick=()=>armDelete(item.id,bin,()=>deleteAnnotation(item.id));
+    const foot=document.createElement('footer');const page=document.createElement('button');page.type='button';page.className='annotation-card-page';page.textContent=item.where||('Page '+item.page);page.title='Go to This Passage';page.onclick=()=>goToAnnotation(item);
+    const pen=document.createElement('button');pen.type='button';pen.className='annotation-card-pen';pen.title='Write a Note';pen.setAttribute('aria-label','Write a Note');pen.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L9.6 19.8 4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';pen.onclick=()=>openAnnotationSheet('edit',{id:item.id});
+    const bin=document.createElement('button');bin.type='button';bin.className='annotation-card-trash';bin.title='Delete This Annotation';bin.setAttribute('aria-label','Delete This Annotation');bin.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';bin.onclick=()=>armDelete(item.id,bin,()=>deleteAnnotation(item.id));
     foot.append(page,pen,bin);card.append(head,text,note,foot);list.appendChild(card);}}
 // ---- Annotations of a PDF (1.9.51; the text layer, the selection and the highlights are in pdf-annotations.js) ----------------------------------------------------
 // The same Copy / Annotate menu, sheet and panel as a text book's. A PDF page is a picture, so the text that can be selected is a transparent layer of the page's text
@@ -677,7 +677,7 @@ async function readEpub(book){
   const epubToc=epub.navigation?.toc||[];const epubRows=epubTocRows(epubToc);readerOutlineRows=epubRows;{const {chapters,sections}=navigationChapters(epubRows,{totalPages:readerPageCount});setReaderChapters(chapters,sections);}nestedToc(epubToc,0,item=>rendition?.display(item.href));tocHasNative=epubToc.length>0;if(epubToc.length){$('reader-return-toc').hidden=false;$('reader-return-toc').onclick=()=>$('reader').classList.add('toc-open');}
   void epubContentsHref().then(href=>{if(generation!==readerGeneration||!href)return;setContentsPageButton(()=>rendition?.display(href));});
   rendition.on('relocated',location=>{hideSelectionMenu();const pos=location.start?.percentage||0,cfi=location.start?.cfi||null;save(pos,{locator:cfi,atEnd:epubAtEnd(location)});setPageIndicator(readerPageCount>1?pageIndicator([1+Math.round(pos*(readerPageCount-1))],readerPageCount):Math.round(pos*100)+'%');if(readerPageCount>1)updateReaderScrubber(1+Math.round(pos*(readerPageCount-1)),readerPageCount);});
-  $('reader-prev').onclick=()=>rendition?.prev();$('reader-next').onclick=()=>navigatePage(1);$('reader-subtitle').textContent=book.author||'EPUB · Page layout follows the book';
+  $('reader-prev').onclick=()=>rendition?.prev();$('reader-next').onclick=()=>navigatePage(1);$('reader-subtitle').textContent=book.author||'EPUB · Page layout follows the book.';
 }
 async function readFoliate(book,generation){setLoadStage('opening the '+book.format+' book');
   const box=document.createElement('foliate-view');box.className='foliate-view epub-view';$('viewer').appendChild(box);foliateReader=box;
@@ -722,7 +722,7 @@ function commitContinuousProgress(){
 }
 async function readPdf(book,generation){
   const puzzleRead=puzzleCacheRead(book);
-  $('reader-subtitle').textContent=book.author||'PDF · Contents and internal links are supported';
+  $('reader-subtitle').textContent=book.author||'PDF · Contents and internal links are supported.';
   const key=currentBookFileUrl;let documentProxy;setLoadStage('opening the PDF document');try{documentProxy=await acquirePdfDocument(key,{url:key},{priority:true});}catch(error){throw new Error('This PDF could not be opened. '+(error?.message||'The file may be damaged.'));}if(generation!==readerGeneration){releasePdfDocument(key);return;}pdfDocumentKey=key;pdfDoc=turnedDocument(documentProxy);reportPageCount(currentBook,documentProxy.numPages);
   readerPageCount=pdfDoc.numPages;pdfPage=Math.max(1,Math.min(pdfDoc.numPages,book.progress?.page||1));pdfPanelIndex=Math.max(0,Number(book.progress?.scene)||0);updateReaderScrubber(pdfPage,readerPageCount);setReaderChapters([]);$('reader-prev').onclick=()=>advancePdf(-1,generation);$('reader-next').onclick=()=>advancePdf(1,generation);window.addEventListener('resize',resizePdfPage);
   setLoadStage('measuring the pages');const geometry=await detectScrollingPdf(documentProxy,book);if(generation!==readerGeneration)return;
@@ -780,7 +780,7 @@ async function scanPdfContents(generation){
   const usable=value=>Boolean(value&&typeof value==='object'&&value.version===PDF_INDEX_VERSION&&value.numbering===numberingKey(pdfPageNumbering)&&Array.isArray(value.chapters));
   if(!usable(index)&&currentBook?.remote){const got=await hostFinding('pdf-index');if(generation!==readerGeneration)return;if(usable(got)){index=got;if(key)setReaderCache(key,got);}}   // (the host's finding, when it has or makes one)
   if(!usable(index)){index=await computePdfIndex(generation);if(!index||generation!==readerGeneration)return;if(key)keepFinding(key,index);}
-  if(index.contentsPage){const button=$('reader-return-toc');button.hidden=false;button.onclick=()=>showPdfPage(index.contentsPage,generation);button.title='Jump to page '+readerPageLabel(index.contentsPage);}
+  if(index.contentsPage){const button=$('reader-return-toc');button.hidden=false;button.onclick=()=>showPdfPage(index.contentsPage,generation);button.title='Jump to Page '+readerPageLabel(index.contentsPage);}
   const contentsChapters=(index.chapters||[]).map(({label,page})=>({label,page})),contentsSections=(index.sections||[]).map(({label,page})=>({label,page}));
   // No bookmarks: the chapters and sections found on the contents page also fill the side panel (bookmarks, when there are any, already do).
   if(!readerChapters.length){if(contentsChapters.length){setReaderChapters(contentsChapters,contentsSections);if(!tocHasNative)replacePdfToc(generation);else nestBookmarkPanelByChapters(pdfBookmarkRows,contentsChapters);}}
@@ -955,7 +955,7 @@ async function scanComicContents(generation){
     // "No contents page" is kept only when most of the pages could be read: with the recognizer out of order it would be a lie that is never looked into again.
     if(key&&(index.contentsPage||index.failed<Math.ceil(Math.min(COMIC_INDEX_FRONT,comicPages.length)/2)))keepFinding(key,{version:COMIC_INDEX_VERSION,contentsPage:index.contentsPage});
   }
-  if(index.contentsPage&&index.contentsPage>=1&&index.contentsPage<=readerPageCount){const button=$('reader-return-toc');button.hidden=false;button.onclick=()=>navigateToPage(index.contentsPage);button.title='Jump to page '+index.contentsPage;}
+  if(index.contentsPage&&index.contentsPage>=1&&index.contentsPage<=readerPageCount){const button=$('reader-return-toc');button.hidden=false;button.onclick=()=>navigateToPage(index.contentsPage);button.title='Jump to Page '+index.contentsPage;}
 }
 async function pdfOutlineRows(items,generation,depth=0,result=[],counter={n:0}){for(const item of items||[]){if(generation!==readerGeneration)return result;const button=counter.n++;if(item.dest){const found=await pdfDestinationPage(item.dest),page=found&&((await repairedOutlinePage(item,found,generation))||found);if(page)result.push({label:item.title||item.label||'',page,depth,button,goTo:()=>navigatePdfDestination(item.dest,generation,{title:item.title})});}if(item.items?.length)await pdfOutlineRows(item.items,generation,depth+1,result,counter);}return result;}
 async function pdfPageFonts(page,items){const fonts={};try{await page.getOperatorList();}catch{return fonts;}for(const item of items||[]){const name=item?.fontName;if(!name||fonts[name])continue;try{if(page.commonObjs.has(name)){const font=page.commonObjs.get(name);fonts[name]={name:font?.name||'',bold:Boolean(font?.bold),black:Boolean(font?.black)};}}catch{}}return fonts;}
@@ -1105,10 +1105,10 @@ async function addPdfPageOverlays(wrap,page,number,viewport,generation,isStale){
   let annotations=[];try{annotations=await page.getAnnotations({intent:'display'});}catch(error){console.warn('PDF page annotations could not be loaded:',number,error);}if(isStale())return;
   const layer=document.createElement('div');layer.className='pdf-link-layer';wrap.appendChild(layer);pdfInk.attach(wrap,number,viewport);paintHighlights(wrap,viewport,highlightItems(),number,colorHex);
   const laid=[];   // (the boxes of the PDF's own links, so that an entry of Leaf's own is not laid over one of them)
-  for(const annotation of annotations){if(annotation.subtype!=='Link'||!annotation.rect)continue;const rect=viewport.convertToViewportRectangle(annotation.rect),link=document.createElement('a');link.className='pdf-link';link.setAttribute('aria-label',annotation.title||'PDF link');link.style.left=Math.min(rect[0],rect[2])+'px';link.style.top=Math.min(rect[1],rect[3])+'px';link.style.width=Math.abs(rect[2]-rect[0])+'px';link.style.height=Math.abs(rect[3]-rect[1])+'px';
-    if(annotation.url){link.href=annotation.url;link.target='_blank';link.rel='noopener noreferrer';link.title='Open link';}else if(annotation.dest){const destination=annotation.dest;link.href='#';link.title=annotation.title||'Go to linked page';link.onclick=event=>{event.preventDefault();navigatePdfDestination(destination,generation,{page:number,rect:annotation.rect});};}else continue;layer.appendChild(link);laid.push(boxOf(rect));}
+  for(const annotation of annotations){if(annotation.subtype!=='Link'||!annotation.rect)continue;const rect=viewport.convertToViewportRectangle(annotation.rect),link=document.createElement('a');link.className='pdf-link';link.setAttribute('aria-label',annotation.title||'PDF Link');link.style.left=Math.min(rect[0],rect[2])+'px';link.style.top=Math.min(rect[1],rect[3])+'px';link.style.width=Math.abs(rect[2]-rect[0])+'px';link.style.height=Math.abs(rect[3]-rect[1])+'px';
+    if(annotation.url){link.href=annotation.url;link.target='_blank';link.rel='noopener noreferrer';link.title='Open Link';}else if(annotation.dest){const destination=annotation.dest;link.href='#';link.title=annotation.title||'Go to Linked Page';link.onclick=event=>{event.preventDefault();navigatePdfDestination(destination,generation,{page:number,rect:annotation.rect});};}else continue;layer.appendChild(link);laid.push(boxOf(rect));}
   // Entries found on a contents page (including recognised text) are clickable even when the PDF has no link annotations; where the PDF has a link over the same text already, that link stands alone.
-  for(const entry of pdfIndexLinks.get(number)||[]){const rect=viewport.convertToViewportRectangle([entry.left,entry.bottom,entry.right,entry.top]);if(coveredBy(boxOf(rect),laid))continue;const link=document.createElement('a');link.className='pdf-link pdf-link-index';link.href='#';link.title='Go to page '+readerPageLabel(entry.page)+(entry.label?' · '+entry.label:'');link.setAttribute('aria-label',link.title);link.style.left=Math.min(rect[0],rect[2])+'px';link.style.top=Math.min(rect[1],rect[3])+'px';link.style.width=Math.abs(rect[2]-rect[0])+'px';link.style.height=Math.abs(rect[3]-rect[1])+'px';const target=entry.page;link.onclick=event=>{event.preventDefault();showPdfPage(target,generation);};layer.appendChild(link);}
+  for(const entry of pdfIndexLinks.get(number)||[]){const rect=viewport.convertToViewportRectangle([entry.left,entry.bottom,entry.right,entry.top]);if(coveredBy(boxOf(rect),laid))continue;const link=document.createElement('a');link.className='pdf-link pdf-link-index';link.href='#';link.title='Go to Page '+readerPageLabel(entry.page)+(entry.label?' · '+entry.label:'');link.setAttribute('aria-label',link.title);link.style.left=Math.min(rect[0],rect[2])+'px';link.style.top=Math.min(rect[1],rect[3])+'px';link.style.width=Math.abs(rect[2]-rect[0])+'px';link.style.height=Math.abs(rect[3]-rect[1])+'px';const target=entry.page;link.onclick=event=>{event.preventDefault();showPdfPage(target,generation);};layer.appendChild(link);}
   if(searchMatches.some(match=>match.page===number))await drawPdfSearchHits(layer,number,viewport,generation);
 }
 async function showPdfPage(requested,generation=readerGeneration){
@@ -1407,8 +1407,8 @@ function nextFullscreenMode(request,from){return request==='auto'?(from==='off'?
 function syncFullscreenButtons(){
   const one=$('reader-fullscreen'),two=$('reader-fullscreen-2'),single=readerFullscreen&&!readerFullscreenSpan;
   $('reader').classList.toggle('fullscreen-mode',readerFullscreen);
-  one.textContent='⛶';one.title=single?'Exit fullscreen':readerFullscreenSpan?'Fullscreen on one monitor':'Enter fullscreen';one.setAttribute('aria-pressed',String(single));
-  two.title=readerFullscreenSpan?'Exit fullscreen':'Fullscreen across 2 monitors';two.setAttribute('aria-pressed',String(readerFullscreenSpan));
+  one.textContent='⛶';one.title=single?'Exit Fullscreen':readerFullscreenSpan?'Fullscreen on One Monitor':'Enter Fullscreen';one.setAttribute('aria-pressed',String(single));
+  two.title=readerFullscreenSpan?'Exit Fullscreen':'Fullscreen Across 2 Monitors';two.setAttribute('aria-pressed',String(readerFullscreenSpan));
 }
 async function applyFullscreen(request,quiet){
   const wanted=nextFullscreenMode(request,currentFullscreenMode());
@@ -1554,8 +1554,8 @@ function showSummaryError(message){setSummaryStatus('');const body=$('summary-bo
 const summaryApi=async(url,options)=>{const response=await fetch(url,{headers:{'Content-Type':'application/json'},...options});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error||'The summary could not be made.');return body;};
 const pageList=(from,to)=>{const pages=[];for(let page=Math.max(1,from);page<=to;page++)pages.push(page);return pages;};
 async function summarize(kind){showSummaryMenu(false);if(!currentBook||!bookLoaded)return;
-  if(kind==='section'&&!readerSections.length){readerWarning('This book does not have Sections');return;}
-  if(kind==='chapter'&&!readerChapters.length){readerWarning('This book does not have Chapters');return;}
+  if(kind==='section'&&!readerSections.length){readerWarning('This book does not have sections.');return;}
+  if(kind==='chapter'&&!readerChapters.length){readerWarning('This book does not have chapters.');return;}
   closeSummaryDialog(true);const run=++summaryRun;openSummaryDialog(kind);
   try{const source=await summarySource(kind,run);if(run!==summaryRun)return;
     $('summary-title').textContent=summaryTitle(source.kind==='pages'?'page':kind,source.label);$('summary-where').textContent=source.where||'';summaryCurrent={kind:source.kind,text:'',parts:source.parts||[]};
@@ -1684,7 +1684,7 @@ $('summary-copy').onclick=()=>{const text=$('summary-body').dataset.text||'';if(
 // on screen — before the page turns the voice waits ten seconds, then turns the page and goes on.
 let voiceOn=false,voicePaused=false,voicePlan=null,voiceRun=0,voiceAudio=null,voiceStatus=null,voiceViewTimer=0,voiceEndTimer=0,voiceWaiting=null,voiceHoldTimer=0,voiceHeld=false;
 const VOICE_VIEW_SETTLE_MS=350,VOICE_END_WAIT_MS=2500,VOICE_HOLD_MS=3000,VOICE_TURN_PAUSE_MS=10000;
-function syncVoiceButton(){const button=$('reader-voice');if(!button)return;button.hidden=!SUMMARIES_LOCAL||!currentBook;button.setAttribute('aria-pressed',voiceOn?'true':'false');button.classList.toggle('paused',voiceOn&&voicePaused);if(!voiceOn)button.classList.remove('speaking','working');button.title=button.ariaLabel=!voiceOn?'Read this page aloud':voicePaused?'Resume reading aloud (hold for 3 seconds to stop)':'Pause reading aloud (hold for 3 seconds to stop)';}
+function syncVoiceButton(){const button=$('reader-voice');if(!button)return;button.hidden=!SUMMARIES_LOCAL||!currentBook;button.setAttribute('aria-pressed',voiceOn?'true':'false');button.classList.toggle('paused',voiceOn&&voicePaused);if(!voiceOn)button.classList.remove('speaking','working');button.title=button.ariaLabel=!voiceOn?'Read This Page Aloud':voicePaused?'Resume Reading Aloud (hold for 3 seconds to stop)':'Pause Reading Aloud (hold for 3 seconds to stop)';}
 async function refreshVoiceStatus(){try{voiceStatus=await summaryApi('/api/voice/status');}catch{voiceStatus=null;}return voiceStatus;}
 // A click: start, pause, or resume. The click that ends a three-second hold does nothing more (the hold has stopped the voice).
 function toggleVoice(){if(voiceHeld){voiceHeld=false;return;}if(!voiceOn)void startVoice();else if(voicePaused)resumeVoice();else pauseVoice();}
@@ -1766,7 +1766,7 @@ function resetColorState(){for(const url of colorState.urls.values())URL.revokeO
 function colorWanted(){return currentBook?.colorize===true||(currentBook?.colorize!==false&&autoColorizePreferred());}
 // Whether the book on screen is coloured: a black-and-white book whose colouring is wanted.
 function colorEnabled(){return !headless&&colorState.mono===true&&colorWanted();}
-function syncColorButton(){const button=$('reader-colorize');if(!button)return;const show=colorState.mono===true&&(isVisualFormat(currentBook?.format)||currentBook?.format==='PDF');button.hidden=!show;if(!show)return;const on=colorWanted();button.setAttribute('aria-pressed',on?'true':'false');button.classList.toggle('is-on',on);button.title=colorState.unavailable?'Colorization is off: '+colorState.unavailable:on?'Colorization is on (click to see the book in black and white)':'Colorization is off (click to colour the book)';}
+function syncColorButton(){const button=$('reader-colorize');if(!button)return;const show=colorState.mono===true&&(isVisualFormat(currentBook?.format)||currentBook?.format==='PDF');button.hidden=!show;if(!show)return;const on=colorWanted();button.setAttribute('aria-pressed',on?'true':'false');button.classList.toggle('is-on',on);button.title=colorState.unavailable?'Colorization is off: '+colorState.unavailable:on?'Colorization is on (click to see the book in black and white).':'Colorization is off (click to color the book).';}
 // The page as the comic shows it: the coloured one when it is there and the paintbrush is on, else the page itself.
 function comicPageUrl(index){return colorEnabled()&&colorState.urls.get(index)||comicUrls[index];}
 // A page of the book as a Blob: a comic page's file at its own size; a PDF page drawn `width` pixels wide (1600 when no width is given).
@@ -1791,7 +1791,7 @@ function coverReference(generation){if(colorState.coverWork)return colorState.co
 async function paintPage(blob,pageKey,generation){if(colorState.unavailable||!currentBook)return null;
   const bitmap=await createImageBitmap(blob),size=workingSize(bitmap.width,bitmap.height);bitmap.close();const {result:scaled}=await colorJob({kind:'scale',blob,width:size.width,height:size.height});if(generation!==readerGeneration)return null;
   colorState.painting++;try{const response=await fetch('/api/book/'+encodeURIComponent(currentBook.id)+'/colorize-page?page='+encodeURIComponent(pageKey)+(headless?'&bg=1':''),{method:'POST',headers:{'Content-Type':'image/jpeg'},body:scaled});
-    if(!response.ok){let message='The page could not be coloured.';try{message=(await response.json()).error||message;}catch{}if(response.status===409||response.status===403){if(!colorState.unavailable)toast('This black-and-white comic is not coloured: '+message+' (Settings > Application > Colorization.)');colorState.unavailable=message;syncColorButton();return null;}throw new Error(message);}
+    if(!response.ok){let message='The page could not be colored.';try{message=(await response.json()).error||message;}catch{}if(response.status===409||response.status===403){if(!colorState.unavailable)toast('This black-and-white comic is not colored: '+message+' (Settings > Application > Colorization.)');colorState.unavailable=message;syncColorButton();return null;}throw new Error(message);}
     return await response.blob();}finally{colorState.painting--;}}
 // The balloons of a comic page to leave black and white, when they are known: read for an Animation Mode or for reading aloud, now or in an
 // earlier session (the kept record), in the page's own pixels. The model leaves balloons white of its own; this makes sure of their paper. (The
@@ -2024,8 +2024,8 @@ function dressPuzzleSpread(spread,plan,slotWidth,maxHeight){
   const cover=document.createElement('div');cover.className='solution-cover';cover.hidden=plan.revealed&&Boolean(plan.solution);
   if(plan.note){const note=document.createElement('p');note.className='solution-note';note.textContent=plan.note;cover.appendChild(note);}
   holder.appendChild(cover);
-  if(plan.solution){const button=document.createElement('button');button.type='button';button.className='btn solution-toggle';button.textContent=plan.revealed?'Hide Page':'Reveal Solution';button.title=plan.revealed?'Cover the solution page again':'Show the page with the solution';
-    button.onclick=event=>{event.preventDefault();event.stopPropagation();puzzleState.revealed=!puzzleState.revealed;cover.hidden=puzzleState.revealed;button.textContent=puzzleState.revealed?'Hide Page':'Reveal Solution';button.title=puzzleState.revealed?'Cover the solution page again':'Show the page with the solution';};
+  if(plan.solution){const button=document.createElement('button');button.type='button';button.className='btn solution-toggle';button.textContent=plan.revealed?'Hide Page':'Reveal Solution';button.title=plan.revealed?'Cover the Solution Page Again':'Show the Page With the Solution';
+    button.onclick=event=>{event.preventDefault();event.stopPropagation();puzzleState.revealed=!puzzleState.revealed;cover.hidden=puzzleState.revealed;button.textContent=puzzleState.revealed?'Hide Page':'Reveal Solution';button.title=puzzleState.revealed?'Cover the Solution Page Again':'Show the Page With the Solution';};
     holder.appendChild(button);}
   if(plan.solution){holder.dataset.solutionPage=String(plan.solution);}
 }
@@ -2091,7 +2091,7 @@ async function colourWholeBook(book,generation){
       let out=blob,type=blob.type||'image/jpeg';const {result:look}=await colorJob({kind:'mono',blob});
       if(look.mono){const painted=await paintPage(blob,pdfDoc?'pdf'+number:(comicPages[i].name||String(i)),generation);if(!painted)throw new Error(colorState.unavailable||'The page could not be painted.');const keep=pdfDoc?await pdfColorKeepBoxes(number):await colorKeepBoxes(i);const {result}=await colorJob({kind:'apply',blob,color:painted,keep,cover,strength:0.5,type:'image/jpeg',quality:0.92});out=result;type='image/jpeg';if(!pdfDoc)fetch('/api/book/'+encodeURIComponent(book.id)+'/colorized-page?page='+encodeURIComponent(name),{method:'POST',headers:{'Content-Type':'image/jpeg'},body:result}).catch(()=>{});}   // (kept as the reader's coloured page too)
       else if(pdfDoc){const {result}=await colorJob({kind:'scale',blob,quality:0.92});out=result;type='image/jpeg';}   // (a PDF page in colour already, as drawn)
-      if(generation!==readerGeneration)return;const kept=await post('page?index='+i+'&total='+total+'&name='+encodeURIComponent(name),out,type);if(kept&&kept.state==='none')throw new Error('The colouring was stopped.');}
+      if(generation!==readerGeneration)return;const kept=await post('page?index='+i+'&total='+total+'&name='+encodeURIComponent(name),out,type);if(kept&&kept.state==='none')throw new Error('The coloring was stopped.');}
   }catch(error){failure=error?.message||String(error);console.warn('The book could not be coloured whole:',error);}
   if(generation===readerGeneration)await post('finish',JSON.stringify({total,error:failure}),'application/json').catch(()=>{});
   if(failure)throw new Error(failure);
@@ -2300,7 +2300,7 @@ async function hopToBook(next){
   const previous=currentBook;hopping=true;hopCooldownUntil=Date.now()+1500;
   try{
     toast('Next: '+(next.title||next.filename));await openReader(next,{fromStart:bookIsRead(next)});
-    if(bookFailed&&currentBook?.id===next.id&&previous){toast('“'+(next.title||next.filename)+'” could not be opened. Back to “'+(previous.title||previous.filename)+'”.');await openReader(previous);}   // (the book that was finished was saved: it comes back at its end)
+    if(bookFailed&&currentBook?.id===next.id&&previous){toast('"'+(next.title||next.filename)+'" could not be opened. Back to "'+(previous.title||previous.filename)+'".');await openReader(previous);}   // (the book that was finished was saved: it comes back at its end)
   }
   catch(error){console.warn('The next book could not be opened:',error);}
   finally{hopping=false;hopCooldownUntil=Date.now()+900;syncNextBookButton();}
@@ -2308,11 +2308,11 @@ async function hopToBook(next){
 // The footer arrow is greyed at the last page of a PDF or a comic by the code that draws the page; when a next book is waiting it is made to work again, and says so.
 function syncNextBookButton(){
   const button=$('reader-next');if(!button)return;
-  if(!button.disabled){if(button.dataset.nextBook&&!bookEndHere()){delete button.dataset.nextBook;button.title=button.dataset.plainTitle||'Next page';}return;}
+  if(!button.disabled){if(button.dataset.nextBook&&!bookEndHere()){delete button.dataset.nextBook;button.title=button.dataset.plainTitle||'Next Page';}return;}
   if(voiceOn||!bookEndHere())return;
   const found=nextBookToRead(currentBook);if(!found.book)return;
   if(!button.dataset.nextBook)button.dataset.plainTitle=button.title;
-  button.dataset.nextBook=found.book.id;button.title='Next book: '+(found.book.title||found.book.filename);button.disabled=false;
+  button.dataset.nextBook=found.book.id;button.title='Next Book: '+(found.book.title||found.book.filename);button.disabled=false;
 }
 // (what the person's last key press or click was, told before the page turns on it: a key that repeats, the second click of a double click)
 function wireNextBookButton(){
@@ -2421,7 +2421,7 @@ export async function openPrintDialog(){
   $(shape==='landscape'?'print-landscape':'print-portrait').checked=true;previewSheetUpdate();
   if(printState!==state)return;
   select.replaceChildren();
-  if(!printers.length){const none=document.createElement('option');none.value='';none.textContent='No printer found';select.appendChild(none);select.disabled=true;$('print-go').disabled=true;printError('No printer is installed on this computer, or Windows’ print service is not running.');}
+  if(!printers.length){const none=document.createElement('option');none.value='';none.textContent='No printer found.';select.appendChild(none);select.disabled=true;$('print-go').disabled=true;printError('No printer is installed on this computer, or Windows\' print service is not running.');}
   else{for(const printer of printers){const option=document.createElement('option');option.value=printer.name;option.textContent=printer.displayName+(printer.isDefault?' (default)':'');select.appendChild(option);}select.disabled=false;$('print-go').disabled=false;select.value=(printers.find(printer=>printer.isDefault)||printers[0]).name;}
   state.printers=printers;if(!pagesField.disabled){pagesField.focus();pagesField.select();}else if(!select.disabled)select.focus();
   await firstPreview;
@@ -2435,7 +2435,7 @@ function previewSheetUpdate(){
   const sheet=previewSheet(),box=$('print-sheet'),image=$('print-preview-img'),shown=state.preview.shown;
   box.style.setProperty('--sheet-w',String(sheet.widthIn));box.style.setProperty('--sheet-h',String(sheet.heightIn));box.dataset.orientation=sheet.widthIn>sheet.heightIn?'landscape':'portrait';
   if(shown){const at=pictureOnSheet(sheet,shown.width,shown.height);image.style.left=at.left+'%';image.style.top=at.top+'%';image.style.width=at.width+'%';image.style.height=at.height+'%';}
-  $('print-preview-note').textContent='Shown on '+sheet.paper+' paper; the printer’s own paper is used when it prints.';
+  $('print-preview-note').textContent='Shown on '+sheet.paper+' paper; the printer\'s own paper is used when it prints.';
 }
 function previewNavUpdate(state){
   const p=state.preview,count=p.pages.length,more=count>1,prev=$('print-preview-prev'),next=$('print-preview-next');
@@ -2593,7 +2593,7 @@ function pageNumberNote(){return pdfPageNumbering?'Page numbers are the places o
 async function startInsertPages(tell){
   if(!window.leaf?.pickInsertPictures){toast('Pictures can only be put in a book in the Leaf app.');return;}
   const generation=readerGeneration,book=currentBook;let picked;
-  try{picked=await window.leaf.pickInsertPictures();}catch(error){toast('The pictures could not be chosen: '+(error?.message||'unknown error'));return;}
+  try{picked=await window.leaf.pickInsertPictures();}catch(error){toast('The pictures could not be chosen: '+(error?.message||'unknown error.'));return;}
   if(generation!==readerGeneration||currentBook!==book||!canEditPages()||!pdfDoc||pageOrganizer?.isOpen()||inkDialogOpen()||printDialogOpen()||summaryDialogOpen())return;
   if(picked?.error){toast(picked.error);return;}
   const pictures=picked?.ok&&Array.isArray(picked.pictures)?picked.pictures:[];if(!pictures.length)return;
@@ -2663,8 +2663,8 @@ async function savePageEdits(){
 $('ink-dialog-no').onclick=()=>{const edit=currentBook?.pageEditOf?currentBook.id:'',base=currentBook?.pageEditOf||'',layout=edit&&layoutChangedThisSession&&validLayouts.has(readerLayout)?readerLayout:'';hideInkDialog();closeReader();if(edit)discardPageEdit(edit,{carry:true,base,layout});};
 $('ink-dialog-yes').onclick=async()=>{
   const yes=$('ink-dialog-yes'),no=$('ink-dialog-no'),note=$('ink-dialog-note'),edited=!!currentBook?.pageEditOf;yes.disabled=true;no.disabled=true;note.textContent=edited?'Saving the changes…':'Saving a copy with your pen markings…';note.hidden=false;
-  try{const name=await saveInkCopy();hideInkDialog();closeReader();toast(edited?'Saved the changes in the marked up copy: '+name:'Saved a copy with your pen markings: '+name);}
-  catch(error){console.warn('Pen markings could not be saved:',error);const reason=error?.message||'unknown error';note.textContent=(edited?(/^The /.test(reason)?'':'The changes could not be saved: '):'The copy could not be saved: ')+reason+(error?.noRetry?' Choose No to close the book.':' Choose Yes to try again, or No to close without saving.');yes.disabled=error?.noRetry===true;no.disabled=false;}
+  try{const name=await saveInkCopy();hideInkDialog();closeReader();toast(edited?'Saved the changes in the marked-up copy: '+name:'Saved a copy with your pen markings: '+name);}
+  catch(error){console.warn('Pen markings could not be saved:',error);const reason=error?.message||'unknown error.';note.textContent=(edited?(/^The /.test(reason)?'':'The changes could not be saved: '):'The copy could not be saved: ')+reason+(error?.noRetry?' Choose No to close the book.':' Choose Yes to try again, or No to close without saving.');yes.disabled=error?.noRetry===true;no.disabled=false;}
 };
 $('reader-manga').addEventListener('click',toggleMangaMode);
 $('reader-layout').addEventListener('change',()=>{applyLayout();syncPuzzleOption();syncAnimationOptions();$('reader-layout').blur();});
@@ -2742,7 +2742,7 @@ function goToChapter(direction){
 // book has one — the page it names as its contents, not the panel at the side (the three-lines button opens that).
 // An EPUB names it in its OPF guide (EPUB 2: <reference type="toc">), in the landmarks of its navigation document
 // (EPUB 3), or as a "Contents" entry of the navigation itself; a MOBI in its guide, which foliate reads as landmarks.
-function setContentsPageButton(go){const button=$('reader-return-toc');button.hidden=false;button.onclick=go;button.title=button.ariaLabel='Go to the table of contents';}
+function setContentsPageButton(go){const button=$('reader-return-toc');button.hidden=false;button.onclick=go;button.title=button.ariaLabel='Go to the Table of Contents';}
 function contentsHrefFromLandmarks(landmarks,toc){const landmark=(landmarks||[]).find(item=>[].concat(item?.type||[]).some(type=>/^toc$/i.test(String(type))))||(landmarks||[]).find(item=>/^(?:table of )?contents$/i.test(String(item?.label||'').trim()));if(landmark?.href)return landmark.href;const entry=flattenToc(toc||[]).find(({item})=>/^(?:table of )?contents$/i.test(String(item.label||'').trim()));return entry?.item?.href||null;}
 async function epubContentsHref(){try{const opf=await epub.load(epub.container.packagePath),references=[...(opf?.getElementsByTagName?.('reference')||[])],toc=references.find(reference=>/^toc$/i.test(reference.getAttribute('type')||''));if(toc?.getAttribute('href'))return toc.getAttribute('href');}catch{}return contentsHrefFromLandmarks(epub.navigation?.landmarks,epub.navigation?.toc);}
 function flattenToc(items,depth=0,result=[]){for(const item of items||[]){result.push({item,depth});flattenToc(item.subitems||item.items||[],depth+1,result);}return result;}
@@ -2763,10 +2763,10 @@ function resetReaderSearch(){searchRun++;searchIndex=null;searchIndexBuild=null;
 function openReaderSearch(){if(!$('reader-backdrop').classList.contains('open'))return;$('reader').classList.remove('toc-open');showControls();const input=$('reader-search-input');input.focus();input.select();void ensureSearchIndex();}
 function searchKind(){if(!currentBook)return 'none';if(currentBook.format==='PDF')return pdfDoc?'pdf':'none';if(rendition&&epub)return 'epub';if(foliateReader)return 'foliate';if(isVisualFormat(currentBook.format)&&comicPages.length)return 'comic';return 'none';}
 function setSearchNotice(text){searchNotice=text;updateSearchCount();}
-function updateSearchCount(){syncSearchNav();const label=$('reader-search-count');if(searchNotice){label.textContent=searchNotice;return;}if(!searchQuery){label.textContent='';return;}const kind=searchKind();if(kind==='none'){label.textContent='No text to search';return;}if(!searchMatches.length){label.textContent=searchIndex||kind==='foliate'?'No matches':'';return;}const total=(searchMatches.length>=MAX_SEARCH_MATCHES?MAX_SEARCH_MATCHES+'+':searchMatches.length);label.textContent=searchCursor>=0?(searchCursor+1)+' of '+total:total+(searchMatches.length===1?' match':' matches');}
+function updateSearchCount(){syncSearchNav();const label=$('reader-search-count');if(searchNotice){label.textContent=searchNotice;return;}if(!searchQuery){label.textContent='';return;}const kind=searchKind();if(kind==='none'){label.textContent='No text to search.';return;}if(!searchMatches.length){label.textContent=searchIndex||kind==='foliate'?'No matches':'';return;}const total=(searchMatches.length>=MAX_SEARCH_MATCHES?MAX_SEARCH_MATCHES+'+':searchMatches.length);label.textContent=searchCursor>=0?(searchCursor+1)+' of '+total:total+(searchMatches.length===1?' match':' matches');}
 // Gathers what the search needs once per book: the text of every PDF page, or every EPUB section loaded.
 function ensureSearchIndex(){if(searchIndex||searchIndexBuild)return searchIndexBuild||Promise.resolve(searchIndex);const kind=searchKind(),generation=readerGeneration;if(kind==='pdf')searchIndexBuild=buildPdfSearchIndex(generation);else if(kind==='epub')searchIndexBuild=buildEpubSearchIndex(generation);else if(kind==='comic')searchIndexBuild=buildComicSearchIndex(generation);else searchIndexBuild=Promise.resolve({kind});
-  searchIndexBuild=searchIndexBuild.then(index=>{if(generation!==readerGeneration)return null;searchIndex=index;searchIndexBuild=null;setSearchNotice('');if(searchQuery)runSearch(searchQuery);return index;}).catch(error=>{console.warn('Search index could not be built:',error);if(generation===readerGeneration){searchIndexBuild=null;setSearchNotice('Search unavailable');}return null;});return searchIndexBuild;}
+  searchIndexBuild=searchIndexBuild.then(index=>{if(generation!==readerGeneration)return null;searchIndex=index;searchIndexBuild=null;setSearchNotice('');if(searchQuery)runSearch(searchQuery);return index;}).catch(error=>{console.warn('Search index could not be built:',error);if(generation===readerGeneration){searchIndexBuild=null;setSearchNotice('Search unavailable.');}return null;});return searchIndexBuild;}
 async function buildPdfSearchIndex(generation){const document_=pdfDoc,total=document_.numPages,key=currentBook?.id?readerCacheKey('pdf-text',currentBook):null;let cached=key?await getReaderCache(key):undefined;if(generation!==readerGeneration)return null;
   const usable=value=>Boolean(value&&value.version===PDF_TEXT_VERSION&&Array.isArray(value.pages)&&value.pages.length===total);
   if(!usable(cached)&&currentBook?.remote){setSearchNotice('Asking the host for the text…');const got=await hostFinding('pdf-text');if(generation!==readerGeneration)return null;if(usable(got)){cached=got;if(key)setReaderCache(key,got);}}

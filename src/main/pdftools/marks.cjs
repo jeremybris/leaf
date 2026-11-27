@@ -57,9 +57,9 @@ const nameOf = (prefix, id) => prefix + hex(id);
 // ---- the lists of what is on a PDF
 function labelOf(family, meta) {
   const m = meta || {};
-  if (family === 'headerfooter') { const first = ['headerLeft', 'headerCenter', 'headerRight', 'footerLeft', 'footerCenter', 'footerRight'].map(key => m[key]).find(Boolean); return first ? '“' + String(first).slice(0, 30) + '”' : 'Header and footer'; }
-  if (family === 'watermark') return m.text ? '“' + String(m.text).slice(0, 30) + '”' : (m.imageName ? 'Picture ' + m.imageName : 'Picture');
-  if (family === 'text') return m.text ? '“' + String(m.text).replace(/\s+/g, ' ').slice(0, 30) + '”' : 'Text';
+  if (family === 'headerfooter') { const first = ['headerLeft', 'headerCenter', 'headerRight', 'footerLeft', 'footerCenter', 'footerRight'].map(key => m[key]).find(Boolean); return first ? '"' + String(first).slice(0, 30) + '"' : 'Header and Footer'; }
+  if (family === 'watermark') return m.text ? '"' + String(m.text).slice(0, 30) + '"' : (m.imageName ? 'Picture ' + m.imageName : 'Picture');
+  if (family === 'text') return m.text ? '"' + String(m.text).replace(/\s+/g, ' ').slice(0, 30) + '"' : 'Text';
   if (family === 'image') return m.imageName ? 'Picture ' + m.imageName : 'Picture';
   if (family === 'background') return m.imageName ? 'Picture ' + m.imageName : (m.color ? 'Color ' + m.color : 'Background');
   return (m.prefix || '') + String(m.start ?? '').padStart(Number(m.digits) || 0, '0') + (m.suffix || '') + ' …';
@@ -196,7 +196,7 @@ function wrapText(font, text, size, width) {
 }
 async function textMark(doc, options, listing, helpers, id) {
   const font = await fontOf(doc, options.font), color = colorOf(options.color), opacity = number(options.opacity, 'opacity', 5, 100, 100) / 100, align = ['left', 'center', 'right'].includes(options.align) ? options.align : 'left';
-  const raw = String(options.text ?? '').replace(/\r\n?/g, '\n').replace(/[\t\f\v\u00a0]/g, ' ').trim(); if (!raw) throw new MarkError('Type the text.'); if (raw.length > 2000) throw new MarkError('The text is too long (2000 letters at most).');
+  const raw = String(options.text ?? '').replace(/\r\n?/g, '\n').replace(/[\t\f\v\u00a0]/g, ' ').trim(); if (!raw) throw new MarkError('Type the text.'); if (raw.length > 2000) throw new MarkError('The text is too long (2,000 letters at most).');
   const set = new Set(font.getCharacterSet()), text = [...raw].map(ch => (ch === '\n' || set.has(ch.codePointAt(0)) ? ch : '?')).join(''), changed = text !== raw;
   const fixed = String(options.size ?? '').trim() === '' ? 0 : number(options.size, 'size of the letters', 4, 200), { pages, byPage, count } = placesOf(doc, options, listing);
   const fname = nameOf('LeafT', id), gs = nameOf('LeafG', id), meta = { text: raw, font: options.font || 'helvetica', size: fixed || '', color: options.color || 'black', align, opacity: round3(opacity * 100), places: count };

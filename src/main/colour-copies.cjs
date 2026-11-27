@@ -38,7 +38,7 @@ function createColourCopies({ dir, zipWriter, pdfWriter, saveCopy, ask = () => {
 
   // A book's colouring started (a job already running, or just finished, is returned as it is): the job, or {state: 'not-colourable'} for a book that is not a comic or a PDF.
   async function start(book, { auto = false } = {}) {
-    if (!colourable(book)) return { bookId: book?.id, state: 'not-colourable', error: 'Only comics, pictures and PDFs can be coloured.' };
+    if (!colourable(book)) return { bookId: book?.id, state: 'not-colourable', error: 'Only comics, pictures and PDFs can be colored.' };
     const running = jobs.get(book.id);
     if (running && (running.state === 'queued' || running.state === 'colouring') && now() - running.startedAt < JOB_AGE_MS) return publicJob(running);
     const job = { bookId: book.id, title: book.title || book.filename || '', state: 'queued', done: 0, total: 0, error: '', auto, startedAt: now(), finishedAt: 0, copy: null, names: new Map(), fingerprint: fingerprintOf(book) };
@@ -81,7 +81,7 @@ function createColourCopies({ dir, zipWriter, pdfWriter, saveCopy, ask = () => {
     try {
       if (inColour) { job.state = 'in-colour'; job.error = 'This book cannot be colorized because it is already in color.'; return publicJob(job); }
       if (error) { job.state = 'failed'; job.error = String(error).slice(0, 300); return publicJob(job); }
-      const count = Math.max(Number(total) || 0, job.total); if (!job.names.size || (count && job.names.size < count)) { job.state = 'failed'; job.error = 'Only ' + job.names.size + ' of ' + count + ' pages were coloured.'; return publicJob(job); }
+      const count = Math.max(Number(total) || 0, job.total); if (!job.names.size || (count && job.names.size < count)) { job.state = 'failed'; job.error = 'Only ' + job.names.size + ' of ' + count + ' pages were colored.'; return publicJob(job); }
       const pages = [...job.names.entries()].sort((a, b) => a[0] - b[0]).map(entry => entry[1]);
       const ext = book.format === 'PDF' ? 'pdf' : PICTURES.has(book.format) ? pages[0].ext : 'cbz';
       const copy = await saveCopy(book, ext, 'colour', async temp => {
@@ -91,7 +91,7 @@ function createColourCopies({ dir, zipWriter, pdfWriter, saveCopy, ask = () => {
       });
       job.copy = copy || null; job.state = 'done';
       return publicJob(job);
-    } catch (cause) { job.state = 'failed'; job.error = 'The coloured copy could not be saved: ' + (cause?.message || cause); log(job.error); return publicJob(job); }
+    } catch (cause) { job.state = 'failed'; job.error = 'The colored copy could not be saved: ' + (cause?.message || cause); log(job.error); return publicJob(job); }
     finally { await fsp.rm(pagesDir(book.id), { recursive: true, force: true }).catch(() => {}); }
   }
   // The name a page keeps in the copy: its own, with the extension of what it is now (a coloured page is a JPEG whatever it was), so the pages stay in their order.

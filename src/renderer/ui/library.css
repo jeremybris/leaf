@@ -1,0 +1,482 @@
+/* The library: the rows of Home, the lists of books, folders and collections, and the card of a book.
+   The covers are the colour of this page; everything around them is quiet.
+
+   What scripts lean on, and what is therefore left alone:
+   - the width of a card and of a cover comes from --cover-scale through the old sheet's grids (nothing here gives a card a size,
+     and nothing that is measured — a card, a grid, the alphabet rail — has a transition on its size or its place);
+   - the menu of a card is 185px wide (220px on a folder) and is placed by a script that measures it as it appears: it only fades;
+   - a stand-in for a card that is not built yet (.card-stub) keeps its own measures. */
+
+/* ================================================================== Sections and their titles */
+.section-block {
+  margin-bottom: var(--space-6);
+}
+
+.section-heading {
+  gap: var(--space-4);
+  min-height: var(--control-sm);
+  margin: 0 0 var(--space-3);
+}
+
+.section-heading h2 {
+  font: 600 var(--text-xl) / 1.2 var(--font-display);
+  letter-spacing: 0;
+}
+
+/* the count line at the right of a title */
+.section-heading .muted {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shelf-heading-actions {
+  gap: var(--space-3);
+}
+
+/* beside the alphabet rail the count ends where the covers end (the rail is 30px, the gap before it 12px); without the rail it
+   ends at the edge of the page */
+.section-block:has(.all-books-browser:not([hidden])) .shelf-heading-actions {
+  margin-right: 0;
+}
+
+.section-block:has(.all-books-browser:not([hidden]) .alphabet-scroll:not([hidden]):not(:empty)) .shelf-heading-actions {
+  margin-right: 42px;
+}
+
+.user-collection-actions .btn {
+  min-height: var(--control-sm);
+  padding: 0 11px;
+  font-size: var(--text-sm);
+}
+
+/* ================================================================== Home: three rows that scroll sideways */
+.home-row-section {
+  margin-bottom: var(--space-3);
+}
+
+/* The row is a little larger than what it shows, on every side, so that a cover that lifts under the pointer and its shadow are
+   not cut off at the row's edge; the negative margin puts the covers back in line with the title above them. */
+.shelf.home-row {
+  gap: var(--space-5);
+  max-width: none;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  scroll-padding-inline: var(--space-3);
+}
+
+/* a row with nothing on it yet: an empty shelf board */
+.shelf.home-row:empty {
+  margin-top: 0;
+  padding-block: 0 var(--space-3);
+}
+
+.shelf.home-row:empty::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
+/* ================================================================== Lists of books */
+.shelf,
+.alphabet-book-grid,
+.folder-books-grid {
+  gap: var(--space-6) var(--space-5);
+}
+
+.shelf.home-row {
+  gap: var(--space-5);
+}
+
+.alphabet-section {
+  margin-bottom: var(--space-6);
+}
+
+/* A letter, or the title of a part of the list: set in the display face, with a hairline running to the edge like the divider
+   of an index. */
+.alphabet-section h3,
+.folder-books-section h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  color: var(--text-soft);
+  font: 600 var(--text-lg) / 1.25 var(--font-display);
+}
+
+.alphabet-section h3::after,
+.folder-books-section h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.folder-books-section {
+  margin-top: var(--space-6);
+}
+
+/* ---- The alphabet at the right (a script sets the height of the letters so that all of them fit: only the look is set here) */
+.alphabet-letter {
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.alphabet-letter:hover,
+.alphabet-letter:focus-visible {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.alphabet-letter:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.alphabet-letter.is-current {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--mint);
+}
+
+/* ================================================================== The card of a book: the cover is the card */
+.book-cover {
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--motion-2) var(--ease-out),
+    box-shadow var(--motion-2) var(--ease-out);
+}
+
+.book-card:hover .book-cover,
+.book-card.hover-hold .book-cover {
+  box-shadow: var(--shadow-md);
+}
+
+/* (a card redrawn under a pointer that has not moved must not lift a second time: hover-hold.js) */
+.book-card.hover-hold .book-cover {
+  transition: none;
+}
+
+.book-cover .cover-title {
+  font-family: var(--font-display);
+}
+
+.book-card.card-stub::before {
+  border-radius: var(--radius-md);
+}
+
+.book-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .003em;
+}
+
+.book-author {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.book-tags {
+  gap: var(--space-1);
+  margin-top: 6px;
+}
+
+/* ---- What lies on a cover. The round buttons keep the old sheet's dark glass (a cover can be any colour, so they do not follow
+   the theme) and their size, which follows the size of the covers. */
+.book-more-btn:focus-visible,
+.book-edit-btn:focus-visible,
+.favorite-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* The heart of a book that is not a favourite shows with the other buttons, when the pointer or the keyboard is on the card.
+   (Only where there is a pointer that can hover: on a touch screen it stays in sight.) */
+@media (hover: hover) {
+  .favorite-btn:not(.is-favorite) {
+    opacity: 0;
+    transition:
+      opacity var(--motion-1) ease-out,
+      background-color var(--motion-1) ease-out;
+  }
+
+  .book-card:hover .favorite-btn,
+  .book-card.hover-hold .favorite-btn,
+  .book-card:focus-within .favorite-btn,
+  .favorite-btn:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* how far the book has been read */
+.book-progress {
+  height: 3px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.book-progress i {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+/* ---- The menu behind the three dots, and the list of collections that opens beside it
+   (shape, padding and the size of the items come from surfaces.css) */
+.book-menu,
+.book-submenu {
+  gap: 1px;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.book-submenu {
+  padding: 5px;
+}
+
+/* the menu keeps the width the scripts count on; a name too long for it takes a second line and is not cut off */
+.book-menu-item {
+  min-height: 32px;
+  color: var(--text);
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.book-menu-item:hover,
+.book-menu-item:focus-visible,
+.book-menu-parent[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.book-menu-item:active {
+  background: var(--pressed);
+}
+
+.book-menu-arrow,
+.book-menu-parent[aria-expanded="true"] .book-menu-arrow {
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+
+/* taking a book out of the library: the theme's red, on that item only */
+.book-menu-remove,
+.book-menu-remove:hover,
+.book-menu-remove:focus-visible {
+  color: var(--t-mdangerpanel-ffb8af);
+}
+
+.book-menu-remove:hover,
+.book-menu-remove:focus-visible {
+  background: var(--t-tdangerpanel-3b292b);
+}
+
+.book-submenu-item.is-member,
+.book-submenu-item.is-member:hover,
+.book-submenu-item.is-member:focus-visible {
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.book-submenu-create,
+.book-submenu-viewall,
+.book-submenu-create:hover,
+.book-submenu-viewall:hover,
+.book-submenu-create:focus-visible,
+.book-submenu-viewall:focus-visible {
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.book-submenu-divider {
+  margin: 4px 8px;
+  background: var(--hairline);
+}
+
+.book-submenu {
+  transition: opacity var(--motion-1) ease-out;
+}
+
+@starting-style {
+  .book-submenu:not([hidden]) {
+    opacity: 0;
+  }
+}
+
+/* ================================================================== Folders */
+.folder-breadcrumbs {
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-md);
+}
+
+.folder-breadcrumbs button {
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+}
+
+.folder-breadcrumbs button:first-child {
+  margin-left: -6px;
+}
+
+.folder-breadcrumbs button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* where you are */
+.folder-breadcrumbs button:last-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.folder-browser-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* a folder: a quiet tile, a small cover, a name and what is in it */
+.folder-card {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  transition: background-color var(--motion-1) ease-out;
+}
+
+.folder-card:hover {
+  border-color: transparent;
+  background: var(--raised);
+  transform: none;
+}
+
+.folder-card-main {
+  gap: var(--space-3);
+  min-height: 84px;
+  padding: var(--space-2) 40px var(--space-2) var(--space-2);
+}
+
+.folder-card-main:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.folder-card-cover {
+  width: 48px;
+  height: 68px;
+  margin: 0;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-sm);
+}
+
+.folder-card:hover .folder-card-cover {
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
+
+.folder-card-copy {
+  gap: 2px;
+}
+
+.folder-card-name {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.folder-card-summary {
+  font-size: var(--text-sm);
+}
+
+/* ================================================================== Collections */
+.user-collection-card .collection-cover.is-empty {
+  background: var(--panel);
+}
+
+.user-collection-card .collection-cover.is-empty .nav-svg {
+  stroke: var(--muted);
+}
+
+.user-collection-card .collection-cover:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.collection-collage {
+  background: var(--bg);
+}
+
+/* ================================================================== Nothing here yet */
+.empty-state {
+  padding: 56px var(--space-6) var(--space-8);
+  border: 0;
+  border-radius: 0;
+}
+
+.empty-art {
+  font-size: var(--text-2xl);
+  line-height: 1;
+  opacity: .85;
+}
+
+.empty-state h2 {
+  margin: var(--space-3) 0 var(--space-2);
+  font: 600 var(--text-xl) / 1.2 var(--font-display);
+}
+
+.empty-state p {
+  max-width: 60ch;
+  margin: 0 auto;
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.empty-state .btn {
+  margin-top: var(--space-5);
+}
+
+/* ================================================================== Under the lists: genres, and the state of the library */
+.lower {
+  gap: var(--space-8);
+}
+
+.genre-list {
+  gap: var(--space-2);
+}
+
+.genre-chip {
+  min-height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.genre-chip:hover {
+  border-color: var(--hairline-strong);
+  background: var(--hover);
+  color: var(--text);
+}
+
+.genre-chip:active {
+  background: var(--pressed);
+}
+
+/* the state of the library is a sentence, not a box */
+.activity {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+}

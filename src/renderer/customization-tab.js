@@ -56,8 +56,8 @@ export function wireCustomizationTab({ request, toast, isLocal = true, reveal, t
     const list = make('div', { class: 'cz-rows' });
     for (const role of theme.ROLES.filter(item => item.group === group.id)) {
       const picker = make('input', { type: 'color', class: 'cz-picker', id: 'cz-picker-' + role.id, value: role.def });
-      const hex = make('input', { type: 'text', class: 'cz-hex', id: 'cz-hex-' + role.id, value: role.def, maxLength: 7, spellcheck: false, autocomplete: 'off', autocapitalize: 'off', 'aria-label': role.label + ', as a hex code', title: 'A color as six hex digits, for example ' + role.def });
-      const reset = make('button', { type: 'button', class: 'cz-reset', id: 'cz-reset-' + role.id, textContent: 'Reset', 'aria-label': 'Reset ' + role.label + (role.follows.length ? ' (back to automatic)' : ' (back to the default)'), title: role.follows.length ? 'Follow the other colors again' : 'Back to the default color' });
+      const hex = make('input', { type: 'text', class: 'cz-hex', id: 'cz-hex-' + role.id, value: role.def, maxLength: 7, spellcheck: false, autocomplete: 'off', autocapitalize: 'off', 'aria-label': role.label + ', as a hex code', title: 'A color as six hex digits, for example ' + role.def + '.' });
+      const reset = make('button', { type: 'button', class: 'cz-reset', id: 'cz-reset-' + role.id, textContent: 'Reset', 'aria-label': 'Reset ' + role.label + (role.follows.length ? ' (back to automatic)' : ' (back to the default)'), title: role.follows.length ? 'Follow the Other Colors Again' : 'Back to the Default Color' });
       const name = make('label', { class: 'cz-name', htmlFor: picker.id, textContent: role.label });
       const row = make('div', { class: 'cz-row', 'data-role': role.id }, name, picker, hex, reset);
       list.append(row); rows.set(role.id, { role, row, picker, hex, reset });

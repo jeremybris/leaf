@@ -96,7 +96,7 @@ test('Test tries a key against its source: accepted, refused, or the source out 
   answers.set('comicvine.gamespot.com/api/volumes', url => respond(url.includes('api_key=cv-good') ? { status_code: 1, results: [] } : { status_code: 100, error: 'Invalid API Key' }));
   assert.equal((await providers.testKey('comicvine', 'cv-good')).ok, true); assert.deepEqual(await providers.testKey('comicvine', 'cv-bad'), { ok: false, message: 'ComicVine refused the key: Invalid API Key' });
   answers.set('googleapis.com/books', url => url.includes('key=g-good') ? respond({ items: [] }) : respond({ error: { message: 'API key not valid.' } }, 'application/json', 400));
-  assert.equal((await providers.testKey('google', 'g-good')).ok, true); assert.match((await providers.testKey('google', 'g-bad')).message, /^Google Books refused the key \(HTTP 400\)\. Google does not recognise this key\./);
+  assert.equal((await providers.testKey('google', 'g-good')).ok, true); assert.match((await providers.testKey('google', 'g-bad')).message, /^Google Books refused the key \(HTTP 400\)\. Google does not recognize this key\./);
   answers.set('googleapis.com/books', () => respond('<html>forbidden</html>', 'text/html', 403)); assert.deepEqual(await providers.testKey('google', 'g-html'), { ok: false, message: 'Google Books refused the key (HTTP 403).' }, 'an answer that is not Google\'s JSON is the plain refusal');
   answers.delete('api.hardcover.app'); answers.set('api.hardcover.app', () => { throw new Error('getaddrinfo ENOTFOUND'); });
   assert.match((await providers.testKey('hardcover', 'good')).message, /Hardcover could not be reached \(getaddrinfo ENOTFOUND\)/);
@@ -109,7 +109,7 @@ test('wired: Settings has a block per key source with the link to its key page, 
     assert.ok(block, item.id + ' has a block');
     assert.ok(block.includes('href="' + item.url + '" target="_blank" rel="noopener noreferrer"'), item.id + ' links to its key page, opened outside the app');
     assert.ok(block.includes('<input id="metadata-key-' + item.id + '"'), item.id + ' has a box'); assert.ok(block.includes('data-test-key="' + item.id + '"'), item.id + ' has Test');
-    assert.ok(block.includes(item.required ? '>key required<' : '>key optional<'));
+    assert.ok(block.includes(item.required ? '>Key Required<' : '>key optional<'));
   }
   assert.ok(src.includes("const KEY_SOURCES=[['google','Google Books',true],['hardcover','Hardcover',true],['comicvine','ComicVine',true]];"));
   assert.ok(src.includes("request('/api/settings/metadata/test',{method:'POST',body:JSON.stringify({source:id,key})})"), 'Test asks the main process');

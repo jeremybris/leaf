@@ -30,9 +30,9 @@ test('marking a book writes {read} to its reading position and puts the answer i
   const h = harness({ answer: { id: 'a', title: 'Dune', progress: { value: 0.3, read: true } } });
   await h.setBookRead(h.state.books[0], true);
   assert.deepEqual(h.calls.requests, [['/api/book/a/progress', { method: 'POST', body: '{"read":true}' }]], 'only the mark is sent: the page and the time of reading are not touched');
-  assert.equal(h.state.books[0].progress.read, true); assert.equal(h.state.books[1].title, 'Emma', 'the other books are as they were'); assert.deepEqual(h.calls.cache, ['a'], 'the Unread / Currently Reading filters are told'); assert.equal(h.calls.rendered, 1); assert.deepEqual(h.calls.toasts, ['Marked “Dune” as read.']);
+  assert.equal(h.state.books[0].progress.read, true); assert.equal(h.state.books[1].title, 'Emma', 'the other books are as they were'); assert.deepEqual(h.calls.cache, ['a'], 'the Unread / Currently Reading filters are told'); assert.equal(h.calls.rendered, 1); assert.deepEqual(h.calls.toasts, ['Marked "Dune" as read.']);
   const un = harness({ answer: { id: 'a', title: 'Dune', progress: { value: 0.3, read: false } } }); await un.setBookRead(un.state.books[0], false);
-  assert.equal(un.calls.requests[0][1].body, '{"read":false}'); assert.deepEqual(un.calls.toasts, ['Marked “Dune” as unread.']);
+  assert.equal(un.calls.requests[0][1].body, '{"read":false}'); assert.deepEqual(un.calls.toasts, ['Marked "Dune" as unread.']);
 });
 
 test('a book that cannot be marked says so, and nothing changes: the library does not answer, answers for another book, or answers with nothing', async () => {
@@ -40,7 +40,7 @@ test('a book that cannot be marked says so, and nothing changes: the library doe
     const h = harness({ answer }); await h.setBookRead(h.state.books[0], true);
     assert.equal(h.state.books[0].progress.read, undefined, JSON.stringify(answer)); assert.equal(h.calls.rendered, 0); assert.equal(h.calls.toasts.length, 1); assert.match(h.calls.toasts[0], /cannot be reached right now|did not answer for this book/);
   }
-  const named = harness({ answer: { id: 'b', title: 'Emma', progress: { value: 0, read: true } } }); named.state.books[1].filename = 'Emma.epub'; named.state.books[1].title = ''; await named.setBookRead(named.state.books[1], true); assert.deepEqual(named.calls.toasts, ['Marked “Emma.epub” as read.'], 'a book with no title is named by its file');
+  const named = harness({ answer: { id: 'b', title: 'Emma', progress: { value: 0, read: true } } }); named.state.books[1].filename = 'Emma.epub'; named.state.books[1].title = ''; await named.setBookRead(named.state.books[1], true); assert.deepEqual(named.calls.toasts, ['Marked "Emma.epub" as read.'], 'a book with no title is named by its file');
 });
 
 test('the menu: Mark Book as Read directly under Add to Collection, then Download, then Remove from; the item says what a click does, and works on the book as it is now', () => {
@@ -108,6 +108,7 @@ test('the progress bar of a book that is being read is drawn over the bottom edg
 
 test('a collection and books grouped together show the pages read of all their books out of all their pages on the bottom edge of the cover (1.9.37)', () => {
   assert.ok(src.includes("addCollectionProgress(cover,books);") && src.includes("addCollectionProgress(cover,collection.books);"), 'both kinds of collection card');
+  assert.ok(!/\/\/[^\n]*addCollectionProgress\(cover,(?:collection\.)?books\);/.test(src), 'and both are code: from 1.9.38 the call of a collection of your own was the tail of a // comment, so its card had no bar');
   const run = new Function('isRead', cut('collectionProgress') + '\nreturn collectionProgress;')(book => book.progress && book.progress.read === true);
   const b = (pages, value, read) => ({ pageCount: pages, progress: { value, read } });
   assert.deepEqual(run([b(100, 0.5), b(300, 0), b(100, 1, true)]), { total: 500, done: 150 }, 'a book that is read counts whole, another by its position');

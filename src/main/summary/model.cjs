@@ -133,28 +133,28 @@ function createSummaryService({ dir, log = () => {}, fetchImpl = (...args) => fe
   function job(id) { return publicJob(jobs.get(id)); }
   function cancelJob(id) {
     const job = jobs.get(id); if (!job) return null;
-    if (job.status === 'queued') { queue.splice(queue.indexOf(job), 1); job.status = 'cancelled'; job.stage = 'Cancelled'; }
+    if (job.status === 'queued') { queue.splice(queue.indexOf(job), 1); job.status = 'cancelled'; job.stage = 'Cancelled.'; }
     else if (job.status === 'running') { job.cancelled = true; job.abort?.abort(); }
     return publicJob(job);
   }
   function pump() {
     if (running || !queue.length) return;
     const job = queue.shift(); running = job; job.status = 'running';
-    runJob(job).catch(error => { if (job.cancelled) return finishCancelled(job); if (job.status === 'running') { job.status = 'error'; job.error = String(error?.message || error || 'The summary failed.'); job.stage = 'Failed'; } log('summary failed: ' + job.error); })
+    runJob(job).catch(error => { if (job.cancelled) return finishCancelled(job); if (job.status === 'running') { job.status = 'error'; job.error = String(error?.message || error || 'The summary failed.'); job.stage = 'Failed.'; } log('summary failed: ' + job.error); })
       .finally(() => { running = null; if (downloaded()) scheduleUnload(); if (!queue.length) gpuChanged().catch(() => {}); pump(); });
   }
 
   async function runJob(job) {
     const source = job.source.replace(/\r\n?/g, '\n').trim();
-    if (!source || source.split(/\s+/).length < 8) { job.status = 'error'; job.error = 'There is not enough text here to summarize.'; job.stage = 'Nothing to summarize'; return; }
+    if (!source || source.split(/\s+/).length < 8) { job.status = 'error'; job.error = 'There is not enough text here to summarize.'; job.stage = 'Nothing to summarize.'; return; }
     if (job.bookId) {   // written before (by the model, here or on the host): that summary, at once
       let kept = null; try { kept = await recall(job.bookId, job.hash); } catch {}
-      if (kept && typeof kept.text === 'string' && kept.text.trim() && kept.model === true) { job.text = kept.text; job.model = true; job.engine = kept.engine || null; job.remembered = true; job.host = kept.host === true; job.status = 'done'; job.stage = 'Done'; return; }   // (host: handed over by the host of the book's library)
+      if (kept && typeof kept.text === 'string' && kept.text.trim() && kept.model === true) { job.text = kept.text; job.model = true; job.engine = kept.engine || null; job.remembered = true; job.host = kept.host === true; job.status = 'done'; job.stage = 'Done.'; return; }   // (host: handed over by the host of the book's library)
     }
     if (!downloaded()) {
       const summary = summarizeExtractively(source, { kind: job.kind === 'pages' ? 'page' : job.kind });
-      if (!summary) { job.status = 'error'; job.error = 'There is not enough text here to summarize.'; job.stage = 'Nothing to summarize'; return; }
-      job.text = formatExtractive(summary); job.model = false; job.status = 'done'; job.stage = 'Done'; return;
+      if (!summary) { job.status = 'error'; job.error = 'There is not enough text here to summarize.'; job.stage = 'Nothing to summarize.'; return; }
+      job.text = formatExtractive(summary); job.model = false; job.status = 'done'; job.stage = 'Done.'; return;
     }
     job.stage = 'Loading the language model…';
     const loaded = await load();
@@ -162,7 +162,7 @@ function createSummaryService({ dir, log = () => {}, fetchImpl = (...args) => fe
     const lib = loaded.__lib, measure = piece => loaded.tokenize(piece).length;
     job.model = true;
     const chunks = splitIntoChunks(source, measure, PART_TOKENS);
-    if (!chunks.length) { job.status = 'error'; job.error = 'There is not enough text here to summarize.'; job.stage = 'Nothing to summarize'; return; }
+    if (!chunks.length) { job.status = 'error'; job.error = 'There is not enough text here to summarize.'; job.stage = 'Nothing to summarize.'; return; }
     const what = KIND_LABEL[job.kind] || 'text', where = job.label ? ' (' + job.label + ')' : '', book = job.title ? ' of the book “' + job.title + '”' : '';
     const context = await loaded.createContext({ contextSize: CONTEXT_SIZE });
     try {
@@ -195,11 +195,11 @@ function createSummaryService({ dir, log = () => {}, fetchImpl = (...args) => fe
       job.text = '';
       const text = await ask(prompt, FINAL_TOKENS, piece => { job.text += piece; });
       if (job.cancelled) return finishCancelled(job);
-      job.text = tidy(text); job.engine = engine; job.status = 'done'; job.stage = 'Done';
+      job.text = tidy(text); job.engine = engine; job.status = 'done'; job.stage = 'Done.';
       if (job.bookId && job.text) { try { await remember(job.bookId, job.hash, { text: job.text, model: true, kind: job.kind, label: job.label, engine, at: Date.now() }); } catch (error) { log('the summary could not be remembered: ' + (error?.message || error)); } }
     } finally { try { await context.dispose(); } catch {} }
   }
-  function finishCancelled(job) { job.status = 'cancelled'; job.stage = 'Cancelled'; }
+  function finishCancelled(job) { job.status = 'cancelled'; job.stage = 'Cancelled.'; }
 
   async function dispose() { cancelDownload(); for (const job of jobs.values()) cancelJob(job.id); await unload(); }
 

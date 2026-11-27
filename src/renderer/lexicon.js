@@ -77,26 +77,26 @@ export function setupLexicon({ toast = () => {}, closeOthers = () => {}, goTo = 
   function render() {
     const keepSearch = menu.querySelector('input'), hadFocus = keepSearch && document.activeElement === keepSearch;
     const all = lexiconWords().sort(byWord), shown = all.filter(entry => matches(entry, query));
-    const head = make('div', 'lexicon-head'); head.append(make('span', '', 'LEXICON'), make('span', 'lexicon-count', all.length === 1 ? '1 word' : all.length + ' words'));
+    const head = make('div', 'lexicon-head'); head.append(make('span', '', 'Lexicon'), make('span', 'lexicon-count', all.length === 1 ? '1 word' : all.length + ' words'));
     const list = make('div', 'lexicon-list'); list.setAttribute('role', 'list');
     if (!all.length) list.append(make('p', 'lexicon-empty', 'No words saved yet. Select a word in a book, then choose Save to Lexicon in its definition.'));
-    else if (!shown.length) list.append(make('p', 'lexicon-empty', 'None of your words matches “' + query.trim() + '”.'));
+    else if (!shown.length) list.append(make('p', 'lexicon-empty', 'None of your words matches "' + query.trim() + '".'));
     for (const entry of shown) {
       const card = make('article', 'lexicon-entry'); card.setAttribute('role', 'listitem'); card.dataset.id = entry.id;
-      const top = make('div', 'lexicon-entry-head'), remove = make('button', 'lexicon-remove', armed === entry.id ? 'Remove?' : 'Remove'); remove.type = 'button'; remove.classList.toggle('armed', armed === entry.id); remove.title = 'Take this word out of the Lexicon';
+      const top = make('div', 'lexicon-entry-head'), remove = make('button', 'lexicon-remove', armed === entry.id ? 'Remove?' : 'Remove'); remove.type = 'button'; remove.classList.toggle('armed', armed === entry.id); remove.title = 'Take this word out of the Lexicon.';
       remove.addEventListener('click', async event => {
         event.stopPropagation();
         if (armed !== entry.id) { armed = entry.id; render(); setTimeout(() => { if (armed === entry.id) { armed = ''; if (!menu.hidden) render(); } }, 3500); return; }
         armed = ''; const result = await removeFromLexicon(entry.id); toast(result.ok ? 'Taken out of the Lexicon.' : result.error);
       });
-      const go = make('button', 'lexicon-go', 'Go to word'); go.type = 'button'; go.title = 'Open the book at the place where you found this word, with the word marked'; go.hidden = !(goTo && entry.bookId && entry.place);
-      go.addEventListener('click', async event => { event.stopPropagation(); close(); try { await goTo(entry); } catch (error) { toast('The book could not be opened at that word: ' + (error?.message || 'unknown error')); } });
+      const go = make('button', 'lexicon-go', 'Go to Word'); go.type = 'button'; go.title = 'Open the book at the place where you found this word, with the word marked.'; go.hidden = !(goTo && entry.bookId && entry.place);
+      go.addEventListener('click', async event => { event.stopPropagation(); close(); try { await goTo(entry); } catch (error) { toast('The book could not be opened at that word: ' + (error?.message || 'unknown error.')); } });
       top.append(make('strong', '', entry.word), ...(entry.ipa ? [make('span', 'lexicon-ipa', entry.ipa)] : []), go, remove);
-      const definition = make('div', 'lexicon-def', entry.definition); definition.title = 'Click to show all of it'; definition.addEventListener('click', () => card.classList.toggle('open'));
-      const foot = make('div', 'lexicon-foot', [entry.book ? 'From “' + entry.book + '”' : '', dateOf(entry.savedAt)].filter(Boolean).join(' · '));
+      const definition = make('div', 'lexicon-def', entry.definition); definition.title = 'Click to show all of it.'; definition.addEventListener('click', () => card.classList.toggle('open'));
+      const foot = make('div', 'lexicon-foot', [entry.book ? 'From "' + entry.book + '"' : '', dateOf(entry.savedAt)].filter(Boolean).join(' · '));
       card.append(top, definition); if (foot.textContent) card.append(foot); list.append(card);
     }
-    const search = make('input'); search.type = 'search'; search.placeholder = 'Search your words'; search.setAttribute('aria-label', 'Search your words'); search.value = query; search.autocomplete = 'off'; search.spellcheck = false; search.hidden = all.length < 6;
+    const search = make('input'); search.type = 'search'; search.placeholder = 'Search your words.'; search.setAttribute('aria-label', 'Search Your Words'); search.value = query; search.autocomplete = 'off'; search.spellcheck = false; search.hidden = all.length < 6;
     search.addEventListener('input', () => { query = search.value; render(); });
     menu.replaceChildren(head, search, list); if (hadFocus && !search.hidden) { search.focus({ preventScroll: true }); search.setSelectionRange(search.value.length, search.value.length); }
   }

@@ -196,9 +196,9 @@ export async function redactPdf(source, pdf, perPage, options, deps) {
   if (keepText) notes.push('The pages that were changed are pictures now. The words that were not covered can still be found on them, but only plain letters, digits and signs: words with accents or in other alphabets are no longer text.');
   else notes.push('The pages that were changed are pictures now, without any text.');
   const form = (() => { try { return doc.catalog.has(N('AcroForm')); } catch { return false; } })();
-  if (form) notes.push('This PDF has form fields. What was typed into them stays in the file: Sanitize document takes the form fields out.');
+  if (form) notes.push('This PDF has form fields. What was typed into them stays in the file: Sanitize Document takes the form fields out.');
   const elsewhereIn = elsewhere(doc, intended);
-  if (elsewhereIn.length) notes.push('Some of the covered words are also written in ' + elsewhereIn.join(', ') + '. Sanitize document takes those out.');
+  if (elsewhereIn.length) notes.push('Some of the covered words are also written in ' + elsewhereIn.join(', ') + '. Sanitize Document takes those out.');
   return { bytes, pages: order.length, marks, words: covered, intended, notes };
 }
 

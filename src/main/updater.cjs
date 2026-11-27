@@ -6,9 +6,10 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// The GitHub repository whose releases are Leaf's, as "owner/name": https://github.com/jeremybris/leaf-releases (only the installers; the source is in a private repository, jeremybris/leaf). It must be public: Leaf reads the newest release without signing in.
+// The GitHub repository whose releases are Leaf's, as "owner/name": https://github.com/jeremybris/leaf (2.0.3: the source is public there, and its releases hold the installers; until then the installers were on a page of their own,
+// jeremybris/leaf-releases, because the source was private). It must be public: Leaf reads the newest release without signing in.
 // It is not a setting: Search for an update always asks this one.
-const REPOSITORY = 'jeremybris/leaf-releases';
+const REPOSITORY = 'jeremybris/leaf';
 const API = 'https://api.github.com';
 const MAX_INSTALLER_BYTES = 800 * 1024 * 1024;
 const REDIRECTS = 5;
@@ -189,7 +190,7 @@ try {
         if ($at.closeAt -eq 0 -and (Test-Path -LiteralPath $done)) {
           $at.closeAt = $clock.ElapsedMilliseconds + 4000
           $title.Text = 'Installed version ' + $version
-          $note.Text = 'Opening Leaf Book Library.'
+          $note.Text = 'Opening Leaf Book Library…'
         }
         if (($at.closeAt -gt 0 -and $clock.ElapsedMilliseconds -ge $at.closeAt) -or $clock.ElapsedMilliseconds -ge 600000) { $timer.Stop(); $form.Close() }
       }

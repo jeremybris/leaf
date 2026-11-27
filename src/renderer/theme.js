@@ -13,25 +13,25 @@ export { contrast, relLuminance };
 export const VERSION = 1;
 
 export const GROUPS = [
-  { id: 'main', label: 'Main menu' },
-  { id: 'reader', label: 'Reading mode' },
+  { id: 'main', label: 'Main Menu' },
+  { id: 'reader', label: 'Reading Mode' },
   { id: 'alerts', label: 'Alerts' },
 ];
 const role = (id, group, label, follows = []) => ({ id, group, label, def: DEFAULTS[id], follows });
 // follows: the roles whose choice moves this one while it is not chosen itself (what "Reset" gives back: "automatic" when there are some)
 export const ROLES = [
-  role('bg', 'main', 'Main background'),
-  role('side', 'main', 'Left menu background', ['bg']),
-  role('panel', 'main', 'Cards and panels', ['bg']),
-  role('line', 'main', 'Borders and lines', ['bg']),
+  role('bg', 'main', 'Main Background'),
+  role('side', 'main', 'Left Menu Background', ['bg']),
+  role('panel', 'main', 'Cards and Panels', ['bg']),
+  role('line', 'main', 'Borders and Lines', ['bg']),
   role('text', 'main', 'Text', ['bg']),
-  role('muted', 'main', 'Secondary text', ['bg']),
+  role('muted', 'main', 'Secondary Text', ['bg']),
   role('accent', 'main', 'Accent', ['bg']),
-  role('reader', 'reader', 'Reading background'),
-  role('readerText', 'reader', 'Reading text', ['reader']),
-  role('readerAccent', 'reader', 'Reading accent', ['reader']),
-  role('danger', 'alerts', 'Alert red', ['bg']),
-  role('warn', 'alerts', 'Warning amber', ['bg']),
+  role('reader', 'reader', 'Reading Background'),
+  role('readerText', 'reader', 'Reading Text', ['reader']),
+  role('readerAccent', 'reader', 'Reading Accent', ['reader']),
+  role('danger', 'alerts', 'Alert Red', ['bg']),
+  role('warn', 'alerts', 'Warning Amber', ['bg']),
 ];
 const ROLE_IDS = ROLES.map(item => item.id);
 const tokenValues = makeEvaluator(TOKENS), evaluations = new Map();
@@ -105,13 +105,13 @@ export function cssFor(colors, { scope = 'html:root', full = false } = {}) {
 // Warning amber on the main background and the cards.
 // (the left menu reads with its own ink, mirrored when the page's ink cannot be read on it: a dark menu on a light page, so that is the ink measured there)
 const LIMITS = [
-  ['text', ['bg', 'side', 'panel'], 3, 4.5, 'Text'], ['muted', ['bg', 'side', 'panel'], 2, 3, 'Secondary text'], ['accent', ['bg', 'side', 'panel'], 3, 4.5, 'The accent'],
-  ['readerText', ['reader'], 3, 4.5, 'Reading text'], ['readerAccent', ['reader'], 2.5, 3, 'The reading accent'],
-  ['danger', ['bg', 'panel'], 3, 4.5, 'Alert red'], ['warn', ['bg', 'panel'], 3, 4.5, 'Warning amber'],
+  ['text', ['bg', 'side', 'panel'], 3, 4.5, 'Text'], ['muted', ['bg', 'side', 'panel'], 2, 3, 'Secondary Text'], ['accent', ['bg', 'side', 'panel'], 3, 4.5, 'The Accent'],
+  ['readerText', ['reader'], 3, 4.5, 'Reading Text'], ['readerAccent', ['reader'], 2.5, 3, 'The Reading Accent'],
+  ['danger', ['bg', 'panel'], 3, 4.5, 'Alert Red'], ['warn', ['bg', 'panel'], 3, 4.5, 'Warning Amber'],
 ];
 // (the alert colors are measured when they are chosen: the ones that are worked out from the main background are made to read already)
 const ONLY_WHEN_CHOSEN = new Set(['danger', 'warn']);
-const NAMES = { bg: 'the Main background', side: 'the Left menu background', panel: 'Cards and panels', reader: 'the Reading background' };
+const NAMES = { bg: 'the Main Background', side: 'the Left Menu Background', panel: 'Cards and Panels', reader: 'the Reading Background' };
 export function problems(colors) {
   const chosen = canonical(colors), bases = effectiveBases(chosen), out = [];
   for (const [ink, surfaces, must, should, label] of LIMITS) {

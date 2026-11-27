@@ -1,0 +1,148 @@
+/* Motion (Settings > Application > Animations; motion.js).
+   Nothing moves until the page says data-motion="on" on <html>: every time below is 0 until then, so "off" and "not said yet" (the
+   first picture of a start) are the same state, and there is never a movement to take back. Every rule takes its time from these
+   four, so the switch reaches all of them. No colours here.
+
+   Rules that keep the program right while things move:
+   - a pop-up that a script places by measuring it (the menus of the cards and of the filter bar, the "?" panel) only fades: a
+     transform would be measured half-way;
+   - nothing that scripts measure or scroll (the size of the covers, the pages in the reader) has a transition;
+   - a movement ends without a transform (it is a transition back to "none", or keyframes with a "from" only), so that nothing is
+     left that would catch position:fixed children;
+   - what says "Leaf is busy" or "keep holding" moves whatever the switch says;
+   - while a page is photographed for the printer nothing moves at all. */
+
+:root {
+  --motion-1: 0s;
+  --motion-2: 0s;
+  --motion-3: 0s;
+  --motion-4: 0s;
+}
+
+html[data-motion="on"] {
+  --motion-1: .11s;
+  --motion-2: .17s;
+  --motion-3: .24s;
+  --motion-4: .32s;
+}
+
+/* The movements the old sheets have with their times written in them (the lift of a cover, the fade of the reading bars, the width
+   of the left menu, the growing of a progress bar) take no time while the switch is off. */
+html:not([data-motion="on"]) *,
+html:not([data-motion="on"]) *::before,
+html:not([data-motion="on"]) *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/* What only decorates stops; the signs of work and of waiting go on. */
+html:not([data-motion="on"]) .reader-voice.speaking svg path:last-child,
+html:not([data-motion="on"]) .is-playing .audio-play,
+html:not([data-motion="on"]) .audio-bubble.fly {
+  animation: none;
+}
+
+/* A page photographed for the printer (class print-capture on <html>) is never caught half-way. */
+html.print-capture *,
+html.print-capture *::before,
+html.print-capture *::after {
+  transition: none !important;
+}
+
+/* ---- Everything that is pressed or typed in answers the pointer softly.
+   :where() gives the rule no weight: a control that already has a transition of its own keeps it. */
+:where(button, a, select, input, textarea, summary, [role="button"], [role="tab"], [role="menuitem"]) {
+  transition:
+    background-color var(--motion-1) ease-out,
+    border-color var(--motion-1) ease-out,
+    color var(--motion-1) ease-out,
+    box-shadow var(--motion-1) ease-out,
+    opacity var(--motion-1) ease-out;
+}
+
+input[type="checkbox"]::after {
+  transition: transform var(--motion-2) var(--ease-pop);
+}
+
+/* ---- Dialogs: the veil fades, the dialog rises a little. Closing is the same backwards, and quicker. */
+.backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--motion-2) ease-out,
+    display var(--motion-2) allow-discrete;
+}
+
+.backdrop.open {
+  opacity: 1;
+}
+
+.backdrop:not(.open) {
+  pointer-events: none;
+}
+
+.backdrop > .dialog {
+  transform: translateY(10px);
+  transition: transform var(--motion-3) var(--ease-out);
+}
+
+.backdrop.open > .dialog {
+  transform: none;
+}
+
+@starting-style {
+  .backdrop.open {
+    opacity: 0;
+  }
+
+  .backdrop.open > .dialog {
+    transform: translateY(10px);
+  }
+}
+
+/* ---- The section of Settings that is chosen fades in. */
+.settings-panel {
+  transition: opacity var(--motion-2) ease-out;
+}
+
+@starting-style {
+  .settings-panel:not([hidden]) {
+    opacity: 0;
+  }
+}
+
+/* ---- Pop-ups that scripts place: they only fade. */
+.filter-menu,
+.book-menu,
+.settings-help-tip {
+  transition: opacity var(--motion-1) ease-out;
+}
+
+@starting-style {
+  .filter-menu:not([hidden]),
+  .book-menu:not([hidden]),
+  .settings-help-tip:not([hidden]) {
+    opacity: 0;
+  }
+}
+
+/* ---- The toast comes up from below and fades away. */
+.toast {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity var(--motion-2) ease-out,
+    transform var(--motion-3) var(--ease-out),
+    display var(--motion-2) allow-discrete;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .toast.show {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

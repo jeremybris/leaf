@@ -84,7 +84,7 @@ async function readAudioDetails(file, { cover = false } = {}) {
 async function readAudioCover(file) { const details = await readAudioDetails(file, { cover: true }); return details.ok ? details.picture : null; }
 
 // ---- a folder of tracks
-const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+let collatorMade = null; const collator = { compare: (a, b) => (collatorMade || (collatorMade = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }))).compare(a, b) };   // (2.0: made at the first comparison)
 const naturalCompare = (a, b) => collator.compare(String(a), String(b)) || (a < b ? -1 : a > b ? 1 : 0);
 // The tracks of a book in the order they are played: by the whole path, so that a disc folder (CD 1, CD 2) keeps its tracks together.
 const orderTracks = names => [...names].sort(naturalCompare);

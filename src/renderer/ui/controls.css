@@ -1,0 +1,183 @@
+/* Controls: buttons, fields, checks, tabs and chips. Colours come from the theme; shape, size and type are set here once. */
+
+/* ---- Buttons */
+.btn {
+  min-height: var(--control-md);
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .005em;
+}
+
+.btn.small {
+  min-height: var(--control-sm);
+  padding: 4px 11px;
+  font-size: var(--text-sm);
+}
+
+.btn:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.btn.secondary {
+  border-color: var(--hairline-strong);
+}
+
+/* ---- Buttons that are only a picture */
+.icon-btn,
+.reader-button {
+  border-radius: var(--radius-md);
+  border-color: var(--hairline-strong);
+}
+
+.close {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: var(--radius-md);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* ---- Fields: one height, one corner, one size of type, wherever they stand */
+.dialog input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+.dialog select {
+  min-height: var(--control-md);
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+}
+
+.dialog textarea {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.top-actions input:not([type="range"]) {
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+}
+
+.dialog label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+/* ---- Check boxes: drawn from the theme, so a chosen accent colour shows */
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: 5px;
+  background: transparent;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:hover {
+  border-color: var(--accent-line);
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--mint);
+  background: var(--mint);
+}
+
+input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transform-origin: 60% 60%;
+}
+
+input[type="checkbox"]:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+input[type="checkbox"]:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+/* ---- Tags on a card */
+.tag {
+  padding: 3px 7px;
+  border-radius: var(--radius-xs);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+/* "Some of them": a dash in the box. */
+input[type="checkbox"]:indeterminate {
+  border-color: var(--mint);
+  background: var(--mint);
+}
+
+input[type="checkbox"]:indeterminate::after {
+  left: 3px;
+  top: 6.5px;
+  width: 9px;
+  height: 0;
+  border-width: 0 0 2px;
+  transform: none;
+}
+
+/* ---- Radio buttons: drawn like the check box, round */
+input[type="radio"] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: 50%;
+  background: transparent;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+input[type="radio"]:hover {
+  border-color: var(--accent-line);
+}
+
+input[type="radio"]:checked {
+  border-color: var(--mint);
+  background: radial-gradient(circle, var(--mint) 0 4px, transparent 4.5px);
+}
+
+input[type="radio"]:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+/* ---- A button that stays pressed (a mode that is on) */
+.btn[aria-pressed="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--mint);
+}

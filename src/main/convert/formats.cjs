@@ -10,8 +10,8 @@ const FORMATS = {
   kepub: { label: 'KEPUB (Kobo)', extensions: ['.kepub.epub', '.kepub'] },
   mobi: { label: 'MOBI (.mobi)', extensions: ['.mobi'] },
   pdf: { label: 'PDF (.pdf)', extensions: ['.pdf'] },
-  cbz: { label: 'Comic archive (.cbz)', extensions: ['.cbz'] },
-  images: { label: 'Pictures (.jpg, .png, ...)', extensions: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.avif'] },
+  cbz: { label: 'Comic Archive (.cbz)', extensions: ['.cbz'] },
+  images: { label: 'Pictures (.jpg, .png, …)', extensions: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.avif'] },
 };
 const OUTPUT_EXTENSIONS = { doc: '.doc', docx: '.docx', epub: '.epub', kepub: '.kepub.epub', mobi: '.mobi', pdf: '.pdf', cbz: '.cbz' };
 

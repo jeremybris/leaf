@@ -7,10 +7,9 @@ import { acquirePdfDocument, releasePdfDocument } from './pdf-documents.js';
 import { openArchive, archiveImageEntries } from './archive.js';
 import { recognizeCanvas } from './ocr.js';
 import { thresholdImage } from './ocr-text.js';
-import { firstPageFacts, countWords, WORD_LIMIT } from './first-page-text.js';
-export { WORD_LIMIT };
+import { firstPageFacts, countWords, WORD_LIMIT, EXAMINABLE_FORMATS } from './first-page-text.js';
+export { WORD_LIMIT, EXAMINABLE_FORMATS };
 
-export const EXAMINABLE_FORMATS = new Set(['PDF', 'EPUB', 'KEPUB', 'CBZ', 'CBR', 'CB7', 'CBT', 'ZIP', 'RAR', 'RAR5', '7Z', 'JPG', 'JPEG', 'PNG', 'GIF', 'WEBP', 'BMP', 'AVIF']);
 const rasterImage = /\.(jpe?g|png|gif|webp|bmp|avif)$/i;
 
 // The words the engine read on a canvas: all of them (for finding the title, which a decorated letter may spoil), and

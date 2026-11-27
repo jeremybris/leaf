@@ -42,7 +42,7 @@ export function wireStamps({ el, leaf, post, tokenOf, hasSource, ui }) {
     if (ticket !== current.ticket || mode(family) !== m) return;
     current.marks = result.marks || [];
     const entries = current.marks.map(mark => [mark.id, mark.label + ' — ' + (mark.pages === 1 ? 'page ' : 'pages ') + mark.where]);
-    fill(select, m === 'remove' ? [['', current.marks.length ? 'Choose what to take out…' : 'Nothing to take out'], ...(current.marks.length > 1 ? [['all', 'All of them']] : []), ...entries] : [['', current.marks.length ? 'Choose one to change…' : 'Nothing to change'], ...entries], current.marks.length === 1 ? current.marks[0].id : '');
+    fill(select, m === 'remove' ? [['', current.marks.length ? 'Choose what to take out.' : 'Nothing to take out.'], ...(current.marks.length > 1 ? [['all', 'All of Them']] : []), ...entries] : [['', current.marks.length ? 'Choose one to change.' : 'Nothing to change.'], ...entries], current.marks.length === 1 ? current.marks[0].id : '');
     if (m === 'update' && current.marks.length === 1) apply(family, current.marks[0].options);
     draw(family); ui.draw();
   }

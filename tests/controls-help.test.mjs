@@ -37,7 +37,7 @@ test('the text explains the reading interface: the Tab key (shows and hides it),
   assert.ok(!/minus/.test(text), 'the minus button is in the bar, so it cannot be what brings the bar up');
   assert.match(page_text(), /no pages to turn this way/, 'edge clicks do nothing in a document that scrolls on and on, and the text says so');
   assert.match(text, /stays on the screen until you dismiss it/);
-  assert.deepEqual(part.items.map(item => item[0]), ['Tab key', 'Right click', 'Zooming out', 'Hiding it', 'It stays', 'The screen stays on', 'The mouse pointer', 'Double click', 'Text books']);
+  assert.deepEqual(part.items.map(item => item[0]), ['Tab Key', 'Right Click', 'Zooming Out', 'Hiding It', 'It stays', 'The screen stays on', 'The Mouse Pointer', 'Double Click', 'Text Books']);
   assert.match(text, /An EPUB, KEPUB, MOBI, AZW3, AZW or FB2 book has no zoom and no print button at the foot of the reader: A− and A\+ at the right of the foot set the size of its text, the Font box its typeface, and Ctrl\+P opens the print dialog/);
   assert.match(text, /does not move through the buttons of the interface/, 'Tab only shows and hides it');
   assert.ok(!/Down arrow/.test(text), 'the Down arrow has nothing to do with the interface');
@@ -47,7 +47,7 @@ test('the text explains the reading interface: the Tab key (shows and hides it),
 test('the text explains the pen and touch: the mouse and a stylus draw, a finger works as it always does', () => {
   const part = SECTIONS.find(section => /pen/i.test(section.heading)), text = part.items.map(item => item.join(' ')).join(' ');
   assert.ok(part);
-  assert.deepEqual(part.items.map(item => item[0]), ['Mouse and stylus', 'Touch input']);
+  assert.deepEqual(part.items.map(item => item[0]), ['Mouse and Stylus', 'Touch Input']);
   assert.match(text, /mouse and a stylus draw/); assert.match(text, /A finger does not draw/);
   assert.match(text, /pinch to zoom \(not in a text book, which has a text size instead\)/); assert.match(text, /tap the left and right edges to turn the page/); assert.ok(!/swipe or tap/.test(text), 'no swipe'); assert.match(text, /A finger dragged across the page turns no page: there is no swipe/); assert.match(text, /hide the reading interface/); assert.match(text, /follow it/);
   assert.match(text, /double tap the page to go fullscreen \(or leave it\)/); assert.ok(!/double tap the middle of two pages/.test(text), 'a double tap no longer shows the interface');
@@ -62,7 +62,7 @@ test('the sections are plain data the page can draw: headings, and [name, text] 
 
 test('reading aloud: the speaker button, pause and resume, the three-second hold, and summaries read with the book following', () => {
   const part = SECTIONS.find(section => /Reading Aloud/.test(section.heading)), text = part.items.map(item => item.join(' ')).join(' ');
-  assert.deepEqual(part.items.map(item => item[0]), ['Speaker button', 'Pause and resume', 'Hold to stop', 'Summaries']);
+  assert.deepEqual(part.items.map(item => item[0]), ['Speaker Button', 'Pause and Resume', 'Hold to Stop', 'Summaries']);
   assert.match(text, /Click the speaker button while it reads to pause\. Click it again to go on: the voice starts over from the beginning of the sentence that was cut off/);
   assert.match(text, /hold the speaker button for three seconds to stop the reading altogether\. The voice forgets where it was/);
   assert.match(text, /the pop-up closes and the summary is read aloud/); assert.match(text, /waits ten seconds, turns the page, and goes on/);
@@ -70,9 +70,9 @@ test('reading aloud: the speaker button, pause and resume, the three-second hold
 });
 
 test('the seven sections, in this order, with these titles: The Reading Interface first, then Turning the Page, Rotating the Pages, Deleting and Moving Pages, Reading Aloud, Drawing with the Pen, Annotating a Book', () => {
-  assert.deepEqual(SECTIONS.map(section => section.heading), ['The Reading Interface', 'Turning the Page', 'Rotating the Pages', 'Inserting, Deleting and Moving Pages', 'Reading Aloud', 'Drawing with the Pen', 'Annotating a Book', 'Listening to Audiobooks']);
+  assert.deepEqual(SECTIONS.map(section => section.heading), ['The Reading Interface', 'Turning the Page', 'Rotating the Pages', 'Inserting, Deleting and Moving Pages', 'Reading Aloud', 'Drawing With the Pen', 'Annotating a Book', 'Listening to Audiobooks']);
   const notes = SECTIONS.find(section => /Annotating/.test(section.heading)), text = notes.items.map(item => item.join(' ')).join(' ');
-  for (const phrase of ['Copy puts the selected text on the clipboard', 'Annotate opens the Create Annotation sheet', 'five colours', 'The marker button at the top right', 'page button takes you to the passage', 'the pen writes or changes the note', 'the bin deletes', '(with annotations)', 'The original file is never changed']) assert.ok(text.includes(phrase), phrase);
+  for (const phrase of ['Copy puts the selected text on the clipboard', 'Annotate opens the Create Annotation sheet', 'five colors', 'The marker button at the top right', 'page button takes you to the passage', 'the pen writes or changes the note', 'the bin deletes', '(with annotations)', 'The original file is never changed']) assert.ok(text.includes(phrase), phrase);
   assert.ok(plainText().startsWith('The Reading Interface\n---------------------\n'), 'a message box starts with it too');
 });
 
@@ -119,7 +119,7 @@ test('an empty Help menu gets just the item (no stray separator); a menu with no
 
 test('the app wires it: the menu is installed after the window is made, windows made by createWindow get the dialog, the others a message box', () => {
   assert.match(main, /controlsHelp = require\('\.\/controls\.cjs'\)/);
-  assert.match(main, /await startServer\(\);[\s\S]{0,900}?createWindow\(\); installApplicationMenu\(\);/);
+  assert.match(main, /await startServer\(\);[\s\S]{0,900}?createWindow\(\{ hidden: backgroundStart \}\); if \(backgroundStart\) hiddenToTray\.add\(firstWindow\); installApplicationMenu\(\);/);
   assert.ok(main.includes('controlsHelp.addControlsToHelp(Menu.buildFromTemplate(controlsHelp.fallbackTemplate()), MenuItem, showControls)') && main.includes('controlsHelp.addRotateToEdit(base, MenuItem, rotateFromMenu)'));
   assert.match(main, /appWindows\.add\(win\);/);
   assert.match(main, /appWindows\.has\(target\)[\s\S]{0,160}target\.webContents\.send\('leaf:show-controls', controlsHelp\.SECTIONS\)/);
@@ -155,7 +155,7 @@ test('the README says it', () => {
 test('the README says the new controls: the right click shows the interface, the double click goes fullscreen (two monitors, else one) and turns no page; the old double click in the middle is gone', () => {
   assert.match(readme, /A right click anywhere in the reader shows it, and a right click while it is shown dismisses it/); assert.match(readme, /A mouse click or a pen's tap in the middle of the page does nothing/);
   assert.match(readme, /A double click in the middle 60% of the page \(not in the 20% at the left or right edge, and not on the bars\) goes fullscreen/); assert.match(readme, /a double click there does not go fullscreen, and every click there turns a page, quick ones too/);
-  assert.match(readme, /seven sections with underlined titles: The Reading Interface .*, Turning the Page .*, Rotating the Pages, Inserting, Deleting and Moving Pages .*, Reading Aloud .*, Drawing with the Pen .*, and Annotating a Book/);
+  assert.match(readme, /seven sections with underlined titles: The Reading Interface .*, Turning the Page .*, Rotating the Pages, Inserting, Deleting and Moving Pages .*, Reading Aloud .*, Drawing With the Pen .*, and Annotating a Book/);
   assert.match(readme, /double tap the page to go fullscreen \(or leave it\)/);
   assert.ok(!/middle 10% of the window, where the two pages meet, shows it/.test(readme) && !/double tap the middle of two pages to show it/.test(readme), 'the old double click is not in the README any more');
 });

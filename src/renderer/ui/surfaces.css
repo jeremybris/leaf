@@ -1,0 +1,68 @@
+/* Surfaces that float over the page: dialogs, menus, tips and the toast. One corner, one border, one shadow for each kind. */
+
+/* ---- Dialogs */
+.backdrop {
+  background: color-mix(in srgb, var(--side) 78%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.dialog {
+  padding: 24px 26px;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.dialog h2 {
+  margin: 4px 0 6px;
+  font: 600 var(--text-2xl) / 1.15 var(--font-display);
+  letter-spacing: -.005em;
+}
+
+.eyebrow {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: .14em;
+  opacity: .85;
+}
+
+/* ---- Menus */
+.filter-menu,
+.book-menu {
+  padding: 5px;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.filter-menu-item,
+.book-menu-item {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+}
+
+.filter-menu-divider {
+  margin: 4px 8px;
+  background: var(--hairline);
+}
+
+/* ---- The toast */
+.toast {
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-md);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---- The tip behind a "?" */
+.settings-help-tip {
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* The toast stands above the progress bars at the foot of the window (shell.css keeps their height in --foot-room). */
+.toast {
+  bottom: calc(20px + var(--foot-room, 0px));
+}

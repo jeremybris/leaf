@@ -10,7 +10,7 @@
 //   3. on the home network other Leaf apps find this one through a small UDP beacon, so nobody types addresses.
 // Only Node's built-in modules are used.
 const dgram = require('dgram');
-const dns = require('dns');
+const dns = { get promises() { return require('dns').promises; } };   // (2.0: loaded when an address is first looked up)
 const net = require('net');
 const http = require('http');
 const os = require('os');

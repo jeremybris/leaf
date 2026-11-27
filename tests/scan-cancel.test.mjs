@@ -34,15 +34,15 @@ test('the books a Cancel left alone are left alone only while they are the same 
 
 test('the cover bar: what it says while the scan runs, while it is stopping, after a stop, and when it is done', () => {
   const bar = (over = {}) => coverBarState({ total: 10, completed: 4, failures: 0, left: 0, sweeping: true, stopping: false, ...over });
-  assert.deepEqual(bar(), { hidden: false, label: 'Finding cover images', log: false, cancel: 'cancel' });
-  assert.deepEqual(bar({ stopping: true }), { hidden: false, label: 'Stopping the cover scan', log: false, cancel: 'stopping' }, 'Cancel was pressed: the covers in hand finish');
+  assert.deepEqual(bar(), { hidden: false, label: 'Finding cover images…', log: false, cancel: 'cancel' });
+  assert.deepEqual(bar({ stopping: true }), { hidden: false, label: 'Stopping the cover scan…', log: false, cancel: 'stopping' }, 'Cancel was pressed: the covers in hand finish');
   assert.deepEqual(bar({ sweeping: false, left: 6 }), { hidden: true, label: 'Cover scan stopped', log: false, cancel: 'none' }, 'stopped, every book that is not done was left alone: no bar, nothing to cancel');
-  assert.deepEqual(bar({ sweeping: false, left: 5 }), { hidden: false, label: 'Finding cover images', log: false, cancel: 'none' }, 'a book that is neither done nor left alone is still to be done');
+  assert.deepEqual(bar({ sweeping: false, left: 5 }), { hidden: false, label: 'Finding cover images…', log: false, cancel: 'none' }, 'a book that is neither done nor left alone is still to be done');
   assert.deepEqual(bar({ sweeping: false, left: 6, failures: 2 }), { hidden: false, label: 'Cover scan stopped · 2 unavailable', log: true, cancel: 'none' }, 'books given up on keep the bar, and its View log, as they always did');
   assert.deepEqual(bar({ completed: 10, sweeping: false }), { hidden: true, label: 'Cover scan complete', log: false, cancel: 'none' });
   assert.deepEqual(bar({ completed: 10, sweeping: false, failures: 3 }), { hidden: false, label: 'Cover scan complete · 3 unavailable', log: true, cancel: 'none' });
   assert.deepEqual(bar({ completed: 10, sweeping: true }), { hidden: true, label: 'Cover scan complete', log: false, cancel: 'cancel' }, 'the last cover is in but the scan has not ended: the bar is hidden anyway');
-  assert.equal(bar({ left: 6, sweeping: true }).label, 'Finding cover images', 'while a scan runs, the books left alone do not make it "stopped"');
+  assert.equal(bar({ left: 6, sweeping: true }).label, 'Finding cover images…', 'while a scan runs, the books left alone do not make it "stopped"');
 });
 
 // ---- the real sweep, bar and Cancel, cut out of src.js
@@ -73,17 +73,17 @@ function world({ books, cpus = 2, hostCovers = null, hostConnection = null }) {
 const pdfs = count => Array.from({ length: count }, (_, i) => ({ id: 'p' + String(i).padStart(2, '0'), format: 'PDF', title: 'Book ' + i, filename: 'Book ' + i + '.pdf' }));
 const release = (w, ids) => { for (const id of ids) { const gate = w.gates.get(id); w.gates.delete(id); gate.resolve(); } };
 
-test('Cancel: the books in hand finish and are kept, no other is started, and the scan is not started again by the starts nobody asked for; Scan library goes on with the rest', async () => {
+test('Cancel: the books in hand finish and are kept, no other is started, and the scan is not started again by the starts nobody asked for; Scan Library goes on with the rest', async () => {
   const w = world({ books: pdfs(12) });
   w.api.coverSweep(); await settle(); assert.equal(w.started.length, 4, 'four PDF workers on a two-core computer (two threads and two to keep them fed)');
   w.api.updateCoverProgress(); assert.equal(w.element('cover-cancel').hidden, false, 'the Cancel is there while the scan runs'); assert.equal(w.element('cover-cancel').disabled, false); assert.equal(w.element('cover-cancel').textContent, 'Cancel');
   await w.api.cancelCoverScan(); assert.equal(w.coverStop.stopping, true);
-  assert.equal(w.element('cover-progress-label').textContent, 'Stopping the cover scan'); assert.equal(w.element('cover-cancel').disabled, true); assert.equal(w.element('cover-cancel').textContent, 'Stopping…');
+  assert.equal(w.element('cover-progress-label').textContent, 'Stopping the cover scan…'); assert.equal(w.element('cover-cancel').disabled, true); assert.equal(w.element('cover-cancel').textContent, 'Stopping…');
   await w.api.cancelCoverScan(); assert.equal(w.toasts.length, 0, 'a second click while it stops changes nothing');
   const inHand = [...w.started]; release(w, inHand); await w.api.sweeping(); await settle();
   assert.deepEqual(w.saved.sort(), inHand.sort(), 'the covers in hand were made and saved'); assert.equal(w.started.length, 4, 'and no other book was started'); assert.equal(w.coverAttempts.size, 4);
   assert.equal(w.coverStop.stopping, false); assert.equal(w.api.sweeping(), null);
-  assert.equal(w.toasts.length, 1); assert.match(w.toasts[0], /Cover scan stopped: the covers made so far are kept\. Scan library goes on with the other 8 books\./);
+  assert.equal(w.toasts.length, 1); assert.match(w.toasts[0], /Cover scan stopped: the covers made so far are kept\. Scan Library goes on with the other 8 books\./);
   assert.equal(w.element('cover-progress-panel').hidden, true, 'the bar is gone: every book that is not done was left alone'); assert.equal(w.element('cover-cancel').hidden, true);
   const summary = w.posts.find(post => post.event === 'summary'); assert.ok(summary, 'the log is told'); assert.equal(summary.left, 8, 'how many books were not scanned'); assert.equal(summary.scanned, 4);
   // the starts nobody asked for: the library read again while a search for metadata runs, a change the library reports, a window loaded again
@@ -111,7 +111,7 @@ test('Scan library pressed while the scan is still stopping: it starts again as 
   w.coverStop.resume(); const same = w.api.coverSweep(); assert.ok(w.api.sweeping(), 'the sweep that is finishing is the one that answers (no second one is started beside it)'); assert.equal(w.started.length, 4);
   release(w, [...w.started]); await same; await settle(); assert.equal(w.started.length > 4, true, 'the scan started again by itself'); assert.equal(w.toasts.length, 0);
   const first = w.posts.find(post => post.event === 'summary'); assert.equal(first.left, 6, 'the log of the interrupted scan says how many books were not scanned (6), not that the scan finished');
-  assert.equal(w.element('cover-cancel').disabled, false, 'the new scan has a Cancel that works at once (not "Stopping…")'); assert.equal(w.element('cover-progress-label').textContent, 'Finding cover images');
+  assert.equal(w.element('cover-cancel').disabled, false, 'the new scan has a Cancel that works at once (not "Stopping…")'); assert.equal(w.element('cover-progress-label').textContent, 'Finding cover images…');
   await w.finishAll(); assert.equal(w.started.length, 10);
 });
 
@@ -144,7 +144,7 @@ test('the covers of a shared library: the same Cancel stops their downloading (t
 
 test('the own scan has the bar when both run; after its Cancel the bar shows the downloading of the shared library, with a Cancel of its own', async () => {
   const w = world({ books: pdfs(6).concat([{ id: 'h1', remote: true, format: 'PDF' }]), hostCovers: { running: true, done: 1, total: 4 }, hostConnection: { name: 'Library on D' } });
-  w.api.coverSweep(); await settle(); w.api.updateCoverProgress(); assert.equal(w.element('cover-progress-label').textContent, 'Finding cover images');
+  w.api.coverSweep(); await settle(); w.api.updateCoverProgress(); assert.equal(w.element('cover-progress-label').textContent, 'Finding cover images…');
   await w.api.cancelCoverScan(); release(w, [...w.started]); await w.api.sweeping(); await settle(); w.api.updateCoverProgress();
   assert.equal(w.element('cover-progress-label').textContent, 'Downloading covers from Library on D', 'what is still going on is shown, not hidden'); assert.equal(w.element('cover-cancel').hidden, false);
 });
@@ -211,7 +211,7 @@ test('matcher: after a stop, books that finish start no cover work (their cover 
   // a cover chosen after the stop (a cover-only phase) is not "stopping" either
   const early = matched('early', { metadataCover: true, coverGenerated: true, firstPage: { declared: true } }); books.push(early); matcher.resumeCovers([early]); assert.equal(matcher.status().covers, 1); assert.equal(matcher.status().stopping, false, 'cover work after a finished stop is not part of it'); assert.ok(await waitFor(() => matcher.status().covers === 0));
   // the next search takes up the covers
-  assert.equal(matcher.resumeCovers(books.filter(book => book !== early)), done.length); assert.ok(await waitFor(() => matcher.status().covers === 0)); for (const book of done) assert.equal(book.metadata.coverDecision.choice, 'local', 'decided now (cover art from the catalogues is off in this test)');
+  assert.equal(matcher.resumeCovers(books.filter(book => book !== early)), done.length); assert.ok(await waitFor(() => matcher.status().covers === 0)); for (const book of done) assert.equal(book.metadata.coverDecision.choice, 'local', 'decided now (cover art from the catalogs is off in this test)');
   // cover work that comes later (a first page the window looked at) is not "stopping"
   const late = matched('late', { metadataCover: true, coverGenerated: true, firstPage: { declared: true } }); books.push(late); matcher.resumeCovers([late]); assert.equal(matcher.status().covers, 1, 'in hand'); assert.equal(matcher.status().stopping, false, 'not part of the old stop'); assert.ok(await waitFor(() => matcher.status().covers === 0));
 });
@@ -227,7 +227,7 @@ test('matcher: Cancel while only covers are being chosen says "stopping" until t
   const one = matcher.settleCover(r1); matcher.stop(); assert.equal(matcher.status().stopping, true); await one; const two = matcher.settleCover(r2); assert.equal(matcher.status().stopping, false, 'the stop ended with the cover in hand'); await two;
 });
 
-test('the search route: nothing waiting and nothing to match answers at once; covers left by a stop are taken up only when the catalogues can be reached (an offline press settles nothing); then the search runs', async () => {
+test('the search route: nothing waiting and nothing to match answers at once; covers left by a stop are taken up only when the catalogs can be reached (an offline press settles nothing); then the search runs', async () => {
   const start = main.indexOf("web.post('/api/metadata/search', async (req, res) => {"), end = main.indexOf('// "Cancel search"', start); assert.ok(start > 0 && end > start);
   const build = (over = {}) => {
     const calls = [], handlers = {}, matcher = { status: () => ({ running: false, covers: 0 }), needsMatch: book => book.needs, coversLeft: books => books.filter(book => book.cover), online: async () => true, resumeCovers: () => { calls.push('resume'); }, run: wanted => { calls.push('run:' + wanted.length); return { added: wanted.length, covers: 0 }; }, ...over };
@@ -243,8 +243,8 @@ test('the search route: nothing waiting and nothing to match answers at once; co
 
 // ---- markup, wiring, notes
 test('both bars have their Cancel at the right end, level with the bar (a column of its own), and the page, the main process and the notes are wired for it', () => {
-  assert.match(html, /<div class="cover-progress-track" id="metadata-progress-track"[^>]*><div id="metadata-progress-fill"><\/div><\/div><button class="cover-progress-log progress-cancel metadata-progress-cancel" id="metadata-cancel" type="button" title="Stop searching for details: the details found so far are kept" aria-label="Cancel the search for details">Cancel<\/button><\/div>/, 'the search\'s Cancel: after the bar, the last thing in its panel');
-  assert.match(html, /<div class="cover-progress-track" id="cover-progress-track"[^>]*><div id="cover-progress-fill"><\/div><\/div><button class="cover-progress-log progress-cancel" id="cover-cancel" type="button" title="Stop the cover scan: the covers already made are kept" aria-label="Cancel the cover scan" hidden>Cancel<\/button><\/div>/, 'the cover scan\'s: the same, hidden until a scan runs');
+  assert.match(html, /<div class="cover-progress-track" id="metadata-progress-track"[^>]*><div id="metadata-progress-fill"><\/div><\/div><button class="cover-progress-log progress-cancel metadata-progress-cancel" id="metadata-cancel" type="button" title="Cancel Searching for Details: the details found so far are kept" aria-label="Cancel the Search for Details">Cancel<\/button><\/div>/, 'the search\'s Cancel: after the bar, the last thing in its panel');
+  assert.match(html, /<div class="cover-progress-track" id="cover-progress-track"[^>]*><div id="cover-progress-fill"><\/div><\/div><button class="cover-progress-log progress-cancel" id="cover-cancel" type="button" title="Cancel the Cover Scan: the covers already made are kept" aria-label="Cancel the Cover Scan" hidden>Cancel<\/button><\/div>/, 'the Cover Scan\'s: the same, hidden until a scan runs');
   assert.ok(!/<span id="metadata-progress-count">0 \/ 0<\/span><button/.test(html), 'no longer in the row of the words');
   for (const rule of ['.cover-progress-panel{display:grid;grid-template-columns:minmax(0,1fr);column-gap:14px;align-items:center}', '.cover-progress-panel[hidden]{display:none}', '.cover-progress-panel>.cover-progress-copy{grid-column:1;grid-row:1}', '.cover-progress-panel>.cover-progress-track{grid-column:1;grid-row:2}', '.cover-progress-panel>.progress-cancel{grid-column:2;grid-row:1 / span 2;align-self:center;margin:0;min-width:72px;white-space:nowrap;text-align:center}', '.progress-cancel[hidden]{display:none}', '.progress-cancel:disabled{opacity:.65;cursor:default}', '.progress-cancel:focus-visible{outline:2px solid #82c89b;outline-offset:2px}']) assert.ok(css.includes(rule), rule);
   assert.ok(src.includes("$('metadata-cancel').onclick=cancelMetadataSearch;$('cover-cancel').onclick=cancelCoverScan;"), 'the click');
@@ -254,8 +254,8 @@ test('both bars have their Cancel at the right end, level with the bar (a column
   assert.ok(src.includes("stopping=!!(status&&status.stopping)||(examineStop&&!!examineRun);") && src.includes("request('/api/book/'+book.id+'/first-page',{method:'PUT',body:JSON.stringify(examineStop?{...facts,settle:false}:facts)})") && src.includes("if(!started.added&&!(started.covers>0)){"), 'the search: its own word for stopping, first pages looked at after Cancel are not settled now, covers left by a stopped search are taken up');
   assert.ok(main.includes("web.post('/api/host-covers/cancel', (req, res) => { if (!localRequest(req)) return res.status(403)") && main.includes('hostCovers.cancel(); res.json(hostCovers.status());'), 'the host-cover Cancel, for this computer only');
   assert.ok(main.includes('try { hostCovers.resume(); } catch {}') && main.indexOf('try { hostCovers.resume(); } catch {}') > main.indexOf("web.post('/api/scan'"), 'Scan library resumes the host covers');
-  assert.ok(main.includes('try { metadataMatcher.resumeCovers(catalog); }') && main.indexOf('metadataMatcher.resumeCovers(catalog)') > main.indexOf('await metadataMatcher.online()'), 'the search takes up the covers once the catalogues can be reached');
+  assert.ok(main.includes('try { metadataMatcher.resumeCovers(catalog); }') && main.indexOf('metadataMatcher.resumeCovers(catalog)') > main.indexOf('await metadataMatcher.online()'), 'the search takes up the covers once the catalogs can be reached');
   assert.ok(main.includes('if (given.settle === false) return;') && main.indexOf('if (given.settle === false) return;') < main.indexOf('metadataMatcher.settleCover(b).then'), 'the first-page route keeps the facts and settles nothing when asked not to');
-  assert.ok(main.includes("COVER SCAN ${left ? 'STOPPED' : 'FINISHED'}") && main.includes("else if (!left) lines.push('Every book has a cover.');"), 'the cover scan log tells a stopped scan from a finished one');
+  assert.ok(main.includes("COVER SCAN ${left ? 'STOPPED' : 'FINISHED'}") && main.includes("else if (!left) lines.push('Every book has a cover.');"), 'the Cover Scan log tells a stopped scan from a finished one');
   assert.ok(readme.includes('- A Cancel at the right end of the progress bars at the foot of the window (1.8.74).') && readme.includes('COVER SCAN STOPPED') && /Leaf Book Library Setup \d+\.\d+\.\d+\.exe/.test(readme));
 });

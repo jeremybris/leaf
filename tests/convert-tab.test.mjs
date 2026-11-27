@@ -26,7 +26,7 @@ test('the sixteen conversions the menus offer: each pair once, every "from" can 
 
 test('menus: a name for every target, options only where a conversion has them (a KEPUB result also has its file name)', () => {
   for (const entry of description.conversions) assert.ok(targetLabel(description.formats, entry.to).length > 3, entry.id);
-  assert.equal(targetLabel(description.formats, 'images'), 'Pictures in a folder');
+  assert.equal(targetLabel(description.formats, 'images'), 'Pictures in a Folder');
   assert.deepEqual(optionNames(findConversion(description.conversions, 'pdf', 'cbz')), ['dpi', 'imageFormat']);
   assert.deepEqual(optionNames(findConversion(description.conversions, 'images', 'pdf')), ['pageSize', 'combine']);
   assert.deepEqual(optionNames(findConversion(description.conversions, 'epub', 'kepub')), ['kepubName']);
@@ -67,7 +67,7 @@ test('the Settings dialog: the Convert tab is right of Metadata (Customization f
 });
 
 test('src.js: the tab is part of the cycle of tabs, a window without it (a browser on another computer) cycles over the others, and the Convert script is wired once at start', () => {
-  assert.ok(src.includes("import { wireConvertTab } from './convert-tab.js';"));
+  assert.ok(src.includes("import('./convert-tab.js')") && !src.includes("from './convert-tab.js'"), 'fetched when Settings is first opened, not at the start');
   assert.ok(src.includes("const SETTINGS_TABS=['library','application','sharing','metadata','customization','pdftools','convert','cleanup'];let settingsTab='library';"), 'Library is still the tab that opens first');
   assert.ok(src.includes("settingsTab=SETTINGS_TABS.includes(name)&&$('settings-tab-'+name)?name:'library';"), 'a tab that was taken out is never chosen');
   assert.ok(src.includes("const names=settingsTabNames(),at=names.indexOf(settingsTab);"), 'the arrow keys go over the tabs there are');
@@ -122,14 +122,14 @@ test('the arrow between the menus (1.8.76): every one of the sixteen conversions
   for (const id of Object.keys(description.formats)) assert.deepEqual(inFormatOrder(sourceFormats(description.conversions, id), description.formats), inFormatOrder(toFormats(description.conversions, id), description.formats), id + ': what turns into it is what it turns into');
   const right = directionOf(false), left = directionOf(true);
   assert.equal(right.arrow, String.fromCharCode(0x2192)); assert.equal(left.arrow, String.fromCharCode(0x2190));
-  assert.deepEqual([right.left, right.right, left.left, left.right], ['Convert from', 'Convert to', 'Convert to', 'Convert from']);
+  assert.deepEqual([right.left, right.right, left.left, left.right], ['Convert From', 'Convert To', 'Convert To', 'Convert From']);
   assert.match(right.label, /from the format on the left to the one on the right/); assert.match(left.label, /from the format on the right to the one on the left/);
-  assert.equal(sourceLabel(description.formats, 'images'), 'Pictures (.jpg, .png, ...)'); assert.equal(targetLabel(description.formats, 'images'), 'Pictures in a folder', 'the same format reads differently as a source and as a result');
+  assert.equal(sourceLabel(description.formats, 'images'), 'Pictures (.jpg, .png, …)'); assert.equal(targetLabel(description.formats, 'images'), 'Pictures in a Folder', 'the same format reads differently as a source and as a result');
 });
 
 test('the arrow is a button, the two labels can change, and the page script turns the direction round without losing what the menus show', () => {
   const dialog = html.slice(html.indexOf('id="library-settings-backdrop"'), html.indexOf('id="library-settings-save"'));
-  assert.match(dialog, /<div class="convert-side"><label for="convert-from"><span id="convert-left-label">Convert from<\/span><select id="convert-from"><\/select><\/label><button type="button" class="settings-help convert-help"[^>]+>\?<\/button><\/div><button type="button" class="convert-arrow" id="convert-arrow" title="[^"]+" aria-label="[^"]+">&rarr;<\/button><div class="convert-side"><label for="convert-to"><span id="convert-right-label">Convert to<\/span><select id="convert-to"><\/select><\/label><button type="button" class="settings-help convert-help"/);
+  assert.match(dialog, /<div class="convert-side"><label for="convert-from"><span id="convert-left-label">Convert From<\/span><select id="convert-from"><\/select><\/label><button type="button" class="settings-help convert-help"[^>]+>\?<\/button><\/div><button type="button" class="convert-arrow" id="convert-arrow" title="[^"]+" aria-label="[^"]+">&rarr;<\/button><div class="convert-side"><label for="convert-to"><span id="convert-right-label">Convert To<\/span><select id="convert-to"><\/select><\/label><button type="button" class="settings-help convert-help"/);
   assert.ok(tab.includes("[state.from, state.to] = [state.to, state.from]; state.reversed = !state.reversed;"), 'a click swaps the roles of the two formats');
   assert.ok(tab.includes("if (state.running || !findConversion(state.conversions, state.to, state.from)) return;"), 'not while a run is going, and only to a conversion that exists');
   assert.ok(tab.includes("leaf.convertForget?.(state.files.map(file => file.token)); state.files = []; state.lastText = ''; draw();\n  };"), 'the files of the old format are let go');

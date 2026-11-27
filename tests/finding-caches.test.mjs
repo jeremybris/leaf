@@ -141,8 +141,7 @@ test('emptying the caches while the worker saves into them does not fail, and no
   const dir = tempDir(), store = createFindings({ dir }), kinds = [...PANEL_FINDING_KINDS, ...INDEX_FINDING_KINDS];
   let stop = false, saved = 0, lost = 0;
   const writer = (async () => { for (let i = 0; !stop; i++) { const record = await store.put(`panels:${BOOK}:1000:2000:page ${i % 40}.png:v1`, { i }); if (record) saved++; else lost++; await store.put(`balloons:${BOOK}:1000:2000:page ${i % 40}.png:v1`, { i }); } })();
-  let swept = 0; for (let i = 0; i < 60; i++) { await store.clearKinds(kinds); swept++; }
-  stop = true; await writer;
+  let swept = 0; try { for (let i = 0; i < 60; i++) { await store.clearKinds(kinds); swept++; } } finally { stop = true; await writer; }   // (a sweep that throws fails the test; the worker is stopped all the same, or the test file would never end)
   assert.equal(swept, 60); assert.ok(saved > 0, 'the worker did save: ' + saved); assert.equal(lost, 0, 'no finding was lost to the delete');
   await store.clearKinds(kinds); assert.deepEqual(await store.sizeOfKinds(kinds), { bytes: 0, files: 0 }); await store.clear();
 });

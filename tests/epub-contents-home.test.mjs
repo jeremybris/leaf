@@ -24,6 +24,6 @@ test('wired: the home button of an EPUB goes to the contents page the book names
   assert.ok(reader.includes("async function epubContentsHref(){try{const opf=await epub.load(epub.container.packagePath),references=[...(opf?.getElementsByTagName?.('reference')||[])],toc=references.find(reference=>/^toc$/i.test(reference.getAttribute('type')||''));if(toc?.getAttribute('href'))return toc.getAttribute('href');}catch{}return contentsHrefFromLandmarks(epub.navigation?.landmarks,epub.navigation?.toc);}"), 'the OPF guide first (an EPUB 2), then the landmarks (an EPUB 3), then a Contents entry');
   assert.ok(reader.includes("void epubContentsHref().then(href=>{if(generation!==readerGeneration||!href)return;setContentsPageButton(()=>rendition?.display(href));});"), 'an EPUB');
   assert.ok(reader.includes("{const href=contentsHrefFromLandmarks(box.book?.landmarks,toc);if(href)setContentsPageButton(()=>box.goTo(href));}"), 'a MOBI, AZW3, AZW or FB2');
-  assert.ok(reader.includes("function setContentsPageButton(go){const button=$('reader-return-toc');button.hidden=false;button.onclick=go;button.title=button.ariaLabel='Go to the table of contents';}"));
+  assert.ok(reader.includes("function setContentsPageButton(go){const button=$('reader-return-toc');button.hidden=false;button.onclick=go;button.title=button.ariaLabel='Go to the Table of Contents';}"));
   assert.equal(reader.split("$('reader-return-toc').onclick=()=>$('reader').classList.add('toc-open');").length - 1, 2, 'without a contents page, the panel at the side, as before');
 });

@@ -167,11 +167,11 @@ test('Length asks for page counts like Duplicates does, a book at a time for a s
 });
 test('the chip says what is on: All, the one name, or how many; the ✕ shows when anything is on and the tooltip lists the filters', () => {
   const p = page({ books: [book('a')] }), bar = () => ({ label: p.$('filter-label').textContent, title: p.$('filter-button').title, lit: p.$('filter-button').classes.has('is-active'), clear: !p.$('filter-clear').hidden });
-  p.updateFilterBar(true, 1); assert.deepEqual(bar(), { label: 'All', title: 'Filter the books shown', lit: false, clear: false });
+  p.updateFilterBar(true, 1); assert.deepEqual(bar(), { label: 'All', title: 'Filter the Books Shown', lit: false, clear: false });
   p.state.filters = [on('unread')]; p.updateFilterBar(true, 1); assert.deepEqual(bar(), { label: 'Unread Books', title: 'Filters on: Unread Books', lit: true, clear: true });
   p.state.filters = [on('unread'), on('format', 'PDF')]; p.updateFilterBar(true, 1); assert.deepEqual(bar(), { label: '2 Filters', title: 'Filters on: Unread Books, PDF', lit: true, clear: true });
   p.state.filters = [on('unread'), on('favorites'), on('format', 'EPUB')]; p.updateFilterBar(true, 1); assert.equal(p.$('filter-label').textContent, '3 Filters');
-  p.state.filters = []; p.updateFilterBar(true, 1); assert.deepEqual(bar(), { label: 'All', title: 'Filter the books shown', lit: false, clear: false });
+  p.state.filters = []; p.updateFilterBar(true, 1); assert.deepEqual(bar(), { label: 'All', title: 'Filter the Books Shown', lit: false, clear: false });
   assert.ok(src.includes("$('filter-clear').onclick=()=>{closeFilterMenu();clearFilters();};"), 'the ✕ turns every filter off and closes the menu');
 });
 test('the keyboard stays on the item that was clicked when the menu is drawn again', () => {
@@ -303,7 +303,7 @@ test('wired: the filters that are on are saved and drawn from the first card, th
   assert.ok(src.includes("const focused=menuFocusIndex();state.filters=filters;requestCountsForFilters();\n  if(filters.some(filter=>filter.kind==='duplicates'))refreshDuplicates();\n  scrollToResults();render();scrollToResults();captureAllBooksScrollPosition();\n  redrawFilterMenu(focused);"));
   assert.ok(src.includes("const requestCountsForFilters=()=>{if(countsWanted())for(const book of scopeBooks())requestPageCount(book,true,true);};"));
   assert.ok(src.includes("(position&&position.filters!==undefined?position.filters:position?.filter,filterValueExists);requestCountsForFilters();}"), 'and the restored filters too');
-  assert.ok(src.includes("if(!adoptSavedFilterCache(data.filterCache))buildFilterCache();requestCountsForFilters();render();refreshDuplicates();"), 'when the library is loaded');
+  assert.ok(src.includes("if(!adoptSavedFilterCache(data.filterCache))buildFilterCache();requestCountsForFilters();render();"), 'when the library is loaded');
   assert.ok(src.includes("if(!adoptSavedFilterCache(data.filterCache))buildFilterCache();requestCountsForFilters();scheduleDuplicateRefresh();}"), 'and when it changes (a scan, the host\'s list): the new books are counted too');
   assert.ok(src.includes("if(state.sort==='pages'||state.sort==='progress')for(const book of scopeBooks())requestPageCount(book,true);"), 'an order: not the streamed books');
   assert.ok(src.includes("button.onclick=event=>{event.stopPropagation();if(event.detail>1)return;filterClicksOffUntil=Date.now()+450;onSelect();};"));
@@ -313,7 +313,7 @@ test('wired: the filters are one list in the page\'s state, a heart taken off wh
   assert.ok(src.includes("const heartRemovesCard=()=>(isBrowseView()&&hasKind(state.filters,'favorites'))||scopeRoot(state.view)==='Favorites';"));
   assert.ok(src.includes("import { hasFilter, hasKind, toggleFilter, normalizeFilters, matchesFilters, describeFilters, listFilters } from './filters.js';"));
   assert.equal(/state\.filter\b/.test(src), false, 'no state.filter left'); assert.equal(/\bsetFilter\(/.test(src), false, 'no setFilter left');
-  assert.ok(html.includes('title="Turn all filters off and show all books"'));
+  assert.ok(html.includes('title="Turn All Filters Off and Show All Books"'));
   assert.ok(/\.filter-menu-item\.is-selected \.filter-check\{[^}]*\}/.test(css), 'the tick is drawn for every selected item');
 });
 test('the README says it', () => {
@@ -458,7 +458,7 @@ test('a card that asks for a book nobody queued is not a filter\'s count (it sta
 });
 test('a streamed book in its ten minutes of waiting says the count is unavailable, not that it is being calculated', () => {
   const make = (failed, wait) => new Function('pageCountFailed', 'pageCountRetryWait', functionSource('bookPageLabel') + '\nreturn bookPageLabel;')(new Set(failed), () => wait);
-  assert.equal(make([], true)({ id: 'hx', remote: true }), 'Page count unavailable'); assert.equal(make([], false)({ id: 'hx', remote: true }), 'Calculating page count…'); assert.equal(make(['x'], false)({ id: 'x' }), 'Page count unavailable');
+  assert.equal(make([], true)({ id: 'hx', remote: true }), 'Page count unavailable.'); assert.equal(make([], false)({ id: 'hx', remote: true }), 'Calculating page count…'); assert.equal(make(['x'], false)({ id: 'x' }), 'Page count unavailable.');
 });
 
 // ---------------------------------------------------------------------------------------------------- Downloaded, and filters that have no books are not shown
@@ -539,10 +539,10 @@ test('the keyboard: when the row that was clicked goes with the click (a filter 
   assert.equal(isDownloaded(true, [], { id: 'a', downloadedFrom: { id: 'x', name: 'H' } }), true); assert.equal(isDownloaded(true, [], { id: 'p', markedUpFrom: 'C:\\x.pdf', downloaded: true }), true, 'the pen-marked copy of a downloaded book'); assert.equal(isDownloaded(true, [], { id: 'p', markedUpFrom: 'C:\\x.pdf' }), false, 'a pen-marked copy of one of the person\'s own books'); assert.equal(isDownloaded(false, [], { id: 'a', downloaded: true }), false, 'a browser asks its own copies'); assert.equal(isDownloaded(true, ['a'], { id: 'a' }), false, 'in the app a copy kept for a browser means nothing'); assert.equal(isDownloaded(false, ['a'], { id: 'a' }), true); assert.equal(isDownloaded(false, [], { id: 'a', downloadedFrom: { id: 'x' } }), false);
 });
 test('the words and the page: the empty list of Downloaded says so, the genres block under the book list shows no sample genres (a genre with no books in it is not shown), the README says it', () => {
-  assert.ok(src.includes("onlyFilter('downloaded')?'No downloaded books.'") && src.includes("onlyFilter('downloaded')?'A downloaded book has a copy saved on this computer. Clear the filter with the ✕, then open the ⋮ menu of a streamed book and choose Download.'"));
+  assert.ok(src.includes("onlyFilter('downloaded')?'No downloaded books.'") && src.includes("onlyFilter('downloaded')?'A downloaded book has a copy saved on this computer. Clear the filter with the ×, then open the ⋮ menu of a streamed book and choose Download.'"));
   assert.ok(src.includes("$('genres').parentElement.hidden=!genres.length;") && src.includes("$('genres').replaceChildren(...genres.map(g => {") && !src.includes("'Fantasy','Fiction'"), 'no sample genres');
   assert.ok(/\.filter-menu-item\[hidden\],\.filter-menu-divider\[hidden\]\{display:none\}/.test(css), 'a hidden row is hidden although the rows are flex boxes');
-  for (const text of ['Downloaded (the books that have a copy saved on this computer', 'a round mark at the bottom left corner of the cover', 'A filter that has no books in it is not in the menu', 'Browse by genre', 'on every page but Home', 'only genres that some book has']) assert.ok(readme.includes(text), text);
+  for (const text of ['Downloaded (the books that have a copy saved on this computer', 'a round mark at the bottom left corner of the cover', 'A filter that has no books in it is not in the menu', 'Browse by Genre', 'on every page but Home', 'only genres that some book has']) assert.ok(readme.includes(text), text);
 });
 test('the second click of a double click in the menu does not go on to the page: it is stopped (the book under the pointer is not opened), and a press outside the menu does not close it, for a moment after a click in the menu', () => {
   const click = lineStartingWith("document.addEventListener('click',event=>{if(event.detail>1&&Date.now()<filterClicksOffUntil)"), pointer = lineStartingWith("document.addEventListener('pointerdown',");

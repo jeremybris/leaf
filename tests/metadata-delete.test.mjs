@@ -49,7 +49,7 @@ test('the deletion is a change like any other: its time moves on, and the empty 
   assert.equal(meta.sanitizePack({ title: 'T', metadata: undefined }).metadata, undefined, 'a pack that says nothing about the search result leaves it alone'); assert.equal(meta.sanitizePack({ title: 'T', description: null }).description, undefined, 'only the search result can be said to be gone with a null');
 });
 
-test('the deletion runs on every record: the book, its marked up copies of every profile, a loose book; it takes the chosen covers away and scans', async () => {
+test('the deletion runs on every record: the book, its marked-up copies of every profile, a loose book; it takes the chosen covers away and scans', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leaf-wipe-')), coverPathFor = id => path.join(dir, id + '.jpg');
   const root = rich({ id: 'root', path: '/lib/Herbert - Dune.pdf', filename: 'Herbert - Dune.pdf' }), mine = rich({ id: 'mine', path: '/lib/Herbert - Dune (with pen markings).pdf', filename: 'Herbert - Dune (with pen markings).pdf', markedUpFrom: '/lib/Herbert - Dune.pdf' });
   const parked = rich({ id: 'parked', path: '/lib/Herbert - Dune (with pen markings 2).pdf', filename: 'Herbert - Dune (with pen markings 2).pdf', markedUpFrom: '/lib/Herbert - Dune.pdf', progress: { value: 0.9 } }), loose = rich({ id: 'loose', path: '/tmp/Austen - Emma.pdf', filename: 'Austen - Emma.pdf', title: 'Emma!', customCover: false, coverGenerated: false });
@@ -61,21 +61,21 @@ test('the deletion runs on every record: the book, its marked up copies of every
     lineOf('const isCopyRecord ='), lineOf('const parkedCopies ='), functionSource(main, 'metadataFamily'), 'async ' + functionSource(main, 'deleteAllMetadataNow'), 'return { deleteAllMetadataNow, calls };',
   ].join('\n');
   const w = new Function('root', 'mine', 'parked', 'loose', 'path', 'fsp', 'coverPathFor', 'bookMetadata', 'filenameMeta', 'readEpub', body)(root, mine, parked, loose, path, fs.promises, coverPathFor, meta, stub, () => ({}));
-  const result = await w.deleteAllMetadataNow(); assert.deepEqual(result, { books: 4 }); assert.deepEqual(w.calls, ['persist', 'scan', 'notify'], 'saved, scanned (the cover scan makes the first pages\' covers again), the window told');
+  const result = await w.deleteAllMetadataNow(); assert.deepEqual(result, { books: 4 }); assert.deepEqual(w.calls, ['persist', 'scan', 'notify'], 'saved, scanned (the Cover Scan makes the first pages\' covers again), the window told');
   for (const book of [root, mine, parked]) { assert.deepEqual([book.title, book.author, book.description, book.metadata, book.customCover, book.genres], ['Dune', 'Herbert', '', null, false, []], book.id); assert.equal(fs.existsSync(coverPathFor(book.id)), false, book.id + ' has no chosen cover picture'); assert.equal(book.coverGenerated, false, book.id); assert.ok(book.coverStamp > 5, book.id + ': the cover is asked for again'); assert.ok(book.metadataAt > 0, book.id); }
   assert.deepEqual([mine.titleEdited, parked.titleEdited, root.titleEdited], [true, true, false]); assert.deepEqual(parked.progress, { value: 0.9 }, 'what the profile read stays');
   assert.deepEqual([loose.title, loose.author, loose.coverGenerated], ['Emma', 'Austen', false]);
 });
 
 test('wired: the button asks first, is off while a search runs, is for this computer, and the description stands behind the "?"', () => {
-  assert.ok(html.includes('id="metadata-delete" type="button" title="Delete all Metadata: take the details of every book away">Delete all Metadata</button>'), 'the button, at the bottom of the Metadata tab');
+  assert.ok(html.includes('id="metadata-delete" type="button" title="Delete All Metadata: take the details of every book away">Delete All Metadata</button>'), 'the button, at the bottom of the Metadata tab');
   const tools = html.slice(html.indexOf('id="metadata-tools"'), html.indexOf('id="library-settings-cancel"'));
   assert.ok(tools.indexOf('id="metadata-btn"') < tools.indexOf('data-help="help-metadata-search"') && tools.indexOf('data-help="help-metadata-search"') < tools.indexOf('id="metadata-delete"'), 'Search for Metadata, then its "?" directly to the right, then Delete all Metadata');
-  assert.ok(src.includes("title:'Delete all Metadata?'") && src.includes("confirm:'Delete all Metadata',input:false,danger:true") && src.includes("request('/api/metadata/delete',{method:'POST',body:'{}'})"), 'asked first, in the pop-up over Settings');
+  assert.ok(src.includes("title:'Delete all metadata?'") && src.includes("confirm:'Delete All Metadata',input:false,danger:true") && src.includes("request('/api/metadata/delete',{method:'POST',body:'{}'})"), 'asked first, in the pop-up over Settings');
   assert.ok(src.includes("if(metadataBusy()){toast('A search for metadata is running. Cancel it first.');return;}") && src.includes("wipe.disabled=busy;"), 'not while a search runs');
   assert.ok(src.includes("$('metadata-delete').onclick=deleteAllMetadata;"));
   const at = main.indexOf("web.post('/api/metadata/delete'"); assert.ok(at > 0); const route = main.slice(at, at + 700);
   assert.ok(route.includes('if (!localRequest(req)) return res.status(403)') && route.includes('status.running || status.covers > 0') && route.includes('await deleteAllMetadata()'), 'this computer only, and not while a search runs');
   assert.ok(main.includes('const run = scanChain.then(async () => { await waitForSpan(); scanRunning = true; try { return await deleteAllMetadataNow(); }'), 'one at a time with the scans and the profile changes');
-  assert.ok(readme.includes('**Delete all Metadata**') && readme.includes('Settings > Metadata (1.8.54)'));
+  assert.ok(readme.includes('**Delete All Metadata**') && readme.includes('Settings > Metadata (1.8.54)'));
 });

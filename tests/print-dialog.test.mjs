@@ -204,7 +204,7 @@ test('the menu opens with a preview of the first page that will print: drawn sma
   const full = printedSize(612, 792); assert.deepEqual(placed(page), lay('portrait', full.width, full.height), 'placed as the PRINTED picture (2200 px long) lies on the sheet');
   const sheet = page.$('print-sheet'); assert.equal(sheet.style.props['--sheet-w'], '8.5'); assert.equal(sheet.style.props['--sheet-h'], '11'); assert.equal(sheet.dataset.orientation, 'portrait');
   assert.equal(page.$('print-preview-caption').textContent, 'Page 15'); assert.equal(page.$('print-preview-prev').hidden, true); assert.equal(page.$('print-preview-next').hidden, true, 'one page: no arrows');
-  assert.equal(page.$('print-preview-note').textContent, 'Shown on Letter paper; the printer’s own paper is used when it prints.'); assert.equal(page.$('print-sheet').classes.has('loading'), false);
+  assert.equal(page.$('print-preview-note').textContent, 'Shown on Letter paper; the printer\'s own paper is used when it prints.'); assert.equal(page.$('print-sheet').classes.has('loading'), false);
 });
 
 test('the paper follows the computer\'s region (A4 outside the Americas), and the note says which', async () => {

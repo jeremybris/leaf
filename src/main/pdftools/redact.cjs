@@ -49,8 +49,8 @@ function redactPages(doc, options = {}, listing = null) {
   const tags = dropStructure(doc), swept = gc(doc), notes = [];
   if (tags) notes.push('The tags of the PDF (they tell a screen reader what is on a page) were taken out, because they can hold the words of the pages.');
   if (shared) notes.push('This PDF keeps the fonts and pictures of its pages in one list shared by all of them. Pictures that a covered page used may still be in the file, because other pages are allowed to use them.');
-  if (hasForm(doc)) notes.push('This PDF has form fields. What was typed into them stays in the file: Sanitize document takes the form fields out.');
-  notes.push('The bookmarks, the details of the PDF and the notes of the other pages are not changed: Sanitize document takes them out if they name what was covered.');
+  if (hasForm(doc)) notes.push('This PDF has form fields. What was typed into them stays in the file: Sanitize Document takes the form fields out.');
+  notes.push('The bookmarks, the details of the PDF and the notes of the other pages are not changed: Sanitize Document takes them out if they name what was covered.');
   return { redacted: chosen.length, swept, notes };
 }
 module.exports = { redactPages, dropStructure, hasForm, FILLS, RedactError };

@@ -40,6 +40,6 @@ test('wired: the page and the page frames of text books, mouse events only, the 
   assert.ok(script.includes("event.pointerType === 'mouse'") && script.includes("classList.contains('reader-open')") && script.includes('html.leaf-cursor-hidden *{cursor:none !important}'), 'the mouse only, while the reader is open, by the style sheet');
   assert.ok(src.includes("import { setupCursorHide } from './cursor-hide.js';") && src.includes('setupCursorHide();'));
   assert.ok(reader.includes("import { watchCursorDoc } from './cursor-hide.js';") && reader.includes("bindTouchSelect(doc,{kind:'doc',doc,frame,engine:'epub'});watchCursorDoc(doc);") && reader.includes("engine:'foliate',index});watchCursorDoc(doc);"), 'EPUB frames and foliate frames');
-  const text = SECTIONS.flatMap(section => section.items).find(item => item[0] === 'The mouse pointer')?.[1] || '';
+  const text = SECTIONS.flatMap(section => section.items).find(item => item[0] === 'The Mouse Pointer')?.[1] || '';
   assert.match(text, /disappears when the mouse has been still for 3 seconds/); assert.match(text, /brings it back at once/); assert.match(text, /only for the mouse/);
 });

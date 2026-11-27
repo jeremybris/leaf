@@ -36,10 +36,10 @@ test('what can be deleted: what a cache holds, or what the host sent for it (tha
 test('the labels: the space as the Settings menu has always said it', () => {
   assert.equal(showSize(0, formatSize), '0 KB'); assert.equal(showSize(300, formatSize), 'under 1 KB'); assert.equal(showSize(5 * MB, formatSize), '5.0 MB'); assert.equal(showSize(undefined, formatSize), '0 KB');
   const s = summarizeCaches(RAW), empty = summarizeCaches({});
-  assert.deepEqual(cacheFacts('downloaded', s.downloaded, formatSize), ['30.0 MB in 120 files']); assert.deepEqual(cacheFacts('downloaded', empty.downloaded, formatSize), ['Nothing downloaded yet']);
-  assert.deepEqual(cacheFacts('colorized', s.colorized, formatSize), ['12.0 MB in 40 pages of 3 books', '9 pages painted by the host (3.0 MB) are kept in the downloaded content and counted there; they go with this cache too.']); assert.deepEqual(cacheFacts('colorized', empty.colorized, formatSize), ['No pages have been coloured yet']);
-  assert.deepEqual(cacheFacts('puzzles', s.puzzles, formatSize), ['2.0 MB for 4 puzzle books (40 solutions matched)', 'The matches the host sent (under 1 KB) are kept in the downloaded content and counted there; they go with this cache too.']); assert.deepEqual(cacheFacts('puzzles', empty.puzzles, formatSize), ['No puzzle book has been matched yet']);
-  assert.deepEqual(cacheFacts('panels-indexes', s['panels-indexes'], formatSize), ['6.0 MB (panels 5.0 MB, indexes 1.0 MB)', 'The panels and indexes the host sent (2 KB) are kept in the downloaded content and counted there; they go with this cache too.']); assert.deepEqual(cacheFacts('panels-indexes', empty['panels-indexes'], formatSize), ['Nothing is kept']);
+  assert.deepEqual(cacheFacts('downloaded', s.downloaded, formatSize), ['30.0 MB in 120 files']); assert.deepEqual(cacheFacts('downloaded', empty.downloaded, formatSize), ['Nothing downloaded yet.']);
+  assert.deepEqual(cacheFacts('colorized', s.colorized, formatSize), ['12.0 MB in 40 pages of 3 books', '9 pages painted by the host (3.0 MB) are kept in the downloaded content and counted there; they go with this cache too.']); assert.deepEqual(cacheFacts('colorized', empty.colorized, formatSize), ['No pages have been colored yet.']);
+  assert.deepEqual(cacheFacts('puzzles', s.puzzles, formatSize), ['2.0 MB for 4 puzzle books (40 solutions matched)', 'The matches the host sent (under 1 KB) are kept in the downloaded content and counted there; they go with this cache too.']); assert.deepEqual(cacheFacts('puzzles', empty.puzzles, formatSize), ['No puzzle book has been matched yet.']);
+  assert.deepEqual(cacheFacts('panels-indexes', s['panels-indexes'], formatSize), ['6.0 MB (panels 5.0 MB, indexes 1.0 MB)', 'The panels and indexes the host sent (2 KB) are kept in the downloaded content and counted there; they go with this cache too.']); assert.deepEqual(cacheFacts('panels-indexes', empty['panels-indexes'], formatSize), ['Nothing is kept.']);
   assert.deepEqual(cacheFacts('puzzles', null, formatSize), []);
 });
 
@@ -56,7 +56,7 @@ test('the sections: by the space they take, none narrower than a few degrees so 
 
 test('the four caches carry the names of the four buttons, in this order, with the words that were behind their "?"', () => {
   assert.deepEqual(CACHE_KINDS.map(info => info.key), ['downloaded', 'colorized', 'puzzles', 'panels-indexes']);
-  assert.deepEqual(CACHE_KINDS.map(info => info.name), ['Delete downloaded content', 'Delete the cache for all colorized books', 'Delete the cache for all puzzle books', 'Delete local cache for finding panels and indexes']);
+  assert.deepEqual(CACHE_KINDS.map(info => info.name), ['Delete Downloaded Content', 'Delete the Cache for All Colorized Books', 'Delete the Cache for All Puzzle Books', 'Delete Local Cache for Finding Panels and Indexes']);
   for (const [key, words] of [['downloaded', 'the host computer does the heavy work'], ['colorized', 'Every page the colorization paints'], ['puzzles', 'among its last sixteen) is a puzzle book'], ['panels-indexes', 'Leaf keeps what it finds']]) assert.ok(CACHE_KINDS.find(info => info.key === key).help.includes(words), key);
   assert.equal(CONFIRM_TEXT, 'Are you sure you want to delete this cache?');
 });
@@ -82,23 +82,23 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 test('a chart: four sections labelled with their size only, the name shown when one is pointed at (and its colour changes), a click outlines it and shows what it holds with the Delete Cache button', async () => {
   const deleted = [], questions = []; let answer = false;
   const pie = createCachePie({ doc: doc(), side: 'local', formatSize, requestDelete: async kind => { deleted.push(kind); }, confirm: async text => { questions.push(text); return answer; } });
-  pie.update({ title: 'This computer', summary: summarizeCaches(RAW) });
+  pie.update({ title: 'This Computer', summary: summarizeCaches(RAW) });
   const el = pie.element, slices = byClass(el, 'cache-slice'), labels = byClass(el, 'cache-size-label');
   assert.equal(slices.length, 4); assert.deepEqual(slices.map(slice => slice.dataset.kind), ['downloaded', 'colorized', 'puzzles', 'panels-indexes']);
   assert.deepEqual(labels.map(label => label.textContent), ['30.0 MB', '12.0 MB', '2.0 MB', '6.0 MB'], 'the space each takes, in the order of the caches');
   for (const text of el.all(node => true).filter(node => node.tag !== 'svg').map(node => node.textContent)) for (const info of CACHE_KINDS) assert.ok(!(text === info.name), 'no name is shown until a section is pointed at');
-  assert.equal(byClass(el, 'cache-chart-title')[0].textContent, 'This computer'); const tip = byClass(el, 'cache-tip')[0]; assert.equal(tip.hidden, true);
+  assert.equal(byClass(el, 'cache-chart-title')[0].textContent, 'This Computer'); const tip = byClass(el, 'cache-tip')[0]; assert.equal(tip.hidden, true);
   // pointing
-  slices[1].fire('mouseenter'); assert.equal(tip.hidden, false); assert.equal(tip.textContent, 'Delete the cache for all colorized books'); assert.ok(slices[1].classList.contains('is-hover') && !slices[0].classList.contains('is-hover'));
+  slices[1].fire('mouseenter'); assert.equal(tip.hidden, false); assert.equal(tip.textContent, 'Delete the Cache for All Colorized Books'); assert.ok(slices[1].classList.contains('is-hover') && !slices[0].classList.contains('is-hover'));
   slices[1].fire('mouseleave'); assert.equal(tip.hidden, true); assert.ok(!slices[1].classList.contains('is-hover'));
-  slices[3].fire('focus'); assert.equal(tip.textContent, 'Delete local cache for finding panels and indexes', 'the keyboard shows it too'); slices[3].fire('blur');
+  slices[3].fire('focus'); assert.equal(tip.textContent, 'Delete Local Cache for Finding Panels and Indexes', 'the keyboard shows it too'); slices[3].fire('blur');
   // nothing selected: a hint
   assert.equal(byClass(el, 'cache-detail-hint').length, 1); assert.equal(byClass(el, 'cache-delete').length, 0);
   // a click
   byClass(el, 'cache-slice').find(slice => slice.dataset.kind === 'puzzles').fire('click'); assert.equal(pie.selected(), 'puzzles');
   const after = byClass(el, 'cache-slice'); assert.ok(after.find(slice => slice.dataset.kind === 'puzzles').classList.contains('is-selected'), 'outlined'); assert.equal(after.filter(slice => slice.classList.contains('is-selected')).length, 1);
   assert.equal(after.at(-1).dataset.kind, 'puzzles', 'the selected section is drawn last so that its outline is whole'); assert.equal(after.find(slice => slice.dataset.kind === 'puzzles').attrs['aria-pressed'], 'true');
-  const detail = byClass(el, 'cache-detail')[0]; assert.equal(detail.hidden, false); assert.equal(byClass(detail, 'cache-detail-name')[0].textContent, 'Delete the cache for all puzzle books');
+  const detail = byClass(el, 'cache-detail')[0]; assert.equal(detail.hidden, false); assert.equal(byClass(detail, 'cache-detail-name')[0].textContent, 'Delete the Cache for All Puzzle Books');
   assert.ok(byClass(detail, 'cache-detail-help')[0].textContent.includes('among its last sixteen) is a puzzle book')); assert.ok(byClass(detail, 'cache-detail-facts')[0].textContent.startsWith('2.0 MB for 4 puzzle books (40 solutions matched)'));
   const button = byClass(detail, 'cache-delete')[0]; assert.equal(button.textContent, 'Delete Cache'); assert.equal(button.disabled, false);
   // the question: No keeps it, Yes deletes it
@@ -110,11 +110,11 @@ test('a chart: four sections labelled with their size only, the name shown when 
 
 test('a chart with nothing kept: equal sections labelled 0 KB, the button of an empty cache cannot be used; a chart that could not be measured says so and has no sections to click', () => {
   const pie = createCachePie({ doc: doc(), side: 'host', formatSize, requestDelete: async () => {}, confirm: async () => true });
-  pie.update({ title: 'Host computer — Desktop', summary: summarizeCaches({}) });
+  pie.update({ title: 'Host Computer — Desktop', summary: summarizeCaches({}) });
   assert.deepEqual(byClass(pie.element, 'cache-size-label').map(label => label.textContent), ['0 KB', '0 KB', '0 KB', '0 KB']); pie.select('colorized');
-  assert.equal(byClass(pie.element, 'cache-delete')[0].disabled, true); assert.equal(byClass(pie.element, 'cache-detail-facts')[0].textContent, 'No pages have been coloured yet');
-  pie.update({ title: 'Host computer — Desktop', summary: null, message: 'The host computer’s caches could not be measured: disk busy' });
-  assert.equal(byClass(pie.element, 'cache-chart-note')[0].textContent, 'The host computer’s caches could not be measured: disk busy'); assert.equal(byClass(pie.element, 'cache-size-label').length, 0); assert.equal(pie.selected(), null); assert.equal(byClass(pie.element, 'cache-detail')[0].hidden, true);
+  assert.equal(byClass(pie.element, 'cache-delete')[0].disabled, true); assert.equal(byClass(pie.element, 'cache-detail-facts')[0].textContent, 'No pages have been colored yet.');
+  pie.update({ title: 'Host Computer — Desktop', summary: null, message: "The host computer's caches could not be measured: disk busy" });
+  assert.equal(byClass(pie.element, 'cache-chart-note')[0].textContent, "The host computer's caches could not be measured: disk busy"); assert.equal(byClass(pie.element, 'cache-size-label').length, 0); assert.equal(pie.selected(), null); assert.equal(byClass(pie.element, 'cache-detail')[0].hidden, true);
   assert.ok(byClass(pie.element, 'cache-slice').every(slice => slice.attrs.tabindex === '-1'), 'not reachable with the keyboard while there is nothing to show');
 });
 
@@ -142,14 +142,14 @@ test('the two charts: this computer\'s always, the host\'s only when connected t
     measureHost: async () => { calls.push('measure host'); if (hostFails) throw new Error('The host computer has an older Leaf that cannot report or empty its caches.'); return { ...RAW, downloaded: { bytes: 2 * MB, files: 3 } }; }, deleteHost: async kind => { calls.push('delete host ' + kind); } });
   const sides = () => byClass(root, 'cache-chart');
   assert.equal(sides().length, 2); assert.equal(sides()[0].dataset.side, 'local'); assert.equal(sides()[1].dataset.side, 'host', 'the host\'s is on the right'); assert.equal(sides()[1].hidden, true);
-  await charts.refresh({ host: null }); assert.deepEqual(calls, ['measure local']); assert.equal(sides()[1].hidden, true); assert.equal(byClass(sides()[0], 'cache-chart-title')[0].textContent, 'This computer');
-  calls.length = 0; await charts.refresh({ host: { name: 'Desktop' } }); assert.deepEqual(calls.sort(), ['measure host', 'measure local']); assert.equal(sides()[1].hidden, false); assert.equal(byClass(sides()[1], 'cache-chart-title')[0].textContent, 'Host computer — Desktop');
+  await charts.refresh({ host: null }); assert.deepEqual(calls, ['measure local']); assert.equal(sides()[1].hidden, true); assert.equal(byClass(sides()[0], 'cache-chart-title')[0].textContent, 'This Computer');
+  calls.length = 0; await charts.refresh({ host: { name: 'Desktop' } }); assert.deepEqual(calls.sort(), ['measure host', 'measure local']); assert.equal(sides()[1].hidden, false); assert.equal(byClass(sides()[1], 'cache-chart-title')[0].textContent, 'Host Computer — Desktop');
   assert.deepEqual(byClass(sides()[1], 'cache-size-label').map(label => label.textContent), ['2.0 MB', '12.0 MB', '2.0 MB', '6.0 MB'], 'the host\'s own numbers');
   // deleting on the host
   calls.length = 0; const host = charts.pies().host; host.select('panels-indexes'); byClass(sides()[1], 'cache-delete')[0].fire('click'); await settle(); await settle(); await settle();
-  assert.ok(calls.includes('delete host panels-indexes') && !calls.some(call => call.startsWith('delete local')), 'the host\'s cache, not this computer\'s'); assert.equal(calls.at(-1), 'measure host', 'the chart is drawn again from what is left'); assert.deepEqual(toasts, ['The cache was deleted']);
+  assert.ok(calls.includes('delete host panels-indexes') && !calls.some(call => call.startsWith('delete local')), 'the host\'s cache, not this computer\'s'); assert.equal(calls.at(-1), 'measure host', 'the chart is drawn again from what is left'); assert.deepEqual(toasts, ['The cache was deleted.']);
   // a host that cannot answer
-  hostFails = true; await charts.refresh({ host: { name: 'Desktop' } }); assert.match(byClass(sides()[1], 'cache-chart-note')[0].textContent, /^The host computer’s caches could not be measured: The host computer has an older Leaf/); assert.equal(byClass(sides()[0], 'cache-slice').length, 4, 'this computer\'s chart is not touched by it');
+  hostFails = true; await charts.refresh({ host: { name: 'Desktop' } }); assert.match(byClass(sides()[1], 'cache-chart-note')[0].textContent, /^The host computer's caches could not be measured: The host computer has an older Leaf/); assert.equal(byClass(sides()[0], 'cache-slice').length, 4, 'this computer\'s chart is not touched by it');
   // a deletion that fails says so
   const lone = createCacheCharts({ doc: doc(), root: new El('div'), formatSize, toast: message => toasts.push(message), confirm: async () => true, measureLocal: async () => RAW, deleteLocal: async () => { throw new Error('not deleted from the folders of the program (disk busy)'); }, measureHost: async () => RAW, deleteHost: async () => {} });
   await lone.refresh({}); lone.pies().local.select('downloaded'); toasts.length = 0; byClass(lone.pies().local.element, 'cache-delete')[0].fire('click'); await settle(); await settle(); assert.deepEqual(toasts, ['The cache could not be deleted: not deleted from the folders of the program (disk busy)']);
@@ -159,7 +159,7 @@ test('wired: the four blocks and their buttons are gone from Settings > Library;
   const library = html.slice(html.indexOf('id="settings-panel-library"'), html.indexOf('id="settings-panel-application"'));
   const cleanup = html.slice(html.indexOf('data-panel="cleanup"'), html.indexOf('</section>', html.indexOf('data-panel="cleanup"')));
   assert.ok(!library.includes('id="cache-charts"') && !library.includes('id="settings-caches"') && library.includes('id="open-leaf-folder"') && library.includes('id="open-reader-log"'), 'the charts left Library, the row of buttons stayed');
-  assert.ok(cleanup.startsWith('data-panel="cleanup" id="settings-panel-cleanup" role="tabpanel" aria-labelledby="settings-tab-cleanup" hidden><div class="settings-caches" id="settings-caches"><h4 class="settings-model-heading">What Leaf keeps on the drive<button type="button" class="settings-help" data-help="help-cleanup"') && cleanup.includes('<div class="settings-help-text" id="help-cleanup" hidden>Leaf keeps some files') && cleanup.includes('<div class="settings-caches" id="settings-caches">') && cleanup.includes('<div class="cache-charts" id="cache-charts"></div>') && !cleanup.includes('<section'), 'the charts are in the Clean Up panel; the description is behind the "?" right of its heading (1.9.25)');
+  assert.ok(cleanup.startsWith('data-panel="cleanup" id="settings-panel-cleanup" role="tabpanel" aria-labelledby="settings-tab-cleanup" hidden><div class="settings-caches" id="settings-caches"><h4 class="settings-model-heading">What Leaf Keeps on the Drive<button type="button" class="settings-help" data-help="help-cleanup"') && cleanup.includes('<div class="settings-help-text" id="help-cleanup" hidden>Leaf keeps some files') && cleanup.includes('<div class="settings-caches" id="settings-caches">') && cleanup.includes('<div class="cache-charts" id="cache-charts"></div>') && !cleanup.includes('<section'), 'the charts are in the Clean Up panel; the description is behind the "?" right of its heading (1.9.25)');
   assert.ok(html.includes('id="settings-tab-customization" aria-controls="settings-panel-customization">Customization</button><button class="settings-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="pdftools" id="settings-tab-pdftools" aria-controls="settings-panel-pdftools">PDF Tools</button><button class="settings-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="convert" id="settings-tab-convert" aria-controls="settings-panel-convert">Convert</button><button class="settings-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="cleanup" id="settings-tab-cleanup" aria-controls="settings-panel-cleanup">Clean Up</button></div>'), 'the tab "Clean Up" is right of Sharing (1.9.43), which is right of Customization, the last of the row');
   assert.ok(html.indexOf('data-panel="customization"') < html.indexOf('data-panel="cleanup"') && html.indexOf('data-panel="cleanup"') < html.indexOf('dialog-actions settings-actions'), 'its panel stands in the same order, above the buttons of the dialog');
   for (const gone of ['delete-downloaded', 'delete-colorized', 'delete-puzzles', 'delete-finding-caches', 'id="settings-downloaded"', 'id="settings-puzzles"', 'id="settings-finding-caches"', 'help-settings-downloaded', 'help-settings-puzzles', 'help-settings-finding-caches']) assert.ok(!html.includes(gone), gone + ' is gone');

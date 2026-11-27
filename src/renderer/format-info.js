@@ -15,14 +15,14 @@ const INFO = {
   epub: {
     name: 'EPUB (.epub)',
     what: 'The open standard for e-books (a zip file of XHTML pages, CSS styling and pictures), kept by the W3C.',
-    can: ['Re-flowable text: the reader chooses the font, its size, the margins and the colours, and the pages adapt to any screen.', 'A contents list, metadata (title, author, series, language), a cover, embedded fonts, links and notes; EPUB 3 adds audio, video, math and fixed layouts.', 'Read by nearly every e-reader and book app (Kobo, Apple Books, Google Play Books, Leaf); Amazon Kindles take it through Send to Kindle.'],
-    versus: [['mobi', 'Newer and richer than MOBI: it understands modern CSS, embedded fonts and EPUB 3 features, and it is an open standard, where MOBI is Amazon’s old format.'], ['kepub', 'A KEPUB is an EPUB with extra markup for Kobo. The text is the same; Kobo adds its own reading features to a KEPUB.'], ['pdf', 'A PDF keeps the printed page as it is, which is right for fixed layouts (forms, magazines) but hard to read on a small screen. An EPUB re-flows, which is right for novels and text.'], ['docx', 'A .docx is made for editing and printing; an EPUB is made for reading.']],
+    can: ['Re-flowable text: the reader chooses the font, its size, the margins and the colors, and the pages adapt to any screen.', 'A contents list, metadata (title, author, series, language), a cover, embedded fonts, links and notes; EPUB 3 adds audio, video, math and fixed layouts.', 'Read by nearly every e-reader and book app (Kobo, Apple Books, Google Play Books, Leaf); Amazon Kindles take it through Send to Kindle.'],
+    versus: [['mobi', 'Newer and richer than MOBI: it understands modern CSS, embedded fonts and EPUB 3 features, and it is an open standard, where MOBI is Amazon\'s old format.'], ['kepub', 'A KEPUB is an EPUB with extra markup for Kobo. The text is the same; Kobo adds its own reading features to a KEPUB.'], ['pdf', 'A PDF keeps the printed page as it is, which is right for fixed layouts (forms, magazines) but hard to read on a small screen. An EPUB re-flows, which is right for novels and text.'], ['docx', 'A .docx is made for editing and printing; an EPUB is made for reading.']],
   },
   kepub: {
     name: 'KEPUB (Kobo)',
-    what: 'Kobo’s own version of EPUB (.kepub.epub): an EPUB whose text is cut into numbered spans that Kobo e-readers use.',
+    what: 'Kobo\'s own version of EPUB (.kepub.epub): an EPUB whose text is cut into numbered spans that Kobo e-readers use.',
     can: ['Everything an EPUB holds (re-flowable text, contents, cover, metadata, fonts).', 'On a Kobo: reading statistics, the time left in a chapter and in the book, quicker and more accurate page turns, and finer highlights.', 'Other programs mostly open it as a plain EPUB, but the extra markup does nothing there.'],
-    versus: [['epub', 'The same book in the same open container; a KEPUB only adds Kobo’s markup. Use EPUB to read anywhere, KEPUB for the best result on a Kobo.'], ['mobi', 'MOBI belongs to Amazon’s Kindle and does not work on a Kobo; a KEPUB is the Kobo equivalent and keeps modern styling.'], ['pdf', 'A PDF is fixed and does not re-flow on a Kobo’s small screen; a KEPUB does.']],
+    versus: [['epub', 'The same book in the same open container; a KEPUB only adds Kobo\'s markup. Use EPUB to read anywhere, KEPUB for the best result on a Kobo.'], ['mobi', 'MOBI belongs to Amazon\'s Kindle and does not work on a Kobo; a KEPUB is the Kobo equivalent and keeps modern styling.'], ['pdf', 'A PDF is fixed and does not re-flow on a Kobo\'s small screen; a KEPUB does.']],
   },
   mobi: {
     name: 'MOBI (.mobi)',
@@ -32,20 +32,20 @@ const INFO = {
   },
   pdf: {
     name: 'PDF (.pdf)',
-    what: 'Adobe’s fixed-layout page format, now an ISO standard: every page is kept exactly as designed.',
+    what: 'Adobe\'s fixed-layout page format, now an ISO standard: every page is kept exactly as designed.',
     can: ['The same look on every computer and printer: fonts, layout, pictures and vector drawings are embedded.', 'Searchable text (when it has any), links, a contents list, forms, notes and highlights, passwords and encryption.', 'A scanned book is a PDF of pictures, so it has no text to select until it is read by text recognition.', 'Pages do not re-flow: on a phone or small e-reader the person zooms and pans.'],
     versus: [['epub', 'An EPUB re-flows and is better on small screens; a PDF is better when the layout matters (comics, magazines, textbooks, forms).'], ['docx', 'A .docx is easy to edit; a PDF is hard to edit but looks identical everywhere.'], ['cbz', 'A comic archive (.cbz) is just the page pictures; a PDF can also hold text, links and a contents list, at the cost of a larger and more complicated file.'], ['images', 'A PDF holds many pages in one file, with text; loose pictures are one file per page.']],
   },
   cbz: {
-    name: 'Comic archive (.cbz)',
+    name: 'Comic Archive (.cbz)',
     what: 'A zip file of page pictures (JPEG, PNG, WebP) that are shown in the order of their names; the usual format for comics and manga.',
     can: ['Every page is a picture, so the look is exactly as drawn and it opens fast with no fonts to find.', 'Details such as title, series and number can be kept in a ComicInfo.xml file inside.', 'No text, no links and no contents list: nothing to search or select (unless it is read by text recognition).', 'Read by comic apps on every system, and by Leaf.'],
     versus: [['pdf', 'Simpler and lighter than a PDF made of the same pictures, and every comic app reads it. A PDF can add text, links and a contents list.'], ['images', 'A .cbz is the loose page pictures packed into one file, in order, so they stay together.'], ['epub', 'An EPUB re-flows text; a .cbz is fixed pictures, so it cannot adapt to a small screen, but it keeps the artwork exactly.']],
   },
   images: {
-    name: 'Pictures (.jpg, .png, ...)',
+    name: 'Pictures (.jpg, .png, …)',
     what: 'Loose picture files, one per page: JPEG, PNG, GIF, WebP, BMP and AVIF.',
-    can: ['JPEG: small files for photographs, with some loss of quality. PNG: no loss, sharp for text and line art, larger files, and transparency.', 'WebP and AVIF: smaller than JPEG and PNG at the same quality (AVIF the smallest), but not understood by every old program. GIF: 256 colours and simple animation. BMP: no compression, very large.', 'No text, links or contents: each file is just a picture, and the order of the pages is the order of the names.'],
+    can: ['JPEG: small files for photographs, with some loss of quality. PNG: no loss, sharp for text and line art, larger files, and transparency.', 'WebP and AVIF: smaller than JPEG and PNG at the same quality (AVIF the smallest), but not understood by every old program. GIF: 256 colors and simple animation. BMP: no compression, very large.', 'No text, links or contents: each file is just a picture, and the order of the pages is the order of the names.'],
     versus: [['cbz', 'A .cbz packs the same pictures into one file in order, which is easier to keep and read than a folder of pictures.'], ['pdf', 'A PDF puts the pictures on pages of one file (and can hold text); loose pictures are separate files with no page size.']],
   },
 };
@@ -56,6 +56,6 @@ export function formatHelpHtml(id, labels = {}) {
   const info = INFO[id]; if (!info) return '';
   const nameOf = other => (INFO[other] && INFO[other].name) || labels[other] || other;
   return '<p><strong>' + esc(info.name) + '</strong>: ' + esc(info.what) + '</p>'
-    + '<p><strong>What it can do</strong></p><ul>' + info.can.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>'
-    + '<p><strong>Compared with similar formats</strong></p><ul>' + info.versus.map(([other, line]) => '<li><b>' + esc(nameOf(other)) + '</b>: ' + esc(line) + '</li>').join('') + '</ul>';
+    + '<p><strong>What It Can Do</strong></p><ul>' + info.can.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>'
+    + '<p><strong>Compared With Similar Formats</strong></p><ul>' + info.versus.map(([other, line]) => '<li><b>' + esc(nameOf(other)) + '</b>: ' + esc(line) + '</li>').join('') + '</ul>';
 }

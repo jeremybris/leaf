@@ -1,10 +1,9 @@
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
+import { pdfWorkerUrl, pdfWasmUrl, pdfWorkerSrc } from './pdf-urls.js';
 import { appendDocumentData, INFO_KEYS } from './pdf-restore.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-export const pdfWasmUrl = new URL('pdfjs/wasm/', document.baseURI).href;
-export const pdfWorkerSrc = new URL(pdfWorkerUrl, document.baseURI).href;
+export { pdfWasmUrl, pdfWorkerSrc };
 export { pdfjsLib };
 
 // Opening a PDF over HTTP range requests costs hundreds of small requests: the cross-reference table

@@ -46,16 +46,6 @@ test('wired: the host sends the names of its library folders (never their places
   assert.ok(readme.includes('The tabs under LIBRARIES are the same on every computer (1.8.67).'));
 });
 
-test('the books of a tab (1.9.89): the books in its folder and in the folders inside it, the same ones its number counts; a tab with no name has none', () => {
-  const books = [book('Manga'), book('Manga/Naruto'), book('Mangaka'), book('Novels'), book('Novels/Old'), book('Elsewhere', { hostFolder: 'Manga/Bleach' }), book('')];
-  const ids = (list, tab) => booksOfLibraryTab(list, tab).map(item => item.folder);
-  assert.deepEqual(ids(books, { name: 'Manga' }), ['Manga', 'Manga/Naruto', 'Elsewhere'], 'its folder, the folders inside it, and a download the host keeps in it; not a folder whose name only starts the same');
-  assert.deepEqual(ids(books, { name: 'Novels' }), ['Novels', 'Novels/Old']);
-  const tabs = libraryTabs({ paths: ['/lib/Manga', '/lib/Novels'], roots: ['Manga', 'Novels'], books, pathName: value => value.split('/').at(-1) });
-  for (const tab of tabs) assert.equal(booksOfLibraryTab(books, tab).length, tab.count, 'the same books as the number on the tab: ' + tab.name);
-  assert.deepEqual(booksOfLibraryTab(books, { name: '' }), [], 'no name: no folder, not the whole library'); assert.deepEqual(booksOfLibraryTab(books, null), []); assert.deepEqual(booksOfLibraryTab(undefined, { name: 'Manga' }), []);
-});
-
 test('a library folder with no books has no tab (1.8.70): hideEmpty leaves out a folder with nothing in it, of this computer or of the host, and keeps one whose only books are in a folder inside it', () => {
   const books = [book('Novels'), book('Series/Vol 1'), book('Comics', { remote: true })];
   const all = libraryTabs({ paths: ['/lib/Empty', '/lib/Novels', '/lib/Series', '/lib/Unused'], folderNames: {}, roots: ['Empty', 'Novels', 'Series', 'Unused'], hostRoots: ['Comics', 'HostEmpty'], books, pathName: value => value.split('/').at(-1) });
@@ -66,4 +56,16 @@ test('a library folder with no books has no tab (1.8.70): hideEmpty leaves out a
   assert.equal(libraryTabs({ paths: ['/lib/Empty'], roots: ['Empty'], books: [book('Empty')], pathName: value => value.split('/').at(-1), hideEmpty: true })[0].name, 'Empty', 'the tab is there as soon as a book is');
   assert.ok(src.includes('books:state.books,pathName,hideEmpty:true});'), 'the sidebar asks for it');
   assert.ok(readme.includes('A library folder with no books has no tab (1.8.70).'));
+});
+
+test('the books of a tab (1.9.89): the books in its folder and in the folders inside it, the very books its number counts; a tab without a name has none', () => {
+  const books = [book('Manga'), book('Manga/Naruto'), book('Novels'), book('Manga', { remote: true }), book('Mangaka', { remote: true }), book('Downloads', { hostFolder: 'Manga/Bleach' }), book('')];
+  const tabs = libraryTabs({ paths: ['C:\\Lib\\Manga', 'C:\\Lib\\Novels'], folderNames: {}, roots: ['Manga', 'Novels'], hostRoots: ['Manga', 'Mangaka'], books, pathName: value => value.split('\\').at(-1) });
+  assert.deepEqual(tabs.map(tab => [tab.name, tab.count]), [['Manga', 4], ['Novels', 1], ['Mangaka', 1]]);
+  for (const tab of tabs) assert.equal(booksOfLibraryTab(books, tab).length, tab.count, tab.name + ': as many books as the tab says');
+  assert.deepEqual(booksOfLibraryTab(books, { name: 'Manga' }), [books[0], books[1], books[3], books[5]], 'the folder, the folders inside it, the books the host has in a folder of that name and a book downloaded from it; not a folder that only begins with the name');
+  assert.deepEqual(booksOfLibraryTab(books, tabs[1]), [books[2]]);
+  for (const none of [undefined, null, {}, { name: '' }, { name: 5 }]) assert.deepEqual(booksOfLibraryTab(books, none), [], JSON.stringify(none) + ': a tab without a name stands for no folder, not for the whole library');
+  assert.deepEqual(booksOfLibraryTab(undefined, { name: 'Manga' }), []); assert.deepEqual(booksOfLibraryTab(null, { name: 'Manga' }), []);
+  assert.ok(src.includes('const books=booksOfLibraryTab(state.books,root).filter(coverRenameable);'), 'Rename books based on covers takes its books from it (cover-names.test.mjs)');
 });

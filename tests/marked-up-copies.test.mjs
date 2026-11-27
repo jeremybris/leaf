@@ -125,7 +125,7 @@ test('a copy or an original that no longer exists is forgotten; books that are n
 // ---- what the library shows -----------------------------------------------------------------------------------
 const clientBooks = catalog => new Function('catalog', [functionSource('clientBooks'), functionSource('markedUpRoot'), functionSource('markedUpStandIn'), functionSource('remoteBookShape'), functionSource('hostPlaced')].join('\n') + '\nconst fileMayExist = file => catalog.some(book => book.path === file), copyOfThisHost = () => false;\nreturn clientBooks;')(catalog);
 
-test('the library shows the marked up copy and leaves its original out, so a book never appears twice', () => {
+test('the library shows the marked-up copy and leaves its original out, so a book never appears twice', () => {
   const orig = book('/b/Dune.pdf', { markedUpCopies: ['/b/Dune (with pen markings).pdf'] }), copy = book('/b/Dune (with pen markings).pdf', { markedUpFrom: '/b/Dune.pdf' }), other = book('/b/Emma.pdf');
   const shown = clientBooks([orig, copy, other])(true).map(b => b.filename);
   assert.deepEqual(shown, ['Dune (with pen markings).pdf', 'Emma.pdf']);
@@ -143,7 +143,7 @@ test('with several copies the original stays out, and the copies all show; a cop
   assert.deepEqual(clientBooks([orig, c1, c2, c11])(true).map(b => b.filename), ['A (with pen markings 2).pdf', 'A (with pen markings) (with pen markings).pdf']);
 });
 
-test('other computers are told which books are marked up copies, and get no file paths', () => {
+test('other computers are told which books are marked-up copies, and get no file paths', () => {
   const orig = book('/b/Dune.pdf', { markedUpCopies: ['/b/Dune (with pen markings).pdf'] }), copy = book('/b/Dune (with pen markings).pdf', { markedUpFrom: '/b/Dune.pdf' }), lone = book('/b/Emma.pdf', { markedUpCopies: ['/elsewhere/E.pdf'] });
   const shown = clientBooks([orig, copy, lone])(false);
   assert.equal(shown.length, 2);
@@ -209,9 +209,9 @@ test('a book that is not a marked up copy and has none is never offered for remo
 // ---- the pieces wired together ----------------------------------------------------------------------------------
 test('the menu, the tag, the dialog and the store are wired together', () => {
   const src = read('../src/renderer/src.js'), preload = read('../src/preload/preload.cjs'), store = read('../src/renderer/offline-store.js'), reader = read('../src/renderer/reader.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css');
-  assert.match(src, /markedUpFolder\.textContent='Open containing folder for marked up copy'/);
-  assert.match(src, /removeLocal\.textContent='Remove local copy'/);
-  assert.match(src, /menu\.append\(openFolder,collectionItems\.add,markRead,colourWhole,download,collectionItems\.remove,markedUpFolder,removeLocal,regroup,remove\)/, '"Remove local copy" is directly beneath the marked up copy\'s folder item');
+  assert.match(src, /markedUpFolder\.textContent='Open Containing Folder for Marked-Up Copy'/);
+  assert.match(src, /removeLocal\.textContent='Remove Local Copy'/);
+  assert.match(src, /menu\.append\(openFolder,collectionItems\.add,markRead,colourWhole,download,collectionItems\.remove,markedUpFolder,removeLocal,regroup,remove\)/, '"Remove Local Copy" is directly beneath the marked-up copy\'s folder item');
   assert.match(src, /markedUpFolder\.hidden=!localCopy/);
   assert.match(src, /openFolder\.hidden=!isLocalApp\|\|!!book\.remote\|\|\(ownCopy&&!hasCopies\)/, 'a copy\'s cover has the specific item instead of the ordinary one, which would open the same folder');
   assert.match(src, /localCopy=!!\(window\.leaf\?\.markedUpCopy&&window\.leaf\?\.removeLocalCopy&&\(hasCopies\|\|ownCopy\)\)/, 'nothing without the desktop bridge');

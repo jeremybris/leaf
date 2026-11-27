@@ -56,16 +56,16 @@ test('a page is drawn at the size the recognizer likes (about 1400 pixels wide),
   assert.equal(await api.recognizeComicPage(state.comicPages, 99), null, 'no such page');
 });
 
-test('the home button: shown at the contents page once it is found ("Jump to page 3"), going there; the outcome is kept with the book', async () => {
+test('the home button: shown at the contents page once it is found ("Jump to Page 3"), going there; the outcome is kept with the book', async () => {
   const { api, state, button } = makePage(); await api.scanComicContents(7);
-  assert.equal(button.hidden, false); assert.equal(button.title, 'Jump to page 3'); button.onclick(); assert.deepEqual(state.navigated, [3]);
+  assert.equal(button.hidden, false); assert.equal(button.title, 'Jump to Page 3'); button.onclick(); assert.deepEqual(state.navigated, [3]);
   assert.deepEqual(state.cached, [['comic-index:book1:100:5', { version: 1, contentsPage: 3 }]]); assert.ok(state.waits >= 1500, 'the first page of the book comes first');
 });
 
 test('a kept outcome is used without reading anything: with a contents page the button appears at once, without one nothing is shown and nothing is read; an outcome of an older kind of reading, or a damaged one, is made again', async () => {
   const kept = makePage({ cache: { version: 1, contentsPage: 3 } }); await kept.api.scanComicContents(7); assert.equal(kept.button.hidden, false); assert.equal(kept.state.recognized.length, 0); assert.equal(kept.state.cached.length, 0);
   const none = makePage({ cache: { version: 1, contentsPage: null } }); await none.api.scanComicContents(7); assert.equal(none.button.hidden, true); assert.equal(none.state.recognized.length, 0);
-  for (const stale of [{ version: 0, contentsPage: 9 }, { contentsPage: 3 }, 'junk', { version: 1 }, null]) { const again = makePage({ cache: stale }); await again.api.scanComicContents(7); assert.equal(again.button.hidden, false, JSON.stringify(stale)); assert.equal(again.button.title, 'Jump to page 3'); assert.ok(again.state.recognized.length > 0); assert.equal(again.state.cached.length, 1); }
+  for (const stale of [{ version: 0, contentsPage: 9 }, { contentsPage: 3 }, 'junk', { version: 1 }, null]) { const again = makePage({ cache: stale }); await again.api.scanComicContents(7); assert.equal(again.button.hidden, false, JSON.stringify(stale)); assert.equal(again.button.title, 'Jump to Page 3'); assert.ok(again.state.recognized.length > 0); assert.equal(again.state.cached.length, 1); }
 });
 
 test('a page number the book does not have is not offered (the kept outcome belongs to a book that has changed)', async () => {
@@ -108,13 +108,13 @@ test('"no contents page" is kept with the book only when most of the pages could
 test('the persistence rules at their edges: a short comic whose pages all fail is not trusted, a contents page found among failures is kept, and a book that has no identity keeps nothing', async () => {
   const shortDown = makePage({ count: 4, contents: 0, broken: [1, 2, 3, 4] }); await shortDown.api.scanComicContents(7); assert.equal(shortDown.state.cached.length, 0, 'four of four pages failed: half of the pages the book has, not of fifteen');
   const shortFine = makePage({ count: 4, contents: 0, broken: [1] }); await shortFine.api.scanComicContents(7); assert.equal(shortFine.state.cached.length, 1, 'one of four failed: the rest were read');
-  const late = makePage({ contents: 15, broken: [1, 2, 3, 4, 5, 6, 7, 8] }); await late.api.scanComicContents(7); assert.deepEqual(late.state.cached, [['comic-index:book1:100:5', { version: 1, contentsPage: 15 }]], 'found on the last page looked at, kept though eight pages before it failed'); assert.equal(late.button.title, 'Jump to page 15');
-  const nameless = makePage({ book: {} }); await nameless.api.scanComicContents(7); assert.equal(nameless.state.cached.length, 0, 'nothing to keep it under'); assert.equal(nameless.button.title, 'Jump to page 3', 'but the page is still found and offered');
+  const late = makePage({ contents: 15, broken: [1, 2, 3, 4, 5, 6, 7, 8] }); await late.api.scanComicContents(7); assert.deepEqual(late.state.cached, [['comic-index:book1:100:5', { version: 1, contentsPage: 15 }]], 'found on the last page looked at, kept though eight pages before it failed'); assert.equal(late.button.title, 'Jump to Page 15');
+  const nameless = makePage({ book: {} }); await nameless.api.scanComicContents(7); assert.equal(nameless.state.cached.length, 0, 'nothing to keep it under'); assert.equal(nameless.button.title, 'Jump to Page 3', 'but the page is still found and offered');
 });
 
 test('the button at the edges of the book: the first page and the last page are pages that can be offered', async () => {
-  const first = makePage({ contents: 1 }); await first.api.scanComicContents(7); assert.equal(first.button.hidden, false); assert.equal(first.button.title, 'Jump to page 1'); first.button.onclick(); assert.deepEqual(first.state.navigated, [1]);
-  const last = makePage({ count: 3, contents: 3 }); await last.api.scanComicContents(7); assert.equal(last.button.hidden, false); assert.equal(last.button.title, 'Jump to page 3', 'the contents page is the last page of a book of three');
+  const first = makePage({ contents: 1 }); await first.api.scanComicContents(7); assert.equal(first.button.hidden, false); assert.equal(first.button.title, 'Jump to Page 1'); first.button.onclick(); assert.deepEqual(first.state.navigated, [1]);
+  const last = makePage({ count: 3, contents: 3 }); await last.api.scanComicContents(7); assert.equal(last.button.hidden, false); assert.equal(last.button.title, 'Jump to Page 3', 'the contents page is the last page of a book of three');
 });
 
 test('artwork is no contents page: pages whose lettering has digits beside it are not taken for a list of page numbers, and the real contents page among them is the one that is found', async () => {
@@ -135,8 +135,8 @@ test('a recognizer that could not be started is not asked fifteen times: nothing
   assert.equal(state.recognized.length, 0); assert.equal(state.cached.length, 0); assert.equal(button.hidden, true); assert.equal(state.warnings.length, 0);
 });
 
-test('the home button is made ready for the next book when a book is opened: a "Jump to page 3" of a comic does not stay on the button of an e-book with a contents panel', async () => {
-  const { api, button } = makePage(); await api.scanComicContents(7); assert.equal(button.title, 'Jump to page 3'); assert.equal(typeof button.onclick, 'function');
+test('the home button is made ready for the next book when a book is opened: a "Jump to Page 3" of a comic does not stay on the button of an e-book with a contents panel', async () => {
+  const { api, button } = makePage(); await api.scanComicContents(7); assert.equal(button.title, 'Jump to Page 3'); assert.equal(typeof button.onclick, 'function');
   const opening = /\{const home=\$\('reader-return-toc'\);home\.hidden=true;home\.onclick=null;home\.title='Table of Contents';\}/.exec(reader); assert.ok(opening, 'the reset is part of opening a book');
   assert.ok(reader.indexOf(opening[0]) > reader.indexOf('async function openReader('), 'in openReader');
   new Function('$', opening[0].slice(1, -1))(() => button); assert.equal(button.hidden, true); assert.equal(button.onclick, null); assert.equal(button.title, 'Table of Contents');
@@ -152,5 +152,5 @@ test('the reader wires it in: a comic that is on the screen is searched in the b
 });
 
 test('the README says how the contents page of a comic is found', () => {
-  assert.match(readme, /The contents page of a comic/); assert.match(readme, /Table of Contents\.\.\./); assert.match(readme, /Jump to page 3/); assert.match(readme, /not turned into chapters/); assert.match(readme, /a comic's page must have the heading/); assert.match(readme, /Back to Table of Contents/); assert.match(readme, /Table des matieres/);
+  assert.match(readme, /The contents page of a comic/); assert.match(readme, /Table of Contents\.\.\./); assert.match(readme, /Jump to Page 3/); assert.match(readme, /not turned into chapters/); assert.match(readme, /a comic's page must have the heading/); assert.match(readme, /Back to Table of Contents/); assert.match(readme, /Table des matieres/);
 });

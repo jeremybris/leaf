@@ -54,7 +54,7 @@ async function attachFiles(doc, options = {}, helpers) {
   flattenTree(doc); const taken = new Set(entriesOf(doc).map(entry => entry.name.toLowerCase())); let total = 0; const added = [];
   for (const item of files) {
     const file = await helpers.readToken(item?.token), size = file.raw.length; total += size;
-    if (size > MAX_EACH) throw new AttachError('“' + file.name + '” is too large to attach (over ' + Math.round(MAX_EACH / 1024 ** 2) + ' MB).'); if (total > MAX_TOTAL) throw new AttachError('The files are too large together (over ' + Math.round(MAX_TOTAL / 1024 ** 2) + ' MB).');
+    if (size > MAX_EACH) throw new AttachError('"' + file.name + '" is too large to attach (over ' + Math.round(MAX_EACH / 1024 ** 2) + ' MB).'); if (total > MAX_TOTAL) throw new AttachError('The files are too large together (over ' + Math.round(MAX_TOTAL / 1024 ** 2) + ' MB).');
     let name = path.basename(file.name), n = 2; const stem = path.basename(name, path.extname(name)), extension = path.extname(name);
     while (taken.has(name.toLowerCase())) name = stem + ' (' + n++ + ')' + extension;
     taken.add(name.toLowerCase());

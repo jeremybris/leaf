@@ -59,7 +59,7 @@ test('a second fullscreen button sits between Fullscreen and close: the same but
   assert.ok(two[1].split(' ').includes('reader-button') && one[1].split(' ').includes('reader-button'), 'the same button class, so the same look');
   assert.equal(two[2], one[2], 'the same symbol');
   assert.equal(two[3], '2');
-  assert.match(header, /id="reader-fullscreen-2"[^>]*aria-label="Fullscreen across 2 monitors"/);
+  assert.match(header, /id="reader-fullscreen-2"[^>]*aria-label="Fullscreen Across 2 Monitors"/);
   assert.match(css, /\.reader-fullscreen-2\{position:relative\}/);
   const badge = css.match(/\.reader-two\{([^}]*)\}/);
   assert.ok(badge && /position:absolute/.test(badge[1]) && /left:50%/.test(badge[1]) && /transform:translateX\(-50%\)/.test(badge[1]), 'the 2 is centred on the button');
@@ -67,6 +67,6 @@ test('a second fullscreen button sits between Fullscreen and close: the same but
   assert.ok(hang && +hang[1] >= 1 && +hang[1] <= 10, 'and lies over the bottom edge, hanging a few pixels below it (not far away)');
   assert.ok(!/(^|;)\s*top:/.test(badge[1]), 'pinned by its bottom only, so it is not stretched');
   assert.ok(!/overflow:\s*(hidden|clip)/.test((css.match(/\.reader-controls \.reader-button\{[^}]*\}/g) || []).join('')), 'nothing clips the buttons in the row, so the 2 is never cut off');
-  assert.match(header, /id="reader-fullscreen"[^>]*aria-label="Fullscreen on this monitor"/, 'the Fullscreen button has a name of its own, not just its symbol');
+  assert.match(header, /id="reader-fullscreen"[^>]*aria-label="Fullscreen on This Monitor"/, 'the Fullscreen button has a name of its own, not just its symbol');
   assert.ok(!/\.reader-fullscreen-2\{[^}]*(padding|width|height|background|border)/.test(css), 'no rule makes the button itself look different from Fullscreen');
 });

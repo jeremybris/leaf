@@ -16,7 +16,7 @@ function create(options = {}) {
   let loaded = '', present = new Map(), missing = new Map(), inflight = new Map(), foreground = 0, sweeping = false, again = false, kickTimer = null, idleTimer = null, stopped = false, halted = false, epoch = 0, lastTotals = { total: 0, done: 0 };
 
   const wants = book => Boolean(book && book.hostId && (book.coverGenerated || book.cover));
-  const keyOf = book => sha(JSON.stringify([book.hostId, book.coverGenerated ? 1 : 0, book.cover || '', book.coverStamp || 0])).slice(0, 24);
+  const keyCache = new WeakMap(), keyOf = book => { const text = JSON.stringify([book.hostId, book.coverGenerated ? 1 : 0, book.cover || '', book.coverStamp || 0]), kept = keyCache.get(book); if (kept && kept.text === text) return kept.key; const key = sha(text).slice(0, 24); keyCache.set(book, { text, key }); return key; };   // (2.0: the hash is kept with the book: the count of covers is asked for with every answer about the library)
   const folder = () => path.join(o.dir, sha(o.hostKey() || 'none').slice(0, 12));
   const sleep = ms => new Promise(resolve => o.setTimer(resolve, ms));
 

@@ -38,7 +38,7 @@ test('the menu keeps its five, and gets the other fonts of the computer and the 
   const made = []; const doc = { head: { appendChild: item => made.push(item) }, getElementById: () => null, createElement: tag => ({ tag, style: {}, children: [], appendChild(child) { this.children.push(child); } }) };
   const select = { options: MENU.map(value => ({ value })), children: [], appendChild(group) { this.children.push(group); } };
   fillFontSelect(select, doc, 'http://h');
-  assert.deepEqual(select.children.map(group => group.label), ['More fonts of this computer', 'Fonts that come with Leaf']);
+  assert.deepEqual(select.children.map(group => group.label), ['More Fonts of This Computer', 'Fonts That Come With Leaf']);
   assert.deepEqual(select.children[0].children.map(option => option.textContent), SYSTEM_FONTS.map(([, name]) => name)); assert.deepEqual(select.children[1].children.map(option => option.textContent), BUNDLED_FONTS.map(font => font.family));
   for (const option of select.children[1].children) assert.equal(option.style.fontFamily, option.value, 'each name in its own font');
   assert.equal(made.length, 1); assert.equal(made[0].id, 'leaf-font-previews'); assert.equal((made[0].textContent.match(/@font-face/g) || []).length, BUNDLED_FONTS.reduce((sum, font) => sum + font.faces.length, 0), 'the window itself has the faces for the menu');

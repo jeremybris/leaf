@@ -24,8 +24,8 @@ test('the ⓘ (an i in a circle) sits directly to the right of the title, and op
 
 test('a book without sections or chapters: a pop-up warning with the given words, gone after five seconds', () => {
   assert.ok(reader.includes("const SUMMARIES_LOCAL=['127.0.0.1','localhost','::1'].includes(location.hostname),WARNING_MS=5000"), 'five seconds');
-  assert.ok(reader.includes("if(kind==='section'&&!readerSections.length){readerWarning('This book does not have Sections');return;}"));
-  assert.ok(reader.includes("if(kind==='chapter'&&!readerChapters.length){readerWarning('This book does not have Chapters');return;}"));
+  assert.ok(reader.includes("if(kind==='section'&&!readerSections.length){readerWarning('This book does not have sections.');return;}"));
+  assert.ok(reader.includes("if(kind==='chapter'&&!readerChapters.length){readerWarning('This book does not have chapters.');return;}"));
   assert.ok(reader.includes("warningTimer=sticky?0:setTimeout(hideReaderWarning,WARNING_MS)"), 'the pop-up is put away by itself (unless it is the note of something that takes a while: Export Text)');
   assert.match(html, /<div class="reader-warning" id="reader-warning" role="alert" hidden><\/div>/);
 });
@@ -42,7 +42,7 @@ test('the pages of a chapter or a section: from where it begins to just before t
   assert.deepEqual(pageRangeFor('section', chapters, sections, 22, 60), { from: 20, to: 24, label: 'the start of Two' }, 'before the chapter’s first section');
   assert.equal(pageRangeFor('chapter', [], [], 3, 60), null); assert.equal(pageRangeFor('section', chapters, [], 3, 60), null);
   assert.equal(pagesLabel(3, 3), 'page 3'); assert.equal(pagesLabel(3, 4, page => 'p' + page), 'pages p3–p4');
-  assert.equal(summaryTitle('chapter', 'One'), 'Summary of the chapter “One”'); assert.equal(summaryTitle('section', 'One A'), 'Summary of the section “One A”');
+  assert.equal(summaryTitle('chapter', 'One'), 'Summary of the Chapter "One"'); assert.equal(summaryTitle('section', 'One A'), 'Summary of the Section "One A"');
   assert.equal(summaryTitle('page', 'pages 3–4'), 'Summary of pages 3–4'); assert.equal(summaryTitle('chapter', 'the pages before the first chapter'), 'Summary of the pages before the first chapter');
 });
 
@@ -79,7 +79,7 @@ test('the main process: summaries are jobs on this computer (and for connected o
   for (const route of ["web.get('/api/model/status'", "web.post('/api/summary'", "web.get('/api/summary/:id'", "web.delete('/api/summary/:id'"]) {
     const at = main.indexOf(route); assert.ok(at > 0, route); assert.ok(!/if \(!localRequest\(req\)\) return res\.status\(403\)/.test(main.slice(at, at + 260)), route + ' serves a connected computer too (through the access gate)');
   }
-  assert.ok(main.includes("(method === 'POST' && (req.path === '/api/scan' || req.path === '/api/profiles' || req.path === '/api/summary'))") && main.includes("(method === 'DELETE' && /^\\/api\\/summary\\/j[0-9a-f]+$/.test(req.path))"), 'the access gate lets a connected computer ask for a summary and stop one, with its session');
+  assert.ok(main.includes("(method === 'POST' && (req.path === '/api/scan' || req.path === '/api/profiles' || req.path === '/api/summary' || req.path === '/api/lexicon/sync'))") && main.includes("(method === 'DELETE' && /^\\/api\\/summary\\/j[0-9a-f]+$/.test(req.path))"), 'the access gate lets a connected computer ask for a summary and stop one, with its session');
   assert.ok(main.includes("web.use('/api/summary', express.json({ limit: '24mb' }));"));
   assert.ok(main.includes("const summaryService = createSummaryService({ dir: path.join(app.getPath('userData'), 'models')"), 'the model lives in Leaf’s data folder');
   assert.ok(main.includes("summaryService.dispose().catch(() => {});"), 'the model is let go when Leaf quits');
@@ -105,19 +105,19 @@ test('1.8.88: the model on the graphics card by choice, summaries remembered wit
   assert.ok(reader.includes("title:currentBook.title||currentBook.filename||'',bookId:currentBook.id})"), 'the reader says which book the text is from');
   assert.ok(reader.includes("$('summary-note').hidden=job.model&&!job.host;$('summary-note').textContent=summaryNote(job);") && reader.includes("function summaryNote(job){if(job.host)return job.model?'Written by the language model of the computer that shares this library'"), 'the dialog says when the host wrote the summary');
   assert.ok(src.includes("'; it is loaded in memory right now, on '+(status.engine&&status.engine!=='cpu'?'the graphics card ('+status.engine.toUpperCase()+')':'the processor')"), 'Settings says which engine the model is on');
-  assert.ok(html.includes('<span>Use the graphics card (GPU) for colouring, panel finding, contents finding and summaries</span>'));
+  assert.ok(html.includes('<span>Use the Graphics Card (GPU) for Coloring, Panel Finding, Contents Finding and Summaries</span>'));
   assert.match(readme, /Summaries on the graphics card, and by the host \(1\.8\.88\)/);
 });
 
 test('Settings > Application: the model block with Download, Cancel and Delete, and the state read from the main process', () => {
   const application = html.slice(html.indexOf('id="settings-panel-application"'), html.indexOf('id="settings-panel-metadata"'));
   assert.ok(application.indexOf('id="start-on-login"') < application.indexOf('id="settings-model"'), 'under Start Leaf on Startup');
-  assert.match(application, /<button type="button" class="btn small" id="model-download">Download local language model<\/button>/);
-  assert.match(application, /<button type="button" class="btn small secondary" id="model-delete" hidden>Delete local language model<\/button>/);
-  assert.ok(application.includes('id="model-cancel" hidden>Cancel download</button>') && application.includes('id="settings-model-status"') && application.includes('id="settings-model-progress"'));
+  assert.match(application, /<button type="button" class="btn small" id="model-download">Download Local Language Model<\/button>/);
+  assert.match(application, /<button type="button" class="btn small secondary" id="model-delete" hidden>Delete Local Language Model<\/button>/);
+  assert.ok(application.includes('id="model-cancel" hidden>Cancel Download</button>') && application.includes('id="settings-model-status"') && application.includes('id="settings-model-progress"'));
   assert.ok(src.includes("$('model-download').hidden=Boolean(status.downloading||status.downloaded);$('model-cancel').hidden=!status.downloading;$('model-delete').hidden=!status.downloaded||Boolean(status.downloading);"), 'one of the buttons at a time');
   assert.ok(src.includes("$('model-download').onclick=downloadModel;$('model-cancel').onclick=cancelModelDownload;$('model-delete').onclick=deleteModel;"));
   assert.ok(src.includes("function openLibrarySettings(){resetLibraryDraft();refreshModelStatus();"), 'read when Settings opens');
-  assert.ok(src.includes("button.textContent='Click again to delete the model'"), 'deleting asks twice');
+  assert.ok(src.includes("button.textContent='Click Again to Delete the Model'"), 'deleting asks twice');
   assert.match(readme, /Summarize Page/); assert.match(readme, /local language model/);
 });

@@ -120,7 +120,7 @@ test('a book that is not a PDF shows the page that was typed at once (its own re
 test('wired: every write to the indicator goes through setPageIndicator, the box is in the page, and it is sized to what it holds', () => {
   assert.ok(!/\$\('page-indicator'\)\.textContent=/.test(reader), 'no write to the holder\'s text is left');
   assert.equal((reader.match(/setPageIndicator\(/g) || []).length, 15, 'the 12 writes, the one of Animation Mode when the printed numbers are found, the one of an EPUB once its page count is known, and the definition');
-  assert.match(html, /<span id="page-indicator" class="page-indicator"><input id="page-input" class="page-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="go" maxlength="9" aria-label="Go to page" title="Type a page number and press Enter" hidden><span id="page-extra" class="page-extra" hidden><\/span><span id="page-rest" class="page-rest">/);
+  assert.match(html, /<span id="page-indicator" class="page-indicator"><input id="page-input" class="page-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="go" maxlength="9" aria-label="Go to Page" title="Type a page number and press Enter\." hidden><span id="page-extra" class="page-extra" hidden><\/span><span id="page-rest" class="page-rest">/);
   assert.match(css, /\.page-input\{[^}]*font:inherit/); assert.match(css, /\.page-input:focus\{[^}]*border-color:#a9dfb9/);
   const f = foot(); f.setPageIndicator('21–22 / 84'); assert.equal(f.input.style.width, '6ch'); f.setPageIndicator('1 / 9'); assert.equal(f.input.style.width, '3ch');
 });

@@ -1,0 +1,762 @@
+/* Settings > PDF Tools and Settings > Convert: the forms of the tools. (The frame of Settings is in settings.css.)
+
+   One family for both sections:
+   - a field is 34 high with its label above it (12 px), a hint is 12 px in the muted ink, wherever it stands;
+   - the tools are small switches (28 high) set in rows beside the name of their group; the one that is chosen takes the accent;
+   - the form of the chosen tool follows under a hairline, on a grid of three columns, and ends with the button that runs it;
+   - a list of files is one quiet box with a line between its rows; the buttons inside a row are the small ones (28), every
+     other button of a form is 34 high, as the fields are.
+   Nothing here changes what is shown or hidden: the old sheet's `[hidden]{display:none!important}` for these two panels still wins. */
+
+/* ---- Fields, in both sections */
+.settings-pdftools-panel select,
+.settings-pdftools-panel input[type="text"],
+.settings-pdftools-panel input[type="search"],
+.settings-pdftools-panel input[type="password"],
+.settings-pdftools-panel textarea,
+.settings-convert-panel select {
+  margin-top: 6px;
+  border-color: var(--hairline-strong);
+  background: var(--field);
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+/* (the focus of a list and of a field is drawn for every section in settings.css; a box of several lines takes the same) */
+.settings-pdftools-panel textarea:focus-visible {
+  border-color: var(--accent-line);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.settings-pdftools-panel ::placeholder {
+  color: var(--muted);
+  opacity: .8;
+}
+
+.settings-pdftools-panel textarea {
+  min-height: 84px;
+  padding: 8px 10px;
+  line-height: 1.5;
+}
+
+/* Disabled is half strength here as everywhere (the old sheet had .6 for these two panels). */
+.settings-convert-panel select:disabled,
+.settings-convert-panel .btn:disabled,
+.settings-pdftools-panel select:disabled,
+.settings-pdftools-panel input:disabled,
+.settings-pdftools-panel textarea:disabled,
+.settings-pdftools-panel .btn:disabled {
+  opacity: .5;
+}
+
+/* ---- Buttons: whatever size the markup gave each (.small or not), a button that stands in a form or over a list is 34 high, as
+   the fields are. Only the buttons inside a row of a list, and the steps over a page, are the small ones. */
+.pdft-source .btn,
+.pdft-redact-bar .btn,
+.pdft-folder .btn,
+.pdft-file-bar .btn,
+.convert-list-head .btn,
+.convert-folder-row .btn {
+  min-height: var(--control-md);
+  padding: 7px 14px;
+  font-size: var(--text-md);
+}
+
+/* ---- Hints and result lines: one size */
+.pdft-note,
+.convert-status,
+.convert-drop-hint,
+.convert-folder-path {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.pdft-note {
+  max-width: 82ch;
+  margin: var(--space-2) 0 0;
+}
+
+/* ================================================================== PDF Tools */
+
+/* ---- Which PDF */
+.pdft-source {
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* ---- The tools: the name of a group at the left, its tools in a row at the right */
+.pdft-group {
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr);
+  gap: 10px var(--space-4);
+  align-items: start;
+  margin-top: var(--space-5);
+}
+
+#pdft-source-block + .pdft-group {
+  margin-top: var(--space-6);
+}
+
+.pdft-group h4 {
+  grid-column: 1;
+  margin: 0;
+  padding: 4px 0;
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 20px;
+}
+
+/* A group that has smaller groups inside it: its name gets a line of its own. */
+.pdft-group:has(h5) h4 {
+  grid-column: 1 / -1;
+  padding-bottom: 0;
+}
+
+.pdft-group h5 {
+  grid-column: 1;
+  margin: 0;
+  padding: 5px 0;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.pdft-group .pdft-buttons,
+.pdft-group .pdft-note {
+  grid-column: 2;
+}
+
+.pdft-group .pdft-note {
+  margin: -2px 0 2px;
+}
+
+.pdft-buttons {
+  gap: 6px;
+}
+
+.pdft-buttons .btn {
+  min-height: var(--control-sm);
+  padding: 4px 11px;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pdft-buttons .btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.pdft-buttons .btn:active:not(:disabled) {
+  background: var(--pressed);
+}
+
+/* The chosen tool: the accent, not a ring (the ring is kept for the keyboard). */
+.pdft-buttons .btn.active {
+  outline: 0;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--mint);
+}
+
+.pdft-buttons .btn.active:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mint) 20%, transparent);
+}
+
+.pdft-buttons .btn.active:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- The form of the chosen tool */
+.pdft-form {
+  gap: 14px;
+  margin-top: var(--space-5);
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* What follows the form of a tool and belongs to it (the options of making and of covering, "Save in") stands closer. */
+.pdft-form:not([hidden]) ~ .pdft-form {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.pdft-form .pdft-note {
+  margin: 0;
+}
+
+/* (a long file name is cut short with an ellipsis; it may not widen the form) */
+.pdft-form > *,
+.pdft-form [data-pdft-fields] > *,
+.pdft-form [data-pdft-addrow] > * {
+  min-width: 0;
+}
+
+/* The wrappers that scripts show and hide as one keep the rhythm of the form. */
+.pdft-form [data-pdft-fields],
+.pdft-form [data-pdft-addrow] {
+  display: grid;
+  gap: 14px;
+}
+
+/* Three columns at every size the Settings dialog has (the section is 563 to 643 wide); two for the long texts of .pdft-wide. */
+.pdft-grid,
+.pdft-wide {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 14px var(--space-3);
+}
+
+.pdft-wide {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+/* Top, bottom, left, right: four short numbers in one row. */
+.pdft-grid[data-pdft-crop="margins"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* The three places of the header over the three of the footer: left, centre, right. */
+#pdft-form-headerfooter .pdft-wide {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* A label that needs two lines pushes its text up, not its field down: the fields of a row stay on one line. */
+.settings-pdftools-panel .pdft-grid > label,
+.settings-pdftools-panel .pdft-grid > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* A list or a range of pages on a line of its own is two columns wide; a text takes the whole line. */
+.pdft-form > label > select,
+.pdft-form [data-pdft-fields] > label > select,
+.pdft-form > label > input[id$="-pages"],
+.pdft-form [data-pdft-fields] > label > input[id$="-pages"] {
+  width: calc((100% - 2 * var(--space-3)) / 3 * 2 + var(--space-3));
+}
+
+.pdft-label {
+  display: block;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* A check box with its words: a plain row. (The old `.dialog label{display:block}` put the box above the words.) */
+.settings-pdftools-panel .pdft-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.pdft-checks {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px var(--space-4);
+  margin-top: var(--space-2);
+}
+
+/* ---- A row of buttons with a line of text inside a form */
+.pdft-redact-bar,
+.pdft-folder,
+.pdft-file-bar {
+  gap: var(--space-2);
+}
+
+.pdft-file-bar {
+  margin-bottom: var(--space-2);
+}
+
+.pdft-redact-bar .pdft-note,
+.pdft-folder .pdft-note {
+  min-width: 0;
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+
+/* "Save in": the name, the folder (it takes the room), the buttons at the end. */
+.pdft-folder > span:first-child {
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.pdft-folder .pdft-note {
+  flex: 1 1 180px;
+}
+
+/* ---- A list of files: one box, a line between the rows */
+/* (as the list of folders of the Library section: settings.css) */
+.pdft-file-list {
+  /* one column that may be narrower than its longest name */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.pdft-file-list > .pdft-note {
+  padding: 14px var(--space-3);
+}
+
+.pdft-file {
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 9px 10px 9px 14px;
+  border: 0;
+  border-radius: 0;
+}
+
+.pdft-file + .pdft-file {
+  border-top: 1px solid var(--hairline);
+}
+
+.pdft-file-name {
+  margin-right: var(--space-2);
+}
+
+.pdft-file-name strong {
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pdft-file-name small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+/* The small field of a row (pages, description). The long selector only matches the weight of the rule for every field of a dialog
+   in controls.css, which would make it 34 high beside buttons of 28. */
+.dialog input.pdft-file-range:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+.dialog .pdft-rv-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) {
+  min-height: var(--control-sm);
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+/* (the old rule for every text field of the section made this one a block as wide as the row, and the name had no room) */
+.settings-pdftools-panel input.pdft-file-range {
+  display: inline-block;
+  flex: none;
+  width: 120px;
+  margin-right: var(--space-1);
+}
+
+/* Up, down, take off: squares without a frame until the pointer is on them. */
+.pdft-file .btn {
+  width: var(--control-sm);
+  min-width: var(--control-sm);
+  padding: 0;
+  border-color: transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.pdft-file .btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* ---- The two views that open in the section: the pages to arrange, the pages to draw boxes on */
+.pdft-og,
+.pdft-rv {
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+}
+
+.pdft-og .pdft-note,
+.pdft-rv .pdft-note {
+  margin: 0;
+}
+
+.pdft-rv-bar {
+  gap: 6px;
+}
+
+/* "Page [3] of 35" on one line. (The old `.dialog label{display:block}` and the rule for every text field of the section stacked it.) */
+.settings-pdftools-panel .pdft-rv-page {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 2px;
+  white-space: nowrap;
+}
+
+.settings-pdftools-panel .pdft-rv-page input {
+  display: inline-block;
+  width: 52px;
+  text-align: center;
+}
+
+/* The steps of the view (page, size) are squares. */
+#pdft-rv-prev,
+#pdft-rv-next,
+#pdft-rv-zoomout,
+#pdft-rv-zoomin {
+  width: var(--control-sm);
+  padding: 0;
+}
+
+#pdft-rv-zoom {
+  min-width: 40px;
+  text-align: center;
+}
+
+#pdft-rv-zoomout {
+  margin-left: var(--space-2);
+}
+
+#pdft-rv-undo {
+  margin-left: var(--space-2);
+}
+
+/* The bar that ends a view: the count at the left, Done at the right. */
+.pdft-og .pdft-redact-bar .pdft-note,
+.pdft-rv .pdft-redact-bar .pdft-note {
+  flex: 1 1 120px;
+}
+
+/* The page, and the grid of pages, take what is left of the section's height, so the view is used without scrolling twice.
+   (min(720px, 92vh) is the height of the Settings dialog, settings.css; 290 = its title and footer and the bars of the view. The
+   old sheet said 60vh, more than the section shows.) */
+.pdft-rv-scroll,
+.pdft-og-grid {
+  max-height: max(240px, calc(min(720px, 92vh) - 290px));
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--field);
+}
+
+/* (in the smallest window the bar over the page takes two lines) */
+@media (max-height: 660px) {
+  .pdft-rv-scroll,
+  .pdft-og-grid {
+    max-height: max(220px, calc(min(720px, 92vh) - 316px));
+  }
+}
+
+/* The page is drawn as wide as the box less its scrollbar: the room for the bar is kept from the start, or the page drawn before
+   the bar came would be a little too wide and bring a second bar. */
+.pdft-rv-scroll {
+  scrollbar-gutter: stable;
+}
+
+.pdft-og-grid {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.pdft-og-tile {
+  grid-template-rows: 1fr auto auto;
+  gap: 6px;
+  padding: var(--space-2) var(--space-2) 6px;
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--hover);
+  cursor: grab;
+}
+
+.pdft-og-tile.over {
+  outline-color: var(--mint);
+  background: var(--accent-soft);
+}
+
+.pdft-og-tile canvas {
+  border-radius: 2px;
+  box-shadow: var(--shadow-sm);
+}
+
+.pdft-og-label {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.pdft-og-actions {
+  gap: 2px;
+}
+
+.pdft-og-actions button {
+  min-width: 26px;
+  height: var(--control-sm);
+  padding: 0 4px;
+  border-color: transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-soft);
+  font-size: var(--text-md);
+}
+
+.pdft-og-actions button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.pdft-og-actions button:disabled {
+  opacity: .35;
+}
+
+.pdft-rv-box.selected {
+  outline-color: var(--mint);
+}
+
+.pdft-rv-remove {
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-xs);
+  background: var(--panel);
+}
+
+/* ================================================================== What ends a section: the button, the bar, the result */
+.convert-run-row {
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+}
+
+.convert-run-row .btn {
+  min-width: 104px;
+}
+
+/* In PDF Tools the row is there before a tool is chosen, with nothing in it: no line and no room until it has a button to show. */
+.settings-pdftools-panel .convert-run-row:not(:has(> .btn:not([hidden]))) {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.convert-progress {
+  height: 4px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--hairline-strong);
+}
+
+.convert-progress > div {
+  background: var(--mint);
+}
+
+.convert-status {
+  margin: var(--space-3) 0 0;
+  color: var(--text-soft);
+}
+
+/* ================================================================== Convert */
+
+/* ---- From, the arrow, to */
+.convert-pair {
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* The "?" of a list goes up to the line of its label, so the two lists and the arrow between them are one clean row. */
+.convert-side {
+  position: relative;
+}
+
+.convert-side .settings-help {
+  position: absolute;
+  right: 0;
+  top: 0;
+  margin: 0;
+}
+
+.convert-arrow {
+  width: var(--control-md);
+  height: var(--control-md);
+  margin: 0;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-soft);
+  font-size: var(--text-lg);
+}
+
+.convert-arrow:hover:not(:disabled) {
+  border-color: var(--hairline-strong);
+  background: var(--hover);
+  color: var(--text);
+}
+
+.convert-arrow:active:not(:disabled) {
+  background: var(--pressed);
+}
+
+.convert-arrow:focus-visible {
+  outline-color: var(--focus-ring);
+}
+
+/* What a conversion keeps and loses: a quiet note, no bar at its side. */
+.convert-note {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 0;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+/* ---- The files */
+.convert-list-head {
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.convert-files {
+  margin-top: var(--space-2);
+  padding: 0;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  background: transparent;
+}
+
+.convert-files.over {
+  border-color: var(--mint);
+  background: var(--accent-soft);
+}
+
+.convert-empty {
+  padding: 36px var(--space-3);
+  font-size: var(--text-md);
+}
+
+.convert-file {
+  gap: var(--space-3);
+  padding: 9px 10px 9px 14px;
+  border-radius: 0;
+}
+
+.convert-file:nth-child(odd) {
+  background: transparent;
+}
+
+.convert-file + .convert-file {
+  border-top: 1px solid var(--hairline);
+}
+
+.convert-file-name {
+  gap: 0;
+}
+
+.convert-file-name strong {
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.convert-file-name small {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.convert-file-state {
+  font-size: var(--text-sm);
+}
+
+.convert-file.working .convert-file-state {
+  color: var(--text);
+}
+
+.convert-file.done .convert-file-state {
+  color: var(--mint);
+}
+
+.convert-file-remove {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.convert-file-remove:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* ---- The options of a conversion, and where the results go */
+/* Both stand on the two columns of the lists above: an option under "from", the next under "to". */
+.convert-options,
+.convert-output {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px calc(var(--control-md) + 2 * var(--space-3));
+  align-items: end;
+  margin-top: var(--space-4);
+}
+
+/* A check box among the lists: on the line of the lists, not of their labels. */
+.settings-convert-panel .convert-option .share-toggle {
+  min-height: var(--control-md);
+  padding: 0;
+  align-items: center;
+}
+
+/* "Save the results" stands under the left list; the folder, when one is asked for, under the right one. */
+.convert-folder-row {
+  grid-column: 2;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  margin-top: 0;
+}
+
+/* The one thing to do in this section. */
+#convert-run {
+  min-width: 132px;
+}
+
+/* ================================================================== Motion (the times are 0 until Animations is on: motion.css) */
+
+/* A form, a view or a note that a choice brings in fades in. Nothing here is measured half-way: the page of the redact view is
+   sized from the width of its box, which does not move. */
+.pdft-form,
+.pdft-og,
+.pdft-rv,
+.convert-options,
+.convert-note,
+.convert-folder-row {
+  transition: opacity var(--motion-2) ease-out;
+}
+
+@starting-style {
+  .pdft-form:not([hidden]),
+  .pdft-og:not([hidden]),
+  .pdft-rv:not([hidden]),
+  .convert-options:not([hidden]),
+  .convert-note:not([hidden]),
+  .convert-folder-row:not([hidden]) {
+    opacity: 0;
+  }
+}
+
+.pdft-og-tile {
+  transition: background-color var(--motion-1) ease-out;
+}

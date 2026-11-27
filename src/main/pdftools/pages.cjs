@@ -89,9 +89,9 @@ async function combineDocuments(parts) {
   if (!Array.isArray(parts) || parts.length < 2) throw new PagesError('Choose at least two PDFs to put together.');
   const target = await C.PDFDocument.create(); target.setProducer('Leaf Book Library'); let pages = 0; const lost = [];
   for (const part of parts) {
-    let chosen; try { chosen = parseRange(part.pages, part.doc.getPageCount()); } catch (error) { throw new PagesError('“' + part.name + '”: ' + error.message); }
+    let chosen; try { chosen = parseRange(part.pages, part.doc.getPageCount()); } catch (error) { throw new PagesError('"' + part.name + '": ' + error.message); }
     pages += chosen.length; if (pages > MAX_PAGES) throw new PagesError('The new PDF would have more than ' + MAX_PAGES + ' pages.');
-    const made = await copyInto(target, part.doc, chosen); if (made.bookmarks) lost.push('“' + part.name + '”');
+    const made = await copyInto(target, part.doc, chosen); if (made.bookmarks) lost.push('"' + part.name + '"');
   }
   return { parts: [{ suffix: 'combined', doc: target, pages }], total: pages, files: parts.length, notes: lost.length ? [bookmarkNote(lost.join(', '))] : [] };
 }

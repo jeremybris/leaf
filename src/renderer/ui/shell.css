@@ -1,0 +1,1022 @@
+/* The frame of the window: the title bar, the rail at the left, the bar at the top with its menus, and the bars of work in progress
+   at the foot. style.css still places all of it; here it gets one height for its controls, one rhythm and one set of states.
+
+   What scripts and tests lean on, and what is therefore left alone:
+   - the rail is 68px and widens to 230px on hover with the old sheet's own transition (tests pin those rules); only what is inside
+     it is redrawn;
+   - the menus of the bar are placed under their buttons by the old rules and measured by scripts as they appear: they only fade;
+   - the height of the bar at the top and of the bars at the foot is measured (the alphabet rail is fitted between them): the
+     heights are plain numbers here and are never animated. */
+
+/* The measures of the page, in one place: the gutter at the sides (the bars at the foot repeat it, so that their text stands under
+   the page's), the air above the bar at the top, and the room the bars at the foot take while they show. */
+body {
+  --page-x: 40px;
+  --page-top: var(--space-5);
+  --foot-bar: var(--control-lg);
+  --foot-room: 0px;
+}
+
+@media (max-width: 1050px) {
+  body {
+    --page-x: var(--space-6);
+  }
+}
+
+/* (narrower than the window of the app can be: a phone or a tablet that reads a shared library in its browser) */
+@media (max-width: 780px) {
+  body {
+    --page-x: var(--space-5);
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    --page-x: var(--space-4);
+    --page-top: var(--space-4);
+  }
+}
+
+body:has(.cover-progress-panel:not([hidden])) {
+  --foot-room: var(--foot-bar);
+}
+
+body:has(.cover-progress-panel:not([hidden]) ~ .cover-progress-panel:not([hidden])) {
+  --foot-room: calc(2 * var(--foot-bar));
+}
+
+body:has(.cover-progress-panel:not([hidden]) ~ .cover-progress-panel:not([hidden]) ~ .cover-progress-panel:not([hidden])) {
+  --foot-room: calc(3 * var(--foot-bar));
+}
+
+/* ================================================================== Title bar */
+.titlebar-menu {
+  gap: 2px;
+  padding: 0 var(--space-2);
+}
+
+.titlebar-menu button {
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.titlebar-menu button:hover,
+.titlebar-menu button:focus-visible {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.titlebar-menu button:active {
+  background: var(--pressed);
+}
+
+.titlebar-menu button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* ================================================================== The rail at the left
+   Closed it shows icons and, between the groups, a hairline; open it shows the names, the counts and the group labels. */
+.sidebar {
+  padding: 14px var(--space-2);
+  border-right-color: var(--hairline);
+}
+
+.sidebar:hover,
+.sidebar:focus-within {
+  box-shadow: var(--shadow-md);
+}
+
+.sidebar:focus-within:not(:hover) {
+  box-shadow: none;
+}
+
+/* If the window is too low for the whole rail it still scrolls, but without a bar: a bar would push the icons off their centre. */
+.sidebar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ---- Group labels */
+.side-label {
+  margin: 14px 0 6px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.sidebar .side-label:not([hidden]) {
+  font-size: var(--text-2xs);
+  line-height: 16px;
+  transition: color var(--motion-2) ease-out;
+}
+
+.sidebar .side-label:first-child {
+  margin-top: 0;
+}
+
+.sidebar .side-label:not([hidden])::before {
+  left: 16px;
+  right: 16px;
+  background: var(--hairline-strong);
+}
+
+/* nothing stands above the first group: no line there */
+.sidebar .side-label:first-child:not([hidden])::before {
+  background: transparent;
+}
+
+.sidebar:hover .side-label:not([hidden]),
+.sidebar:focus-within .side-label:not([hidden]) {
+  color: var(--muted);
+  font-size: var(--text-2xs);
+}
+
+/* (the old sheet's rule for "the keyboard is inside but the pointer is not" has to win again) */
+.sidebar:focus-within:not(:hover) .side-label:not([hidden]) {
+  color: transparent;
+}
+
+/* ---- Items */
+.sidebar .nav {
+  height: var(--control-lg);
+  margin: 1px 0;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.sidebar:hover .nav,
+.sidebar:focus-within .nav {
+  font-size: var(--text-md);
+}
+
+.sidebar:focus-within:not(:hover) .nav {
+  font-size: 0;
+}
+
+.sidebar .nav:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.sidebar .nav:active {
+  background: var(--pressed);
+}
+
+.sidebar .nav.active {
+  background: var(--accent-soft);
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.sidebar .nav:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.sidebar .nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Counts: tabular figures, their right edges in one line. */
+.sidebar .nav em {
+  flex: none;
+  min-width: 3ch;
+  padding-left: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sidebar .nav.active em {
+  color: inherit;
+  opacity: .75;
+}
+
+/* The names and counts fade in while the rail widens (they are not there at all while it is closed). */
+.sidebar .nav-label,
+.sidebar .nav em {
+  transition: opacity var(--motion-3) ease-out;
+}
+
+@starting-style {
+  .sidebar:hover .nav-label,
+  .sidebar:hover .nav em {
+    opacity: 0;
+  }
+}
+
+/* ---- The list of libraries. It scrolls when it is long; its bar stands in the rail's own right padding, and the room for it is
+   always kept, so that neither the icons (closed) nor the counts (open) move when the list becomes long enough to scroll. */
+.library-root-tabs {
+  margin-right: calc(-1 * var(--space-2));
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+.sidebar:hover .library-root-tabs {
+  padding-right: 0;
+}
+
+.library-root-tabs::-webkit-scrollbar {
+  width: var(--space-2);
+}
+
+.library-root-tabs::-webkit-scrollbar-thumb {
+  border-width: 2px;
+}
+
+.sidebar:not(:hover) .library-root-tabs::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.host-library-tabs.library-root-tabs {
+  margin-right: 0;
+  scrollbar-gutter: auto;
+}
+
+.library-root-entry .nav {
+  margin: 0;
+}
+
+.library-root-tab > .library-root-name {
+  font-size: inherit;
+}
+
+/* The count of a library keeps its place in the column of counts; the button with the three dots takes that place while the
+   pointer is on the row, or the keyboard on one of its two buttons. */
+.sidebar:hover .library-root-entry .library-root-tab {
+  padding-right: 16px;
+}
+
+.sidebar:hover .library-root-entry:hover .library-root-tab,
+.sidebar:hover .library-root-entry:has(:focus-visible) .library-root-tab {
+  padding-right: 42px;
+}
+
+.library-root-entry:hover .library-root-tab em,
+.library-root-entry:has(:focus-visible) .library-root-tab em {
+  display: none;
+}
+
+.library-root-entry:focus-within:not(:hover):not(:has(:focus-visible)) .library-root-edit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.library-root-edit {
+  top: 6px;
+  right: 6px;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+}
+
+.library-root-edit:hover,
+.library-root-edit[aria-expanded="true"] {
+  background: var(--pressed);
+  color: var(--text);
+}
+
+.library-root-edit:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* ================================================================== The bar at the top
+   Everything in it is 34 high. What is pressed most (the chips, the search) has a hairline; the tools at the right are plain icons. */
+.main {
+  /* (the old sheet centres the page in its cell in both directions: a page shorter than the window then hung in the middle of it,
+     top bar and all. Centred sideways only.) */
+  margin-block: 0;
+  padding: var(--page-top) var(--page-x) calc(var(--space-8) + var(--foot-room));
+}
+
+/* (the old sheet gives the page more room at its foot while books are downloaded, by a rule of this weight) */
+body:has(#download-progress-panel:not([hidden])) .main {
+  padding-bottom: calc(var(--space-8) + var(--foot-room));
+}
+
+.topbar {
+  gap: var(--space-2) var(--space-4);
+  min-height: var(--control-md);
+  margin-bottom: var(--space-5);
+}
+
+/* On a list of books the bar stays at the top while the page scrolls under it; the page fades out under its lower edge. */
+.main.pinned-topbar .topbar {
+  margin: calc(-1 * var(--page-top)) 0 var(--space-2);
+  padding: var(--page-top) 0 var(--space-3);
+}
+
+.main.pinned-topbar .topbar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--space-3);
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
+
+/* an open menu of the bar lies over the alphabet rail (the old sheet says so for the filter menus and the Lexicon only) */
+.topbar:has(.profile-menu:not([hidden])) {
+  z-index: 20;
+}
+
+.top-left,
+.topbar .filter-bar,
+.main.pinned-topbar .topbar .filter-bar {
+  gap: var(--space-2);
+}
+
+.top-left > .btn {
+  padding: 0 14px;
+  font-size: var(--text-md);
+}
+
+/* ---- Back (out of a folder or a collection) */
+.back-btn {
+  width: var(--control-md);
+  height: var(--control-md);
+  margin: 0;
+  background: transparent;
+}
+
+.back-btn circle {
+  fill: transparent;
+  stroke: var(--hairline-strong);
+  stroke-width: 3px;
+  transition: fill var(--motion-1) ease-out;
+}
+
+.back-btn path {
+  fill: var(--text);
+  stroke: var(--text);
+}
+
+.back-btn:hover {
+  box-shadow: none;
+}
+
+.back-btn:hover circle {
+  fill: var(--hover);
+}
+
+.back-btn:active circle {
+  fill: var(--pressed);
+}
+
+.back-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- The chips: Filter, Shelf, Sort */
+.filter-anchor {
+  gap: var(--space-1);
+}
+
+.filter-chip {
+  gap: 6px;
+  height: var(--control-md);
+  padding: 0 10px 0 12px;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.filter-chip:hover {
+  border-color: var(--hairline-strong);
+  background: var(--hover);
+}
+
+.filter-chip:active,
+.filter-chip[aria-expanded="true"] {
+  border-color: var(--hairline-strong);
+  background: var(--pressed);
+}
+
+/* a filter is on */
+.filter-chip.is-active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--mint);
+}
+
+.filter-chip:disabled,
+.filter-chip:disabled:hover {
+  border-color: var(--hairline-strong);
+  background: transparent;
+}
+
+.filter-caret {
+  color: var(--muted);
+  font-size: var(--text-2xs);
+}
+
+.filter-chip.is-active .filter-caret {
+  color: inherit;
+}
+
+.filter-clear {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.filter-clear:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* how many books are shown: a figure, not another button */
+.filter-count {
+  padding: 0 var(--space-1);
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-note {
+  font-size: var(--text-sm);
+}
+
+/* ---- The tools at the right */
+.top-actions {
+  gap: var(--space-1);
+}
+
+/* the size of the covers: a quiet slider, and the button that puts the size back */
+.cover-zoom {
+  gap: var(--space-1);
+  margin-right: var(--space-2);
+}
+
+.cover-zoom-range::-webkit-slider-runnable-track {
+  background: var(--hairline-strong);
+}
+
+.cover-zoom-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  background: var(--text-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.cover-zoom-range:hover::-webkit-slider-thumb {
+  background: var(--text);
+}
+
+.cover-zoom-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.cover-zoom-icon {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+}
+
+.cover-zoom-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cover-zoom-icon:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.cover-zoom-icon:active {
+  background: var(--pressed);
+}
+
+.cover-zoom-icon:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* search */
+.top-actions #search {
+  height: var(--control-md);
+  margin-right: var(--space-1);
+  padding: 0 var(--space-3);
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--text);
+  font-size: var(--text-md);
+}
+
+.top-actions #search::placeholder {
+  color: var(--muted);
+}
+
+.top-actions #search:hover {
+  border-color: color-mix(in srgb, var(--text) 28%, transparent);
+}
+
+.top-actions #search:focus {
+  border-color: var(--accent-line);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* Lexicon, Scan, Settings: icons without a box */
+.top-actions .icon-btn {
+  display: grid;
+  place-items: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-soft);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+/* Scan is taken away with the hidden attribute in a browser that reads a shared library, and must stay away. (Settings is given the
+   attribute there too, but the old sheet has always shown it all the same — .settings-btn has a display and no [hidden] rule — and
+   whether that browser should have a Settings is a question that is still open: it is left exactly as it was.) */
+.top-actions .icon-btn[hidden]:not(.settings-btn) {
+  display: none;
+}
+
+.top-actions .icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.top-actions .icon-btn:hover {
+  border-color: transparent;
+  background: var(--hover);
+  color: var(--text);
+}
+
+.top-actions .icon-btn:active {
+  background: var(--pressed);
+}
+
+.top-actions .icon-btn[aria-expanded="true"] {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--mint);
+}
+
+.top-actions .icon-btn:disabled {
+  opacity: .5;
+}
+
+/* the profile */
+.profile-anchor {
+  margin-left: var(--space-1);
+}
+
+.avatar {
+  width: var(--control-md);
+  height: var(--control-md);
+  background: var(--accent-soft);
+  color: var(--mint);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.avatar:hover,
+.avatar[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--mint) 24%, transparent);
+}
+
+.avatar:disabled {
+  background: var(--accent-soft);
+}
+
+.avatar:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ================================================================== The menus of the bar
+   (shape, padding and the size of the items come from surfaces.css; here the surface, the states and what is particular) */
+.filter-menu,
+.profile-menu,
+.lexicon-menu {
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.filter-menu {
+  gap: 1px;
+  min-width: 220px;
+}
+
+.filter-menu-item {
+  gap: var(--space-4);
+  min-height: 32px;
+  color: var(--text);
+}
+
+.filter-menu-item:hover,
+.filter-menu-item:focus-visible {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.filter-menu-item:active {
+  background: var(--pressed);
+}
+
+.filter-menu-item.is-selected,
+.filter-menu-item.is-selected:hover,
+.filter-menu-item.is-selected:focus-visible {
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.filter-side {
+  gap: var(--space-2);
+}
+
+.filter-amount {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-menu-item:hover .filter-amount {
+  color: var(--muted);
+}
+
+/* the tick and the arrow keep one column, so that the figures before them stand in one line */
+.filter-menu-item .filter-check,
+.filter-menu-item .filter-arrow {
+  min-width: 12px;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.filter-menu-item.is-selected .filter-check {
+  font-weight: 600;
+}
+
+.filter-menu-back {
+  color: var(--muted);
+}
+
+.filter-menu-divider {
+  background: var(--hairline);
+}
+
+/* ---- Profiles */
+.profile-menu {
+  gap: 1px;
+  width: min(280px, calc(100vw - 24px));
+  padding: 5px;
+}
+
+.profile-menu-head,
+.lexicon-head {
+  color: var(--muted);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.profile-menu-head {
+  padding: var(--space-2) 10px 6px;
+}
+
+.profile-pick,
+.profile-new {
+  min-height: 32px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-md);
+}
+
+.profile-pick {
+  gap: var(--space-2);
+}
+
+.profile-pick:hover,
+.profile-pick:focus-visible,
+.profile-new:hover,
+.profile-new:focus-visible {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.profile-pick.is-active,
+.profile-pick.is-active:hover,
+.profile-pick.is-active:focus-visible {
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.profile-pick-check {
+  font-weight: 600;
+}
+
+.profile-tool {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+}
+
+.profile-tool:hover,
+.profile-tool:focus-visible {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* "New profile" stands apart under a hairline of its own; the line is drawn above it, not as its border, so that its
+   highlight keeps four round corners */
+.profile-new {
+  position: relative;
+  margin-top: 9px;
+  border-top: 0;
+  border-radius: var(--radius-sm);
+}
+
+.profile-new::before {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  top: -5px;
+  height: 1px;
+  background: var(--hairline);
+}
+
+/* ---- Lexicon */
+.lexicon-menu {
+  width: min(400px, calc(100vw - 24px));
+  padding: var(--space-2);
+}
+
+.lexicon-head {
+  align-items: center;
+  padding: var(--space-1) 6px var(--space-2);
+}
+
+.lexicon-count {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.top-actions .lexicon-menu input {
+  height: var(--control-md);
+  margin: 0 0 var(--space-2);
+  padding: 0 10px;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--text);
+  font-size: var(--text-md);
+}
+
+.top-actions .lexicon-menu input:focus {
+  border-color: var(--accent-line);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.lexicon-list {
+  gap: 0;
+  padding-right: 0;
+}
+
+/* the words: a list divided by hairlines, not a pile of boxes */
+.lexicon-entry {
+  padding: 10px 6px;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+}
+
+.lexicon-entry:first-child {
+  border-top: 0;
+}
+
+.lexicon-entry-head strong {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.lexicon-ipa {
+  font-size: var(--text-sm);
+}
+
+.lexicon-go,
+.lexicon-remove {
+  min-height: 22px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.lexicon-go {
+  border-color: var(--hairline-strong);
+  font-weight: 600;
+}
+
+.lexicon-go:hover,
+.lexicon-remove:hover {
+  background: var(--hover);
+}
+
+.lexicon-def {
+  color: var(--text-soft);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.lexicon-foot {
+  font-size: var(--text-xs);
+}
+
+.lexicon-empty {
+  padding: var(--space-3) 6px var(--space-2);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+/* pop-ups that scripts place or that hang under their button: they only fade (the filter menus are in motion.css) */
+.profile-menu,
+.lexicon-menu {
+  transition: opacity var(--motion-1) ease-out;
+}
+
+@starting-style {
+  .profile-menu:not([hidden]),
+  .lexicon-menu:not([hidden]) {
+    opacity: 0;
+  }
+}
+
+/* ================================================================== Work in progress, at the foot of the window
+   One line each: what is being done, how far, the figures, Cancel. Each bar is exactly --foot-bar high and they stand on one
+   another without a gap; the page keeps exactly that much room under its last row (--foot-room), and none while no bar shows. */
+.cover-progress-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--foot-bar);
+  padding: 0 var(--page-x);
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--side) 96%, transparent);
+  color: var(--text-soft);
+}
+
+#cover-progress-panel:not([hidden]) ~ #download-progress-panel:not([hidden]),
+.metadata-progress-panel:not([hidden]) ~ .cover-progress-panel:not([hidden]) {
+  bottom: var(--foot-bar);
+}
+
+#metadata-progress-panel:not([hidden]) ~ #cover-progress-panel:not([hidden]) ~ #download-progress-panel:not([hidden]) {
+  bottom: calc(2 * var(--foot-bar));
+}
+
+/* the label and the figures become parts of the one line */
+.cover-progress-copy {
+  display: contents;
+  color: inherit;
+  font-size: var(--text-sm);
+}
+
+.cover-progress-copy span:first-child {
+  order: 1;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 46%;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cover-progress-track {
+  order: 2;
+  flex: 1 1 80px;
+  min-width: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--hairline-strong);
+}
+
+.cover-progress-track > div {
+  background: var(--mint);
+}
+
+.cover-progress-copy span:last-child {
+  order: 3;
+  flex: none;
+  min-width: 6ch;
+  margin-left: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Cancel: a small button of the ordinary kind */
+.cover-progress-log {
+  order: 4;
+  flex: none;
+  min-width: 0;
+  height: var(--control-sm);
+  margin: 0;
+  padding: 0 11px;
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.cover-progress-log:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.cover-progress-log:active {
+  background: var(--pressed);
+}
+
+.progress-cancel:disabled,
+.progress-cancel:disabled:hover {
+  background: transparent;
+  color: var(--text);
+  opacity: .5;
+}
+
+.progress-cancel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Names from the covers: the small card that reports while the dialog is closed. It stands above the bars. */
+.rename-covers-run {
+  left: calc(68px + var(--space-4));
+  bottom: calc(var(--space-4) + var(--foot-room));
+  width: min(340px, calc(100vw - 100px));
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.rename-covers-run p {
+  margin: 0 0 var(--space-2);
+  color: var(--text-soft);
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+
+.rename-covers-run .settings-model-progress {
+  height: 4px;
+  margin: 0 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--hairline-strong);
+}
+
+.rename-covers-run .settings-model-progress i {
+  border-radius: inherit;
+}

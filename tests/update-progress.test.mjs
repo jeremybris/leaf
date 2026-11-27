@@ -11,8 +11,8 @@ const MB = 1048576, size = bytes => Math.round(bytes / MB) + ' MB';
 
 test('while the installer downloads, the pop-up shows the real percentage and the sizes, the three steps with Download in progress, and Cancel download', () => {
   const view = describeUpdate({ phase: 'downloading', latest: '1.8.65', received: 47 * MB, total: 113 * MB }, size);
-  assert.equal(view.mode, 'downloading'); assert.equal(view.heading, 'Updating to version 1.8.65'); assert.equal(view.bar, 'percent'); assert.equal(view.percent, 41);
-  assert.equal(view.detail, '41%  ·  47 MB of 113 MB'); assert.equal(view.action, 'cancel');
+  assert.equal(view.mode, 'downloading'); assert.equal(view.heading, 'Updating to Version 1.8.65'); assert.equal(view.bar, 'percent'); assert.equal(view.percent, 41);
+  assert.equal(view.detail, '41% · 47 MB of 113 MB'); assert.equal(view.action, 'cancel');
   assert.deepEqual(view.steps, [{ label: 'Download', state: 'active' }, { label: 'Install', state: 'todo' }, { label: 'Restart', state: 'todo' }]);
   assert.equal(describeUpdate({ phase: 'downloading', latest: '1', received: 5, total: 5 }, size).percent, 100); assert.equal(describeUpdate({ phase: 'downloading', latest: '1', received: 9, total: 5 }, size).percent, 100, 'never above the whole');
   assert.equal(describeUpdate({ phase: 'downloading', latest: '1', received: 0, total: 100 }, size).percent, 0);

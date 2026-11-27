@@ -6,10 +6,10 @@ export const PAGE_TOOLS = [
   { kind: 'move', label: 'Move', hint: 'Moves pages to another place in the PDF.' },
 ];
 export const PAGE_TOOLS_NOTE = 'These four open the PDF in the reader and work on it there. The change shows at once; when you close the book Leaf asks whether to save it (the original file is never changed).';
-export const NUMBER_POSITIONS = [['bottom-center', 'Bottom, centre'], ['bottom-left', 'Bottom, left'], ['bottom-right', 'Bottom, right'], ['top-center', 'Top, centre'], ['top-left', 'Top, left'], ['top-right', 'Top, right']];
+export const NUMBER_POSITIONS = [['bottom-center', 'Bottom, Center'], ['bottom-left', 'Bottom, Left'], ['bottom-right', 'Bottom, Right'], ['top-center', 'Top, Center'], ['top-left', 'Top, Left'], ['top-right', 'Top, Right']];
 export const NUMBER_FORMATS = [['number', '3'], ['page', 'Page 3'], ['pageOf', 'Page 3 of 10'], ['slash', '3 / 10'], ['dash', '- 3 -']];
 export const NUMBER_COLORS = [['black', 'Black'], ['gray', 'Gray'], ['blue', 'Blue'], ['red', 'Red']];
-export const CROP_MODES = [['margins', 'Take off a margin from each side'], ['auto', 'Cut away the white margins automatically']];
+export const CROP_MODES = [['margins', 'Take Off a Margin From Each Side'], ['auto', 'Cut Away the White Margins Automatically']];
 export const CROP_DEFAULTS = { mode: 'margins', top: '10', bottom: '10', left: '10', right: '10', padding: '3', pages: '' };
 export const NUMBER_DEFAULTS = { position: 'bottom-center', format: 'number', start: '1', size: '10', margin: '12', color: 'black', pages: '', skipFirst: false };
 export const MAX_LISTED = 200;
@@ -21,11 +21,11 @@ export function pageList(text, total) {
   const wanted = new Set();
   for (const part of source.split(/[,;]+/).map(item => item.trim()).filter(Boolean)) {
     const match = /^(\d+)?\s*(?:-|–|—|to)\s*(\d+)?$/.exec(part) || /^(\d+)$/.exec(part);
-    if (!match) return { error: '“' + part + '” is not a page or a range of pages (write them like 1-3, 5, 8-).' };
+    if (!match) return { error: '"' + part + '" is not a page or a range of pages (write them like 1-3, 5, 8-).' };
     const single = match.length === 2, from = Number(match[1] || 1), to = single ? from : Number(match[2] || total);
     if (from < 1 || to < 1) return { error: 'Pages are counted from 1.' };
     if (from > total) return { error: 'This PDF has ' + total + (total === 1 ? ' page' : ' pages') + ', so page ' + from + ' is not there.' };
-    if (to < from) return { error: '“' + part + '” runs backwards.' };
+    if (to < from) return { error: '"' + part + '" runs backwards.' };
     for (let page = from; page <= Math.min(to, total); page++) wanted.add(page - 1);
   }
   return wanted.size ? { pages: [...wanted].sort((a, b) => a - b) } : { error: 'No pages were chosen.' };
@@ -43,10 +43,10 @@ export function matchBooks(books, query, { first = [], limit = MAX_LISTED } = {}
   return { shown: hits.slice(0, limit).map(hit => hit.book), more: Math.max(0, hits.length - limit) };
 }
 
-const mm = (value, name) => { const text = String(value ?? '').trim().replace(',', '.'); if (text === '') return 0; const n = Number(text); if (!Number.isFinite(n) || n < 0 || n > 2000) return { error: 'The ' + name + ' must be a number of millimetres (0 or more).' }; return n; };
+const mm = (value, name) => { const text = String(value ?? '').trim().replace(',', '.'); if (text === '') return 0; const n = Number(text); if (!Number.isFinite(n) || n < 0 || n > 2000) return { error: 'The ' + name + ' must be a number of millimeters (0 or more).' }; return n; };
 export function cropOptions(form) {
   const pages = String(form.pages || '').trim();
-  if (form.mode === 'auto') { const padding = mm(form.padding, 'space around the text'); if (padding.error) return padding; if (padding > 50) return { error: 'The space around the text must be 50 millimetres or less.' }; return { options: { mode: 'boxes', padding, pages } }; }
+  if (form.mode === 'auto') { const padding = mm(form.padding, 'space around the text'); if (padding.error) return padding; if (padding > 50) return { error: 'The space around the text must be 50 millimeters or less.' }; return { options: { mode: 'boxes', padding, pages } }; }
   const sides = {}; for (const side of ['top', 'bottom', 'left', 'right']) { const value = mm(form[side], side + ' margin'); if (value.error) return value; sides[side] = value; }
   if (!sides.top && !sides.bottom && !sides.left && !sides.right) return { error: 'Give a margin to take off at least one side.' };
   return { options: { mode: 'margins', ...sides, pages } };
@@ -56,7 +56,7 @@ export function numberOptions(form) {
   if (!/^-?\d+$/.test(startText)) return { error: 'The first number must be a whole number.' };
   if (start < -9999 || start > 99999) return { error: 'The first number must be between -9999 and 99999.' };
   if (!Number.isFinite(size) || size < 4 || size > 72) return { error: 'The size of the numbers must be between 4 and 72 points.' };
-  if (!Number.isFinite(margin) || margin < 0 || margin > 300) return { error: 'The distance from the edge must be between 0 and 300 millimetres.' };
+  if (!Number.isFinite(margin) || margin < 0 || margin > 300) return { error: 'The distance from the edge must be between 0 and 300 millimeters.' };
   return { options: { position: form.position, format: form.format, start, size, margin, color: form.color, pages: String(form.pages || '').trim(), skipFirst: !!form.skipFirst } };
 }
 // Advanced optimization (Compress PDF): the picture quality, whether to take dots away from pictures that have more than the page shows, and what else to tidy.
@@ -74,20 +74,20 @@ export const isPasswordMessage = text => /needs a password|password is not right
 export const sizeText = bytes => (bytes >= 1024 ** 3 ? (bytes / 1024 ** 3).toFixed(1) + ' GB' : bytes >= 1024 ** 2 ? (bytes / 1024 ** 2).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB');
 
 // ---- Create PDF
-export const CREATE_PAPERS = [['A4', 'A4'], ['Letter', 'Letter'], ['Legal', 'Legal'], ['A3', 'A3'], ['A5', 'A5'], ['fit', 'As large as the picture (pictures only)']];
-export const CREATE_ORIENTATIONS = [['auto', 'By the shape of the picture (portrait for text)'], ['portrait', 'Portrait'], ['landscape', 'Landscape']];
+export const CREATE_PAPERS = [['A4', 'A4'], ['Letter', 'Letter'], ['Legal', 'Legal'], ['A3', 'A3'], ['A5', 'A5'], ['fit', 'As Large as the Picture (pictures only)']];
+export const CREATE_ORIENTATIONS = [['auto', 'By the Shape of the Picture (portrait for text)'], ['portrait', 'Portrait'], ['landscape', 'Landscape']];
 export const CREATE_DPI = [72, 96, 150, 300];
-export const CREATE_FONTS = [['sans', 'Sans-serif'], ['serif', 'Serif'], ['mono', 'Monospace']];
+export const CREATE_FONTS = [['sans', 'Sans-Serif'], ['serif', 'Serif'], ['mono', 'Monospace']];
 export const CREATE_DEFAULTS = { paper: 'A4', orientation: 'auto', margin: '15', dpi: '150', font: 'sans', size: '11' };
-export const BLANK_PAPERS = [['A4', 'A4'], ['Letter', 'Letter'], ['Legal', 'Legal'], ['A3', 'A3'], ['A5', 'A5'], ['Tabloid', 'Tabloid'], ['Custom', 'Another size (in millimetres)']];
+export const BLANK_PAPERS = [['A4', 'A4'], ['Letter', 'Letter'], ['Legal', 'Legal'], ['A3', 'A3'], ['A5', 'A5'], ['Tabloid', 'Tabloid'], ['Custom', 'Another Size (in millimeters)']];
 export const BLANK_DEFAULTS = { paper: 'A4', orientation: 'portrait', width: '210', height: '297', count: '1', color: 'white' };
-export const KIND_LABELS = { image: 'Picture', text: 'Text', html: 'Web page', markdown: 'Markdown', pdf: 'PDF' };
+export const KIND_LABELS = { image: 'Picture', text: 'Text', html: 'Web Page', markdown: 'Markdown', pdf: 'PDF' };
 // The choices of the four ways that start from files: the paper, how it is turned, the margin around what is on it, the dots per inch of a page as large as its picture, the font of a text.
 export function createOptions(form) {
   const paper = CREATE_PAPERS.some(([key]) => key === form.paper) ? form.paper : null, orientation = CREATE_ORIENTATIONS.some(([key]) => key === form.orientation) ? form.orientation : null;
   if (!paper) return { error: 'This paper is not known.' }; if (!orientation) return { error: 'This way of turning the paper is not known.' };
   const margin = Number(String(form.margin ?? '').trim().replace(',', '.')), dpi = Number(form.dpi), size = Number(String(form.size ?? '').trim().replace(',', '.'));
-  if (!Number.isFinite(margin) || margin < 0 || margin > 60) return { error: 'The margin must be from 0 to 60 millimetres.' };
+  if (!Number.isFinite(margin) || margin < 0 || margin > 60) return { error: 'The margin must be from 0 to 60 millimeters.' };
   if (!CREATE_DPI.includes(dpi)) return { error: 'This number of dots per inch is not known.' };
   if (!CREATE_FONTS.some(([key]) => key === form.font)) return { error: 'This font is not known.' };
   if (!Number.isFinite(size) || size < 6 || size > 48) return { error: 'The size of the text must be from 6 to 48 points.' };
@@ -99,7 +99,7 @@ export function blankOptions(form) {
   const count = Number(String(form.count ?? '').trim()); if (!Number.isInteger(count) || count < 1 || count > 1000) return { error: 'The number of pages must be a whole number from 1 to 1000.' };
   if (!['white', 'cream', 'gray', 'blue'].includes(form.color)) return { error: 'This color is not known.' };
   const width = Number(String(form.width ?? '').trim().replace(',', '.')), height = Number(String(form.height ?? '').trim().replace(',', '.'));
-  if (form.paper === 'Custom' && (!(width >= 10 && width <= 3000) || !(height >= 10 && height <= 3000))) return { error: 'The width and the height must be from 10 to 3000 millimetres.' };
+  if (form.paper === 'Custom' && (!(width >= 10 && width <= 3000) || !(height >= 10 && height <= 3000))) return { error: 'The width and the height must be from 10 to 3000 millimeters.' };
   return { options: { paper: form.paper, orientation: form.orientation === 'landscape' ? 'landscape' : 'portrait', widthMm: width, heightMm: height, count, color: form.color } };
 }
 // Can the button be pressed: one file for a single file, at least one for the others, nothing needed for the clipboard and the blank pages.
@@ -123,7 +123,7 @@ export function redactPagesOptions(form) {
   if (!REDACT_FILLS.some(([key]) => key === form.fill)) return { error: 'This color is not known.' };
   return { options: { pages, fill: form.fill } };
 }
-export const PROPERTY_FIELDS = [['title', 'Title'], ['author', 'Author'], ['subject', 'Subject'], ['keywords', 'Keywords'], ['creator', 'Created with (creator)'], ['producer', 'Made into a PDF by (producer)']];
+export const PROPERTY_FIELDS = [['title', 'Title'], ['author', 'Author'], ['subject', 'Subject'], ['keywords', 'Keywords'], ['creator', 'Created With (creator)'], ['producer', 'Made Into a PDF By (producer)']];
 // current: the values the PDF has now; form: what the boxes say. Only the properties that were changed are handed on (an emptied box takes the property away).
 export function propertiesOptions(current, form) {
   const options = { keepXmp: !!form.keepXmp }, changed = [];
@@ -135,20 +135,20 @@ export function propertiesOptions(current, form) {
   return { options };
 }
 export const SANITIZE_KINDS = [
-  ['metadata', 'The details of the PDF (title, author, program, dates, XMP)', true],
-  ['attachments', 'Attached files', true],
-  ['comments', 'Comments and marks (notes, highlights, stamps, media)', true],
-  ['links-actions-scripts', 'Links, actions and scripts (they stop working)', true],
-  ['private-data', 'Private data of the programs that made the PDF', true],
+  ['metadata', 'The Details of the PDF (title, author, program, dates, XMP)', true],
+  ['attachments', 'Attached Files', true],
+  ['comments', 'Comments and Marks (notes, highlights, stamps, media)', true],
+  ['links-actions-scripts', 'Links, Actions and Scripts (they stop working)', true],
+  ['private-data', 'Private Data of the Programs That Made the PDF', true],
   ['bookmarks', 'Bookmarks', false],
-  ['form-fields', 'Form fields, with what was typed in them', false],
+  ['form-fields', 'Form Fields, With What Was Typed in Them', false],
 ];
 export function sanitizeOptions(checked) {
   const kinds = SANITIZE_KINDS.map(([key]) => key).filter(key => checked[key]);
   return kinds.length ? { options: { kinds } } : { error: 'Choose at least one kind of hidden information to take out.' };
 }
 // ---- Edit PDF: Extract, Organize, Combine and the marks on pages
-export const EXTRACT_MODES = [['one', 'One PDF with these pages'], ['each', 'A PDF for each page'], ['every', 'A PDF for every … pages']];
+export const EXTRACT_MODES = [['one', 'One PDF With These Pages'], ['each', 'A PDF for Each Page'], ['every', 'A PDF for Every … Pages']];
 export function extractOptions(form) {
   const mode = EXTRACT_MODES.some(([key]) => key === form.mode) ? form.mode : null; if (!mode) return { error: 'This way of extracting is not known.' };
   const pages = String(form.pages ?? '').trim(), checked = pages ? pageList(pages, 99999) : { pages: [0] }; if (checked.error) return { error: checked.error };
@@ -165,16 +165,16 @@ export function organizeOptions(list, total) {
 }
 export function combineOptions(files) {
   if (!Array.isArray(files) || files.length < 2) return { error: 'Choose at least two PDFs to put together.' };
-  for (const file of files) { const checked = file.pages && String(file.pages).trim() ? pageList(String(file.pages), 99999) : { pages: [0] }; if (checked.error) return { error: '“' + file.name + '”: ' + checked.error }; }
+  for (const file of files) { const checked = file.pages && String(file.pages).trim() ? pageList(String(file.pages), 99999) : { pages: [0] }; if (checked.error) return { error: '"' + file.name + '": ' + checked.error }; }
   return { options: { parts: files.map(file => ({ token: file.token, pages: String(file.pages || '').trim() })) } };
 }
 export const MARK_COLORS = [['black', 'Black'], ['gray', 'Gray'], ['silver', 'Silver'], ['red', 'Red'], ['blue', 'Blue'], ['green', 'Green']];
-export const BACKGROUND_COLORS = [['cream', 'Cream'], ['lightgray', 'Light gray'], ['lightblue', 'Light blue'], ['lightyellow', 'Light yellow'], ['white', 'White'], ['gray', 'Gray'], ['black', 'Black']];
-export const MARK_FONTS = [['helvetica', 'Sans-serif'], ['helvetica-bold', 'Sans-serif bold'], ['times', 'Serif'], ['times-bold', 'Serif bold'], ['courier', 'Monospace'], ['courier-bold', 'Monospace bold']];
-export const MARK_POSITIONS = [['bottom-right', 'Bottom, right'], ['bottom-center', 'Bottom, centre'], ['bottom-left', 'Bottom, left'], ['top-right', 'Top, right'], ['top-center', 'Top, centre'], ['top-left', 'Top, left']];
-export const TEXT_ALIGNS = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']], LINK_TARGETS = [['url', 'A web address or an email address'], ['page', 'A page of this PDF']];
-export const MARK_MODES = [['add', 'Add'], ['update', 'Update one that is there'], ['remove', 'Remove']];
-export const WATERMARK_POSITIONS = [['center', 'In the middle'], ['tile', 'All over the page']], WATERMARK_LAYERS = [['over', 'Over the page'], ['behind', 'Behind the page']], BACKGROUND_FITS = [['fit', 'Whole picture, in the middle'], ['stretch', 'Stretched to the page']];
+export const BACKGROUND_COLORS = [['cream', 'Cream'], ['lightgray', 'Light Gray'], ['lightblue', 'Light Blue'], ['lightyellow', 'Light Yellow'], ['white', 'White'], ['gray', 'Gray'], ['black', 'Black']];
+export const MARK_FONTS = [['helvetica', 'Sans-Serif'], ['helvetica-bold', 'Sans-Serif Bold'], ['times', 'Serif'], ['times-bold', 'Serif Bold'], ['courier', 'Monospace'], ['courier-bold', 'Monospace Bold']];
+export const MARK_POSITIONS = [['bottom-right', 'Bottom, Right'], ['bottom-center', 'Bottom, Center'], ['bottom-left', 'Bottom, Left'], ['top-right', 'Top, Right'], ['top-center', 'Top, Center'], ['top-left', 'Top, Left']];
+export const TEXT_ALIGNS = [['left', 'Left'], ['center', 'Center'], ['right', 'Right']], LINK_TARGETS = [['url', 'A Web Address or an Email Address'], ['page', 'A Page of This PDF']];
+export const MARK_MODES = [['add', 'Add'], ['update', 'Update One That Is There'], ['remove', 'Remove']];
+export const WATERMARK_POSITIONS = [['center', 'In the Middle'], ['tile', 'All Over the Page']], WATERMARK_LAYERS = [['over', 'Over the Page'], ['behind', 'Behind the Page']], BACKGROUND_FITS = [['fit', 'Whole Picture, in the Middle'], ['stretch', 'Stretched to the Page']];
 // Each family: the fields of its form (id suffix -> option name, kind), and its defaults.
 export const MARK_FAMILIES = {
   headerfooter: { noun: 'header or footer', fields: [['headerLeft', 'text'], ['headerCenter', 'text'], ['headerRight', 'text'], ['footerLeft', 'text'], ['footerCenter', 'text'], ['footerRight', 'text'], ['size', 'text'], ['margin', 'text'], ['color', 'select'], ['font', 'select'], ['pages', 'text'], ['skipFirst', 'check']], defaults: { size: '10', margin: '12', color: 'black', font: 'helvetica', pages: '', skipFirst: false, footerCenter: 'Page {page} of {pages}' } },
@@ -194,7 +194,7 @@ export function markOptions(family, form) {
   for (const [key, kind] of spec.fields) { const value = form.values?.[key]; options[key] = kind === 'check' ? !!value : String(value ?? ''); }
   if (form.imageToken) options.imageToken = form.imageToken;
   if ((family === 'text' || family === 'image') && mode === 'add') {
-    if (!Array.isArray(form.boxes) || !form.boxes.length) return { error: 'Choose the places first: press Choose the places and draw a box on a page for each.' };
+    if (!Array.isArray(form.boxes) || !form.boxes.length) return { error: 'Choose the places first: press Choose the Places and draw a box on a page for each.' };
     options.boxes = form.boxes; if (family === 'text' && !String(options.text).trim()) return { error: 'Type the text.' }; if (family === 'image' && !options.imageToken) return { error: 'Choose a picture first.' };
   }
   if (family === 'headerfooter' && !['headerLeft', 'headerCenter', 'headerRight', 'footerLeft', 'footerCenter', 'footerRight'].some(key => String(options[key]).trim())) return { error: 'Type a text for the header or the footer.' };
@@ -207,7 +207,7 @@ export function markOptions(family, form) {
 }
 // Link: where the places go (a web address or a page) and the places drawn
 export function linkOptions(form) {
-  if (!Array.isArray(form.boxes) || !form.boxes.length) return { error: 'Choose the places first: press Choose the places and draw a box on a page for each.' };
+  if (!Array.isArray(form.boxes) || !form.boxes.length) return { error: 'Choose the places first: press Choose the Places and draw a box on a page for each.' };
   if (form.target === 'page') { const page = Number(String(form.page ?? '').trim()); if (!Number.isInteger(page) || page < 1) return { error: 'Give the page the link goes to (a whole number from 1).' }; return { options: { target: 'page', page, boxes: form.boxes } }; }
   const url = String(form.url ?? '').trim(); if (!url) return { error: 'Type the address the link goes to.' }; return { options: { target: 'url', url, boxes: form.boxes } };
 }

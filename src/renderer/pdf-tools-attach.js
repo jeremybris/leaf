@@ -9,15 +9,15 @@ export function wireAttach({ el, leaf, post, tokenOf, hasSource, ui }) {
   function drawList() {
     const box = el('pdft-files-attach'), busy = ui.running(), signature = files.map(file => file.token).join(',') + '|' + busy;
     if (signature === shown && box.childElementCount && box.contains(document.activeElement)) return; shown = signature;
-    const bar = document.createElement('div'); bar.className = 'pdft-file-bar'; bar.append(button('Add files…', 'Choose the files to attach', () => add(), busy));
-    if (files.length) bar.append(button('Clear the list', 'Take every file off the list', () => { leaf.pdfToolsForget?.(files.map(file => file.token)); files = []; ui.draw(); }, busy));
-    const list = document.createElement('div'); list.className = 'pdft-file-list'; list.setAttribute('role', 'list'); list.setAttribute('aria-label', 'Files to attach');
+    const bar = document.createElement('div'); bar.className = 'pdft-file-bar'; bar.append(button('Add Files…', 'Choose the Files to Attach', () => add(), busy));
+    if (files.length) bar.append(button('Clear the List', 'Take Every File off the List', () => { leaf.pdfToolsForget?.(files.map(file => file.token)); files = []; ui.draw(); }, busy));
+    const list = document.createElement('div'); list.className = 'pdft-file-list'; list.setAttribute('role', 'list'); list.setAttribute('aria-label', 'Files to Attach');
     if (!files.length) { const empty = document.createElement('p'); empty.className = 'pdft-note'; empty.textContent = 'No file yet.'; list.append(empty); }
     files.forEach((file, index) => {
       const row = document.createElement('div'); row.className = 'pdft-file'; row.setAttribute('role', 'listitem');
       const name = document.createElement('div'); name.className = 'pdft-file-name'; const strong = document.createElement('strong'); strong.textContent = file.name; strong.title = file.folder; const small = document.createElement('small'); small.textContent = sizeText(file.size); name.append(strong, small);
       const note = document.createElement('input'); note.type = 'text'; note.className = 'pdft-file-range'; note.style.width = '200px'; note.placeholder = 'Description (optional)'; note.value = file.description; note.setAttribute('aria-label', 'Description of ' + file.name); note.maxLength = 300; note.disabled = busy; note.oninput = () => { file.description = note.value; };
-      row.append(name, note, button('✕', 'Take it off the list', () => { leaf.pdfToolsForget?.([file.token]); files.splice(index, 1); ui.draw(); }, busy)); list.append(row);
+      row.append(name, note, button('×', 'Take It off the List', () => { leaf.pdfToolsForget?.([file.token]); files.splice(index, 1); ui.draw(); }, busy)); list.append(row);
     });
     box.replaceChildren(bar, list);
   }
@@ -40,10 +40,10 @@ export function wireAttach({ el, leaf, post, tokenOf, hasSource, ui }) {
     attached = null; fill(select, [['', 'Looking…']], ''); draw(); ui.draw();
     let result; try { result = await post('/api/pdf-tools/marks', { tool: 'attach', token: await tokenOf() }); } catch (error) { if (mine === ticket) { attached = []; ui.setText(String(error?.message || 'The PDF could not be read.')); fill(select, [['', 'None']], ''); draw(); ui.draw(); } return; }
     if (mine !== ticket || mode() !== 'remove') return;
-    attached = result.marks || []; fill(select, [['', attached.length ? 'Choose what to take out…' : 'Nothing to take out'], ...(attached.length > 1 ? [['all', 'All of them']] : []), ...attached.map(item => [item.id, item.label])], attached.length === 1 ? attached[0].id : '');
+    attached = result.marks || []; fill(select, [['', attached.length ? 'Choose what to take out.' : 'Nothing to take out.'], ...(attached.length > 1 ? [['all', 'All of Them']] : []), ...attached.map(item => [item.id, item.label])], attached.length === 1 ? attached[0].id : '');
     draw(); ui.draw();
   }
-  fill(el('pdft-at-mode'), [['add', 'Attach files'], ['remove', 'Take attached files out']], 'add'); fill(el('pdft-at-id'), [['', '']], '');
+  fill(el('pdft-at-mode'), [['add', 'Attach Files'], ['remove', 'Take Attached Files Out']], 'add'); fill(el('pdft-at-id'), [['', '']], '');
   el('pdft-at-mode').onchange = () => { loadList(); draw(); ui.draw(); };
   el('pdft-at-id').onchange = () => { draw(); ui.draw(); };
   return {

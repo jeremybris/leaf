@@ -17,7 +17,7 @@ export function createRedactView({ el, onChange = () => {} }) {
     list().forEach((rect, at) => {
       const box = document.createElement('div'); box.className = 'pdft-rv-box' + (at === selected ? ' selected' : ''); box.dataset.at = String(at);
       box.style.left = rect[0] * shown + 'px'; box.style.top = rect[1] * shown + 'px'; box.style.width = (rect[2] - rect[0]) * shown + 'px'; box.style.height = (rect[3] - rect[1]) * shown + 'px';
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'pdft-rv-remove'; remove.textContent = '✕'; remove.title = 'Take this box away'; remove.setAttribute('aria-label', 'Take this box away');
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'pdft-rv-remove'; remove.textContent = '×'; remove.title = 'Take This Box Away'; remove.setAttribute('aria-label', 'Take This Box Away');
       remove.onpointerdown = event => event.stopPropagation(); remove.onclick = event => { event.stopPropagation(); list().splice(at, 1); selected = -1; drawBoxes(); changed(); };
       box.append(remove); layer.append(box);
     });
@@ -83,8 +83,8 @@ export function createRedactView({ el, onChange = () => {} }) {
   function open(doc, chosen, { review = false, page = 0, help = '' } = {}) {
     if (finish) close(false);
     pdf = doc; boxes = chosen; index = page; zoom = 1; root.hidden = false; root.dataset.review = review ? 'true' : 'false';
-    el('pdft-rv-done').textContent = review ? 'Cover these places' : 'Done'; el('pdft-rv-cancel').hidden = !review;
-    el('pdft-rv-help').textContent = help || (review ? 'These are the places where the words were found. Take away a box with its ✕, or draw another with the mouse, then press Cover these places.' : 'Draw a box with the mouse over what is to be covered, on as many pages as you like. A box covers whatever is under it: text, pictures and drawings.');
+    el('pdft-rv-done').textContent = review ? 'Cover These Places' : 'Done'; el('pdft-rv-cancel').hidden = !review;
+    el('pdft-rv-help').textContent = help || (review ? 'These are the places where the words were found. Take away a box with its ×, or draw another with the mouse, then press Cover These Places.' : 'Draw a box with the mouse over what is to be covered, on as many pages as you like. A box covers whatever is under it: text, pictures and drawings.');
     const promise = new Promise(resolve => { finish = resolve; }); showPage(); queueMicrotask(() => root.focus?.()); return promise;
   }
   return { open, close: () => { if (!root.hidden) close(false); }, isOpen: () => !root.hidden, boxes: () => boxes };

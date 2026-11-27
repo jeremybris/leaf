@@ -15,7 +15,7 @@ function nameError(list, name, exceptId = null) {
   const clean = cleanName(name);
   if (!clean) return 'Type a name for the collection.';
   if (clean.length > MAX_NAME) return 'A collection name can have at most ' + MAX_NAME + ' characters.';
-  if (list.some(collection => collection.id !== exceptId && sameName(collection.name, clean))) return 'There is already a collection named “' + clean + '”.';
+  if (list.some(collection => collection.id !== exceptId && sameName(collection.name, clean))) return 'There is already a collection named "' + clean + '".';
   return null;
 }
 

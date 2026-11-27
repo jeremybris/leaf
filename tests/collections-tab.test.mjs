@@ -71,7 +71,7 @@ function makePage({ local = true, books = [], collections = [], view = 'Home', r
   const countingWithBook = (list, id) => { calls.withBook++; return collectionsWithBook(list, id); };
   const names = ['$', 'document', 'window', 'state', 'isLocalApp', 'request', 'toast', 'Date', 'findCollection', 'collectionHas', 'collectionsByName', 'recentCollections', 'collectionBooks', 'collectionsWithBook', 'needsViewAll', 'MENU_COLLECTIONS', 'collectionView', 'collectionIdOfView', 'collageBooks',
     'closeBookMenus', 'closeCollectionSubmenus', 'createCollectionFor', 'loadState', 'render', 'setView', 'setCover', 'paletteFor', 'coverUrl', 'byTitleName', 'makeCard', 'makeFolderIcon', 'innerWidth', 'guardCollectionClicks', 'SUBMENU_SWITCH_MS', 'setTimeout', 'clearTimeout', 'CSS', 'booksInside', 'openSubmenus', 'cardWindow', 'bookCards', 'makeCollectionHeart', 'changeOrientationOf', 'bulkActions'];
-  const body = ["const quoted=name=>'“'+name+'”';const addCollectionProgress=()=>{};"].concat(['addBookToCollection', 'adoptUserCollections', 'renderCollectionsTab', 'makeMenuSub', 'makeCollectionMenuItems', 'removeBookFromCollection', 'openAllCollectionsDialog', 'openCollectionDialog', 'renameUserCollection', 'deleteUserCollection', 'makeCollage', 'alignCoverMenu', 'makeUserCollectionCard', 'renderCollectionsOverview', 'renderUserCollectionBooks', 'updateGeneratedCovers'].map(name => cutFunction(src, name))).join('\n')
+  const body = ["const quoted=name=>'\"'+name+'\"';const addCollectionProgress=()=>{};"].concat(['addBookToCollection', 'adoptUserCollections', 'renderCollectionsTab', 'makeMenuSub', 'makeCollectionMenuItems', 'removeBookFromCollection', 'openAllCollectionsDialog', 'openCollectionDialog', 'renameUserCollection', 'deleteUserCollection', 'makeCollage', 'alignCoverMenu', 'makeUserCollectionCard', 'renderCollectionsOverview', 'renderUserCollectionBooks', 'updateGeneratedCovers'].map(name => cutFunction(src, name))).join('\n')
     + '\nreturn { addBookToCollection, adoptUserCollections, renderCollectionsTab, makeCollectionMenuItems, removeBookFromCollection, openAllCollectionsDialog, deleteUserCollection, renameUserCollection, makeUserCollectionCard, renderCollectionsOverview, renderUserCollectionBooks, updateGeneratedCovers };';
   const openSubmenus = new Set(), makeCardStandIn = book => { const card = new El('article', page); card.className = 'book-card'; card.dataset.id = book.id; return card; };
   const cardWindow = { begin() {}, append(grid, items, batch) { grid.append(...items.map(item => batch.make(item))); } }, bookCards = { make: makeCardStandIn };   // (lists of this size are built whole)
@@ -105,44 +105,44 @@ test('the page imports what it uses, and the pop-up\'s elements are in the page'
 });
 
 // ---------------------------------------------------------------------------------------------------- the "Add to Collection" submenu and "View All Collections"
-test('Add to Collection: with five collections or fewer there is no "View All Collections"; with more it is the first row, above a line, then the five that changed last, a line and Create New Collection', () => {
+test('Add to Collection: with five collections or fewer there is no "View All Collections…"; with more it is the first row, above a line, then the five that changed last, a line and Create New Collection…', () => {
   for (const count of [0, 3, 5]) {
     const p = makePage({ collections: Array.from({ length: count }, (_, i) => c('id' + i, 'C' + i, 100 + i)) }), items = p.makeCollectionMenuItems(book('a')), sub = open(items, 'add', p);
-    const rows = rowsOf(sub); assert.ok(!rows.includes('View All Collections'), count + ' collections'); assert.equal(rows.at(-1), 'Create New Collection'); assert.equal(rows.length, count ? count + 2 : 1);
+    const rows = rowsOf(sub); assert.ok(!rows.includes('View All Collections…'), count + ' collections'); assert.equal(rows.at(-1), 'Create New Collection…'); assert.equal(rows.length, count ? count + 2 : 1);
   }
   for (const count of [6, 9]) {
     const p = makePage({ collections: Array.from({ length: count }, (_, i) => c('id' + i, 'C' + i, 100 + i)) }), sub = open(p.makeCollectionMenuItems(book('a')), 'add', p);
-    assert.deepEqual(rowsOf(sub), ['View All Collections', '---', ...[0, 1, 2, 3, 4].map(i => 'C' + (count - 1 - i)), '---', 'Create New Collection'], count + ' collections');
+    assert.deepEqual(rowsOf(sub), ['View All Collections…', '---', ...[0, 1, 2, 3, 4].map(i => 'C' + (count - 1 - i)), '---', 'Create New Collection…'], count + ' collections');
     assert.ok(sub.children[0].className.includes('book-submenu-viewall'), 'its own look');
   }
 });
-test('the submenu is made each time it opens: a collection made a moment ago is in it, and the sixth makes "View All Collections" appear', () => {
+test('the submenu is made each time it opens: a collection made a moment ago is in it, and the sixth makes "View All Collections…" appear', () => {
   const p = makePage({ collections: ['A', 'B', 'C', 'D', 'E'].map((name, i) => c('k' + i, name, i)) }), items = p.makeCollectionMenuItems(book('x'));
-  let sub = open(items, 'add', p); assert.ok(!rowsOf(sub).includes('View All Collections')); assert.equal(rowsOf(sub).length, 7);
-  p.state.userCollections.push(c('k9', 'F', 9)); sub = open(items, 'add', p); assert.equal(rowsOf(sub)[0], 'View All Collections', 'five to six'); assert.equal(rowsOf(sub)[2], 'F');
-  p.state.userCollections.pop(); sub = open(items, 'add', p); assert.ok(!rowsOf(sub).includes('View All Collections'), 'and back to five');
+  let sub = open(items, 'add', p); assert.ok(!rowsOf(sub).includes('View All Collections…')); assert.equal(rowsOf(sub).length, 7);
+  p.state.userCollections.push(c('k9', 'F', 9)); sub = open(items, 'add', p); assert.equal(rowsOf(sub)[0], 'View All Collections…', 'five to six'); assert.equal(rowsOf(sub)[2], 'F');
+  p.state.userCollections.pop(); sub = open(items, 'add', p); assert.ok(!rowsOf(sub).includes('View All Collections…'), 'and back to five');
 });
-test('Add to Collection: a click on a collection of the short list adds that book to that collection; Create New Collection asks for a name for that book', async () => {
+test('Add to Collection: a click on a collection of the short list adds that book to that collection; Create New Collection… asks for a name for that book', async () => {
   const p = makePage({ collections: [c('a', 'Alpha', 1), c('b', 'Beta', 2), c('c', 'Gamma', 3)], books: [book('x')], requestImpl: (url, options, state) => ({ added: true, collection: state.userCollections[1], userCollections: state.userCollections }) }), items = p.makeCollectionMenuItems(book('x')), sub = open(items, 'add', p);
-  assert.deepEqual(rowsOf(sub), ['Gamma', 'Beta', 'Alpha', '---', 'Create New Collection']);
+  assert.deepEqual(rowsOf(sub), ['Gamma', 'Beta', 'Alpha', '---', 'Create New Collection…']);
   sub.children[1].onclick({ stopPropagation() {} }); await settle(); assert.deepEqual(p.requests, [['POST', '/api/collections/b/books', { bookId: 'x' }]], 'the second row: Beta'); assert.ok(p.calls.closed >= 1);
   sub.children.at(-1).onclick({ stopPropagation() {} }); assert.deepEqual(p.calls.created.map(entry => entry[0]), ['x']); assert.equal(p.calls.created[0][1], items.trigger, 'the ⋮ button gets the keyboard back');
 });
-test('"View All Collections" opens a pop-up with every collection, alphabetical, in a scrolling list; clicking one adds the book that opened it to that collection', async () => {
+test('"View All Collections…" opens a pop-up with every collection, alphabetical, in a scrolling list; clicking one adds the book that opened it to that collection', async () => {
   const names = ['zulu', 'Alpha', 'Mike', 'bravo', 'Item 10', 'Item 2', 'Kilo'], collections = names.map((name, i) => c('id' + i, name, 10 + i, i === 2 ? ['x'] : []));
   const p = makePage({ collections, books: [book('x'), book('y')], requestImpl: (url, options, state) => { const id = url.split('/')[3]; const target = state.userCollections.find(item => item.id === id); return { added: true, collection: { ...target, bookIds: [...target.bookIds, JSON.parse(options.body).bookId] }, userCollections: state.userCollections.map(item => (item.id === id ? { ...item, bookIds: [...item.bookIds, JSON.parse(options.body).bookId] } : item)) }; } });
   const items = p.makeCollectionMenuItems(book('y')), sub = open(items, 'add', p), viewAll = sub.children[0]; items.trigger.isConnected = true; const focusLog = []; items.trigger.focus = () => focusLog.push('trigger focused');
   const closed = p.calls.closed; viewAll.onclick({ stopPropagation() {} });
   assert.equal(p.calls.closed, closed + 1, 'the book menu is put away');
   const backdrop = p.$('all-collections-backdrop'), list = p.$('all-collections-list'); assert.equal(backdrop.classList.contains('open'), true, 'the pop-up is open');
-  assert.match(p.$('all-collections-text').textContent, /“Book y” will be added to the collection you choose\./);
+  assert.match(p.$('all-collections-text').textContent, /"Book y" will be added to the collection you choose\./);
   assert.deepEqual(list.children.map(row => row.querySelector('.all-collections-name').textContent), ['Alpha', 'bravo', 'Item 2', 'Item 10', 'Kilo', 'Mike', 'zulu'], 'every collection, alphabetical (numbers as numbers)');
   assert.deepEqual(list.children.map(row => row.querySelector('.all-collections-meta').textContent), ['0 books', '0 books', '0 books', '0 books', '0 books', '1 book', '0 books'], 'how many books each has');
   assert.equal(p.document.activeElement, list.children[0], 'the keyboard is on the first one');
   const toKilo = list.children.find(row => row.querySelector('.all-collections-name').textContent === 'Kilo'); toKilo.onclick({ stopPropagation() {} }); assert.equal(backdrop.classList.contains('open'), true, 'a click straight after it opened (the second click of a double click) picks nothing'); assert.deepEqual(p.requests, []);
   p.clock.t += 500; toKilo.onclick({ stopPropagation() {} }); await settle();
   assert.equal(backdrop.classList.contains('open'), false, 'the pop-up closes'); assert.deepEqual(p.requests, [['POST', '/api/collections/id6/books', { bookId: 'y' }]], 'that book, that collection, once');
-  assert.match(p.toasts.at(-1), /Added “Book y” to “Kilo”\./); assert.equal(p.document.keydown.length, 0); assert.equal(list.children.length, 0, 'the list is emptied');
+  assert.match(p.toasts.at(-1), /Added "Book y" to "Kilo"\./); assert.equal(p.document.keydown.length, 0); assert.equal(list.children.length, 0, 'the list is emptied');
   assert.match(css, /\.all-collections-list\{display:grid;grid-template-columns:minmax\(0,1fr\);gap:2px;max-height:min\(52vh,380px\);overflow-y:auto/, 'a long list scrolls inside the pop-up, and a long name is cut, not widened');
 });
 test('the pop-up: a collection the book is in says so; Esc, Cancel and a clean click outside close it without adding anything; keys move through the list; a held Enter picks nothing; its key listener is removed', async () => {
@@ -150,7 +150,7 @@ test('the pop-up: a collection the book is in says so; Esc, Cancel and a clean c
   const start = () => { const sub = open(items, 'add', p); sub.children[0].onclick({ stopPropagation() {} }); return p.$('all-collections-list'); };
   let list = start(); const member = list.children[1]; assert.ok(member.classList.contains('is-member')); assert.match(member.querySelector('.all-collections-meta').textContent, /✓ in it/); assert.match(member.attrs['aria-label'], /this book is in it/);
   assert.equal(p.document.keydown.length, 1); assert.equal(p.document.keydown[0].capture, true, 'a capture listener');
-  p.clock.t += 500; member.onclick({ stopPropagation() {} }); await settle(); assert.deepEqual(p.requests, [], 'nothing is sent for a book that is already there'); assert.match(p.toasts.at(-1), /already in “B”/); assert.equal(p.document.keydown.length, 0, 'closed: its key listener is gone (the capture flag matches)');
+  p.clock.t += 500; member.onclick({ stopPropagation() {} }); await settle(); assert.deepEqual(p.requests, [], 'nothing is sent for a book that is already there'); assert.match(p.toasts.at(-1), /already in "B"/); assert.equal(p.document.keydown.length, 0, 'closed: its key listener is gone (the capture flag matches)');
   list = start(); assert.equal(p.document.keydown.length, 1);
   assert.equal(p.document.activeElement, list.children[0]); keys(p, 'ArrowDown'); assert.equal(p.document.activeElement, list.children[1]); keys(p, 'End'); assert.equal(p.document.activeElement, list.children[5]); keys(p, 'ArrowDown'); assert.equal(p.document.activeElement, list.children[0], 'it goes round'); keys(p, 'ArrowUp'); assert.equal(p.document.activeElement, list.children[5]); keys(p, 'Home'); assert.equal(p.document.activeElement, list.children[0]);
   const held = keys(p, 'Enter', { repeat: true }); assert.equal(held.prevented, true, 'a held Enter does not activate the row it is on'); assert.deepEqual(p.requests, []);
@@ -195,9 +195,9 @@ test('Remove from: only for a book that is in a collection, made when the menu o
   const x = p.makeCollectionMenuItems(book('x')), z = p.makeCollectionMenuItems(book('z'));
   assert.equal(x.remove.hidden, true, 'not worked out when the card is made'); x.refresh(); z.refresh();
   assert.equal(x.remove.hidden, false); assert.equal(z.remove.hidden, true, 'a book in no collection has no "Remove from"'); assert.equal(x.add.hidden, false);
-  assert.equal(x.remove.querySelector('button').textContent, 'Remove from›', 'the words, then a right arrow'); assert.equal(x.remove.querySelector('.book-menu-arrow').textContent, '›'); assert.equal(x.remove.querySelector('button').attrs['aria-haspopup'], 'menu');
+  assert.equal(x.remove.querySelector('button').textContent, 'Remove From›', 'the words, then a right arrow'); assert.equal(x.remove.querySelector('.book-menu-arrow').textContent, '›'); assert.equal(x.remove.querySelector('button').attrs['aria-haspopup'], 'menu');
   const sub = open(x, 'remove', p); assert.deepEqual(rowsOf(sub), ['Alpha', 'Zeta'], 'the collections the book is in, not the one it is not in');
-  sub.children[1].onclick({ stopPropagation() {} }); await settle(); assert.deepEqual(p.requests, [['DELETE', '/api/collections/a/books/x', undefined]], 'the SECOND row takes the book out of the second collection'); assert.match(p.toasts.at(-1), /Removed “Book x” from “Zeta”\./);
+  sub.children[1].onclick({ stopPropagation() {} }); await settle(); assert.deepEqual(p.requests, [['DELETE', '/api/collections/a/books/x', undefined]], 'the SECOND row takes the book out of the second collection'); assert.match(p.toasts.at(-1), /Removed "Book x" from "Zeta"\./);
   x.refresh(); assert.equal(x.remove.hidden, false, 'still in Alpha'); const again = open(x, 'remove', p); assert.deepEqual(rowsOf(again), ['Alpha']);
   again.children[0].onclick({ stopPropagation() {} }); await settle(); assert.equal(p.requests.at(-1)[1], '/api/collections/b/books/x'); x.refresh(); assert.equal(x.remove.hidden, true, 'taken out of its last collection: the item goes');
   p.state.userCollections = [...p.state.userCollections, c('d', 'Fresh', 9, ['z'])]; assert.equal(z.remove.hidden, true, 'made when the menu opens, not before'); z.refresh(); assert.equal(z.remove.hidden, false, 'a book put in a collection a moment ago has it');
@@ -212,10 +212,10 @@ test('Remove from: a failed request says why and reloads the library; other comp
   const sub = open(items, 'remove', p); sub.children[0].onclick({ stopPropagation() {} }); await settle(); assert.equal(p.toasts.at(-1), 'Could not do that.'); assert.equal(p.calls.loadState, 1);
   const remote = makePage({ local: false, collections: [c('a', 'A', 1, ['x'])] }).makeCollectionMenuItems(book('x')); remote.refresh(); assert.equal(remote.add.hidden, true); assert.equal(remote.remove.hidden, true);
 });
-test('wired: the book menu has Add to Collection, then Remove from, under Open containing folder; the menu refreshes them when it opens; the old "Remove from this collection" is gone', () => {
+test('wired: the book menu has Add to Collection, then Remove from, under Open Containing Folder; the menu refreshes them when it opens; the old "Remove from this collection" is gone', () => {
   assert.ok(src.includes('menu.append(openFolder,collectionItems.add,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,'), 'Add to Collection, then Mark Book as Read, then Download (when it is shown), then Remove from');
   assert.ok(src.includes("closeBookMenus();if(open)fillMenu();menu.hidden=!open;") && src.includes("menu.append(openFolder,collectionItems.add,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,removeLocal,regroup,remove);collectionItems.refresh();"), 'the menu is made, and the two rows refreshed, as it opens');
-  assert.ok(!src.includes('Remove from this collection'), 'one way to take a book out'); assert.ok(src.includes("makeMenuSub('Add to Collection'") && src.includes("makeMenuSub('Remove from'"));
+  assert.ok(!src.includes('Remove from this collection'), 'one way to take a book out'); assert.ok(src.includes("makeMenuSub('Add to Collection'") && src.includes("makeMenuSub('Remove From'"));
 });
 
 // ---------------------------------------------------------------------------------------------------- the one Collections tab and its posters
@@ -235,7 +235,7 @@ test('the Collections page: a poster for each collection in the grid of the book
   const shelf = p.$('shelf'), cards = shelf.querySelectorAll('.user-collection-card'); assert.equal(shelf.classList.contains('folder-browser'), false, 'the same grid as the books');
   assert.ok(cards.every(card => card.classList.contains('book-card') && card.classList.contains('collection-card')), 'drawn like the other cards of the library');
   assert.deepEqual(cards.map(card => card.querySelector('.book-title').textContent), ['Alpha', 'Empty one', 'Mid', 'zeta']);
-  assert.deepEqual(cards.map(card => card.querySelector('.book-author').textContent), ['1 book', 'No books yet', '1 book', '3 books'], 'books that are not in the library are not counted');
+  assert.deepEqual(cards.map(card => card.querySelector('.book-author').textContent), ['1 book', 'No books yet.', '1 book', '3 books'], 'books that are not in the library are not counted');
   assert.ok(cards.every(card => !card.querySelector('.collection-badge')), 'no label of the number of books on the cover (1.9.38)');
   const byName = Object.fromEntries(cards.map(card => [card.querySelector('.book-title').textContent, card.querySelector('.collection-cover')]));
   assert.equal(byName.zeta.querySelectorAll('.collage-tile').length, 4, 'a collage of covers'); assert.equal(byName.Alpha.querySelectorAll('.collage-tile').length, 0); assert.deepEqual(p.calls.covers, ['d', 'e'], 'one book: its own cover');
@@ -265,16 +265,16 @@ test('after a collection is opened (or the way back to the folders) clicks are i
   let e = click(); assert.deepEqual([e.stopped, e.prevented], [false, false], 'normally clicks are left alone');
   guard(); now += 100; e = click(); assert.deepEqual([e.stopped, e.prevented], [true, true], 'the second click of a double click'); now += 350; e = click(); assert.deepEqual([e.stopped, e.prevented], [false, false], 'a later click works');
 });
-test('the ⋮ on a poster has Open, Rename and Delete collection; a second click on it closes the menu; Delete asks first (the real dialog), then deletes only the collection', async () => {
+test('the ⋮ on a poster has Open, Rename and Delete Collection; a second click on it closes the menu; Delete asks first (the real dialog), then deletes only the collection', async () => {
   const collections = [c('k1', 'Alpha', 1, ['a'])], p = makePage({ books: [book('a')], collections, requestImpl: () => ({ removed: true, userCollections: [] }) }); p.renderCollectionsOverview(collections);
   const card = p.$('shelf').querySelector('.user-collection-card'), more = card.querySelector('.book-more-btn'), menu = card.querySelector('.book-menu'); assert.equal(more.textContent, '⋮'); assert.equal(more.attrs['aria-haspopup'], 'menu'); assert.equal(menu.hidden, true);
-  assert.deepEqual(menu.querySelectorAll('button').map(b => b.textContent), ['Open collection', 'Rename collection', 'Change reading orientation for all books', 'Delete collection']); assert.ok(menu.querySelectorAll('button')[3].classList.contains('book-menu-remove'), 'Delete looks like the library\'s other removal (and stays last)'); assert.ok(menu.querySelectorAll('button')[2].classList.contains('book-menu-wrap'), 'the long label wraps');
+  assert.deepEqual(menu.querySelectorAll('button').map(b => b.textContent), ['Open Collection', 'Rename Collection…', 'Change Reading Orientation for All Books…', 'Delete Collection']); assert.ok(menu.querySelectorAll('button')[3].classList.contains('book-menu-remove'), 'Delete looks like the library\'s other removal (and stays last)'); assert.ok(menu.querySelectorAll('button')[2].classList.contains('book-menu-wrap'), 'the long label wraps');
   more.onclick({ stopPropagation() {} }); assert.equal(menu.hidden, false); assert.equal(card.classList.contains('book-menu-open'), true); more.onclick({ stopPropagation() {} }); assert.equal(menu.hidden, true, 'the same button closes it'); assert.equal(card.classList.contains('book-menu-open'), false);
   more.onclick({ stopPropagation() {} }); menu.querySelectorAll('button')[3].onclick({ stopPropagation() {} });
-  const dialog = p.$('collection-backdrop'); assert.equal(dialog.classList.contains('open'), true, 'a question first'); assert.equal(p.$('collection-heading').textContent, 'Delete “Alpha”?'); assert.match(p.$('collection-text').textContent, /The books stay in your library; only the collection is taken away\./); assert.equal(p.$('collection-confirm').textContent, 'Delete collection'); assert.deepEqual(p.requests, [], 'nothing deleted yet');
+  const dialog = p.$('collection-backdrop'); assert.equal(dialog.classList.contains('open'), true, 'a question first'); assert.equal(p.$('collection-heading').textContent, 'Delete "Alpha"?'); assert.match(p.$('collection-text').textContent, /The books stay in your library; only the collection is taken away\./); assert.equal(p.$('collection-confirm').textContent, 'Delete Collection'); assert.deepEqual(p.requests, [], 'nothing deleted yet');
   keys(p, 'Escape'); assert.equal(dialog.classList.contains('open'), false); assert.deepEqual(p.requests, [], 'Esc keeps the collection');
   more.onclick({ stopPropagation() {} }); menu.querySelectorAll('button')[3].onclick({ stopPropagation() {} }); more.isConnected = false; await p.$('collection-confirm').onclick(); await settle();
-  assert.deepEqual(p.requests, [['DELETE', '/api/collections/k1', undefined]]); assert.match(p.toasts.at(-1), /Deleted “Alpha”\./); assert.equal(dialog.classList.contains('open'), false); assert.deepEqual(p.state.userCollections, [], 'the page took the answer');
+  assert.deepEqual(p.requests, [['DELETE', '/api/collections/k1', undefined]]); assert.match(p.toasts.at(-1), /Deleted "Alpha"\./); assert.equal(dialog.classList.contains('open'), false); assert.deepEqual(p.state.userCollections, [], 'the page took the answer');
   assert.ok(p.log.includes('focus collections-tab'), 'the poster is gone with its ⋮: the keyboard goes to the Collections tab');
   more.isConnected = true; menu.querySelectorAll('button')[1].onclick({ stopPropagation() {} }); assert.equal(p.$('collection-heading').textContent, 'Rename Collection', 'Rename opens its dialog'); assert.equal(p.$('collection-name').value, 'Alpha'); keys(p, 'Escape');
   menu.querySelectorAll('button')[0].onclick({ stopPropagation() {} }); assert.equal(p.calls.views.at(-1), 'ucoll:k1', 'Open');
@@ -306,12 +306,12 @@ test('wired in render(): the Collections view has its own title, count, posters 
   assert.ok(src.includes("$('book-total').textContent = overview?collectionsList.length+(collectionsList.length===1?' collection':' collections'):folderBrowser?"));
   assert.ok(src.includes("}else if(overview){renderCollectionsOverview(collectionsList);}else if(userCollection){renderUserCollectionBooks(userCollection,visible.slice().sort(byTitleName));}else if(state.view==='host'){"));
   assert.ok(src.includes("overview?collectionsList.length>0:visible.length>0||childFolders.length>0") && src.includes("overview?'No collections yet.':userCollection?") && src.includes("overview?'Open the ⋮ menu on a book, choose Add to Collection, then Create New Collection.':userCollection?"));
-  assert.ok(src.includes("||!!userCollection||overview||scopeRoot(state.view)==='host';"), 'no "Choose library folder" button on that page (nor on a page opened from it)');
+  assert.ok(src.includes("||!!userCollection||overview||scopeRoot(state.view)==='host';"), 'no "Choose Library Folder…" button on that page (nor on a page opened from it)');
   assert.ok(src.includes("  renderCollectionsTab();renderHostStatus();\n}") || src.includes("  renderCollectionsTab();renderHostStatus();\r\n}"));
   assert.ok(src.includes("function renderCollectionsOverview(list){\n  const shelf=$('shelf');shelf.classList.remove('grouped','folder-browser');") || src.includes("function renderCollectionsOverview(list){\r\n  const shelf=$('shelf');shelf.classList.remove('grouped','folder-browser');"), 'the grid of the books, not the folder browser');
 });
-test('the README describes the one tab, the posters with Delete, Remove from and View All Collections', () => {
-  assert.match(readme, /When more than five collections exist that menu starts with "View All Collections", which opens a pop-up with every collection in alphabetical order \(it scrolls\); clicking one in it puts the book in that collection\./);
-  assert.match(readme, /A book that is in a collection also has "Remove from ›" in its menu/); assert.match(readme, /All collections live in ONE tab of the sidebar, "Collections"/); assert.match(readme, /the ⋮ on its cover has Open, Rename and Delete collection \(the books stay in the library\)/); assert.match(readme, /drawn like a poster in the same grid as the books/);
+test('the README describes the one tab, the posters with Delete, Remove from and View All Collections…', () => {
+  assert.match(readme, /When more than five collections exist that menu starts with "View All Collections…", which opens a pop-up with every collection in alphabetical order \(it scrolls\); clicking one in it puts the book in that collection\./);
+  assert.match(readme, /A book that is in a collection also has "Remove From ›" in its menu/); assert.match(readme, /All collections live in ONE tab of the sidebar, "Collections"/); assert.match(readme, /the ⋮ on its cover has Open Collection, Rename Collection… and Delete Collection \(the books stay in the library\)/); assert.match(readme, /drawn like a poster in the same grid as the books/);
   assert.doesNotMatch(readme, /Each collection is a folder tab in the sidebar/); assert.doesNotMatch(readme, /"Remove from this collection" in a book's menu/);
 });

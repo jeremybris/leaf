@@ -58,7 +58,7 @@ test('wired: the PDF text layer, EPUB frames and foliate frames hand their touch
   assert.ok(/function capturePdfRange\(wrap\)/.test(reader) && /capturePdfRange\(press\.wrap\)/.test(reader), 'the mouse and the finger end in the same capture');
   assert.ok(reader.includes("target.addEventListener('selectstart',event=>{if(nativeTouchSelectionBlocked())event.preventDefault();});") && reader.includes('function nativeTouchSelectionBlocked(){return touchDown.size>0&&Date.now()-touchLastAt<3000&&!touchSelectApplying&&touchSelectAllowed();}'), "the browser's own touch selection (its word selection and Copy bubble) is cancelled while a finger is down");
   assert.equal((reader.match(/setBaseAndExtent\(/g) || []).length, (reader.match(/setBaseAndExtent\(/g) || []).length); assert.ok(!/try\{selection\.setBaseAndExtent\((startNode|place\.node|base\[0\])/.test(reader), 'the touch selections are made through applyTouchSelection');
-  const section = SECTIONS.find(item => item.heading === 'Annotating a Book'), item = section.items.find(entry => entry[0] === 'Selecting with a finger'), text = item?.[1] || '';
+  const section = SECTIONS.find(item => item.heading === 'Annotating a Book'), item = section.items.find(entry => entry[0] === 'Selecting With a Finger'), text = item?.[1] || '';
   assert.ok(item, 'a Controls item'); assert.match(text, /more than half a second/); assert.match(text, /Drag the finger/); assert.match(text, /Lift the finger to end the selection/); assert.match(text, /Tap anywhere else in the book to cancel/); assert.match(text, /not work while the pen is on/);
-  assert.match(section.items.map(entry => entry.join(' ')).join(' '), /Selecting with a finger\) is off while the pen is on/);
+  assert.match(section.items.map(entry => entry.join(' ')).join(' '), /Selecting With a Finger\) is off while the pen is on/);
 });

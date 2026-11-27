@@ -1,0 +1,41 @@
+Leaf Book Library
+Copyright (c) 2026 jeremybris (https://github.com/jeremybris). All rights reserved.
+
+PERMISSION REQUIRED
+
+This source code is published so that it can be read. It is not open source yet.
+
+1. What you may do without asking
+   - Read and study the source code.
+   - Download and run the official releases published at
+     https://github.com/jeremybris/leaf/releases for your own use.
+
+2. What needs permission first
+   Anything else needs the prior written permission of the copyright holder.
+   That includes, in whole or in part:
+   - copying or redistributing the source code or the releases;
+   - modifying it, or making and sharing works based on it;
+   - publishing your own builds;
+   - using it in a product or a service, or for any commercial purpose.
+
+   To ask, open an issue at https://github.com/jeremybris/leaf/issues and say
+   what you would like to do. Permission is given in writing, for that use only.
+
+3. Later license
+   The copyright holder intends to publish Leaf Book Library under the Apache
+   License, Version 2.0 at a later date. Until a version of this file says that
+   it is, this notice applies to every version, and nothing here gives a right
+   under the Apache License now.
+
+4. Parts made by others
+   Leaf includes software, fonts and data made by others. Each stays under its
+   own license; see THIRD-PARTY-NOTICES.md. Nothing in this notice limits the
+   rights those licenses give you in those parts.
+
+5. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OF OR OTHER DEALINGS IN THE SOFTWARE.

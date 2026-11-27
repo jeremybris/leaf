@@ -13,7 +13,7 @@ const html = read('../src/renderer/index.html'), css = read('../src/renderer/sty
 test('the name and the picture at the top of the sidebar are gone, with their styles; the browser tab keeps the icon', () => {
   assert.ok(!html.includes('class="brand"') && !html.includes('brand-mark'), 'no brand block');
   assert.ok(!css.includes('.brand'), 'no brand rules');
-  assert.match(html, /<aside class="sidebar">\n\s*<div class="side-label">YOUR SPACE<\/div>\n\s*<button class="nav active" data-view="Home"/, 'the tabs come first');
+  assert.match(html, /<aside class="sidebar">\n\s*<div class="side-label">Your Space<\/div>\n\s*<button class="nav active" data-view="Home"/, 'the tabs come first');
   assert.match(html, /<link rel="icon" type="image\/png" href="\/app-icon\.png">/);
 });
 

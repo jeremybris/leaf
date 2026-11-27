@@ -28,14 +28,14 @@ function pickFile(argv, { defaultApp = false, cwd, supported, statSync = fs.stat
   let firstProblem = null;
   for (const arg of candidates) {
     const file = resolveArgument(arg, cwd);
-    if (!file) { firstProblem = firstProblem || { error: 'Leaf could not understand the address “' + arg + '”.' }; continue; }
+    if (!file) { firstProblem = firstProblem || { error: 'Leaf could not understand the address "' + arg + '".' }; continue; }
     const name = path.basename(file) || file, ext = path.extname(file).toLowerCase(), kind = kindOfFile(file, statSync);
     if (kind === 'file' && supported.has(ext)) return { file };
     if (firstProblem) continue;
-    if (kind === 'missing') firstProblem = { error: 'Leaf could not find “' + name + '”. It may have been moved or deleted.' };
-    else if (kind === 'folder') firstProblem = { error: '“' + name + '” is a folder, not a book.' };
-    else if (kind === 'unreadable') firstProblem = { error: 'Leaf could not open “' + name + '”.' };
-    else firstProblem = { error: 'Leaf cannot read ' + (ext ? '“' + ext + '” files' : 'a file like “' + name + '”') + '. It opens PDF, EPUB, MOBI, AZW, FB2, comic archives (CBZ, CBR, ZIP, RAR, 7Z), pictures and audiobooks (M4B, MP3, M4A, OPUS, OGG, FLAC).' };
+    if (kind === 'missing') firstProblem = { error: 'Leaf could not find "' + name + '". It may have been moved or deleted.' };
+    else if (kind === 'folder') firstProblem = { error: '"' + name + '" is a folder, not a book.' };
+    else if (kind === 'unreadable') firstProblem = { error: 'Leaf could not open "' + name + '".' };
+    else firstProblem = { error: 'Leaf cannot read ' + (ext ? '"' + ext + '" files' : 'a file like "' + name + '"') + '. It opens PDF, EPUB, MOBI, AZW, FB2, comic archives (CBZ, CBR, ZIP, RAR, 7Z), pictures and audiobooks (M4B, MP3, M4A, OPUS, OGG, FLAC).' };
   }
   return firstProblem;
 }

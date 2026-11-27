@@ -1,6 +1,6 @@
 const { app, BrowserWindow, dialog, ipcMain, shell, Menu, MenuItem, safeStorage, powerMonitor, powerSaveBlocker, Tray, nativeImage } = require('electron');
 const path = require('node:path'), fs = require('node:fs'), fsp = require('node:fs/promises');
-const crypto = require('node:crypto'), http = require('node:http'), os = require('node:os'), express = require('express'), AdmZip = require('adm-zip');
+const crypto = require('node:crypto'), http = require('node:http'), os = require('node:os'), express = require('express'), AdmZip = function AdmZip(...args) { return new (require('adm-zip'))(...args); };   /* (2.0: the zip package is loaded when the first archive is opened, not at every start) */
 const { createVoiceService, normalizeSettings: normalizeVoiceSettings } = require('./voice/piper.cjs');
 app.commandLine.appendSwitch('enable-gpu-rasterization');
 const pairingPin = require('./pairing-pin.cjs'), pinLimiter = pairingPin.createLimiter();   /* (the four-digit pairing PIN and the count of wrong guesses) */
@@ -9,7 +9,7 @@ if (portableData) { try { fs.mkdirSync(portableData, { recursive: true }); app.s
 // One Leaf per profile: a second start (File Explorer opening a book with Leaf while it runs, or the shortcut clicked again) hands its command line to the running one and ends.
 const singleInstance = app.requestSingleInstanceLock();
 if (!singleInstance) app.quit();
-let appStartedDone; const appStarted = new Promise(resolve => { appStartedDone = resolve; });
+let appStartedDone; const appStarted = new Promise(resolve => { appStartedDone = resolve; }); let pageServedDone, lastLocalState = 0; const firstPageServed = new Promise(resolve => { pageServedDone = resolve; }), noticeDropped = new WeakMap();   /* (2.0, a faster start: firstPageServed is done when the window's page has been given the library for the first time; only then is the host's list fetched) */ let pageMarkMade = ''; function pageMark() { if (!pageMarkMade) { try { pageMarkMade = app.getVersion() + '.' + crypto.createHash('sha1').update(fs.readFileSync(path.join(__dirname, '../../dist/renderer/index.html'))).digest('hex').slice(0, 12); } catch { pageMarkMade = app.getVersion() + '.' + Date.now().toString(36); } } return pageMarkMade; }   /* (the mark of this build of the page: its version and a hash of index.html, which names every script and sheet by its content) */ function notifyWhenLoaded(win) { const waiting = noticeDropped.has(win); noticeDropped.set(win, Date.now()); if (waiting) return; win.webContents.once('did-finish-load', () => { const at = noticeDropped.get(win); noticeDropped.delete(win); if (at >= lastLocalState) notifyLibraryChanged(); }); }   /* (a page that is still loading has no one listening: the whole library is not sent to it for nothing; if the change came after the page asked for the library itself, it is told once it has loaded) */
 const openRequests = { pending: [], ready: new WeakSet() };
 app.on('second-instance', (_event, argv, workingDirectory) => { handleSecondInstance(argv, workingDirectory).catch(error => console.warn('Could not open what Windows asked for:', error)); });
 const supported = new Set(['.epub', '.kepub', '.mobi', '.azw3', '.azw', '.fb2', '.pdf', '.cbr', '.cbz', '.zip', '.rar', '.rar5', '.7z', '.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.avif', '.m4b', '.mp3', '.m4a', '.opus', '.ogg', '.flac']);
@@ -359,7 +359,7 @@ async function deleteAllMetadataNow() {
   persist(); await scanLibraryNow(); notifyLibraryChanged();
   return { books: records.length };
 }
-// ---- "Search for an update" (Settings > Application; updater.cjs). The newest release is looked up at the repository built into updater.cjs (github.com/jeremybris/leaf-releases); when it is newer than this version the window asks, and a yes downloads the
+// ---- "Search for an update" (Settings > Application; updater.cjs). The newest release is looked up at the repository built into updater.cjs (github.com/jeremybris/leaf); when it is newer than this version the window asks, and a yes downloads the
 // installer, checks it, starts it quietly and ends Leaf so that the installer can replace the installed one (it opens Leaf again when it is done).
 const updateState = { phase: 'idle', latest: '', received: 0, total: 0, message: '' };
 let updateOffer = null, updateAbort = null;
@@ -413,7 +413,7 @@ const convertService = require('./convert/service.cjs').createConvertService({ z
 convertService.sweepStale().catch(() => {});
 // ---- The PDF Tools tab of Settings (src/main/pdftools): the PDF chosen there is read from disk, changed in memory and written as a NEW file beside it ("Book (cropped).pdf"); the original is never changed.
 const { clipboard: electronClipboard, session: electronSession } = require('electron');
-const pdfToolsService = require('./pdftools/service.cjs').createPdfToolsService({ log: (...args) => console.warn(...args), render: (page, print) => renderPageToPdf(page, print), defaultFolder: () => (Array.isArray(libraryPaths) && libraryPaths[0]) || libraryPath || '' });
+const pdfToolsService = require('./lazy.cjs').lazy(() => require('./pdftools/service.cjs').createPdfToolsService({ log: (...args) => console.warn(...args), render: (page, print) => renderPageToPdf(page, print), defaultFolder: () => (Array.isArray(libraryPaths) && libraryPaths[0]) || libraryPath || '' }));   /* (2.0: made at the first use of a PDF tool; its library took a fifth of a second of every start) */
 // A reading position reported for a book (by the progress route, and by the reader as its window closes).
 // Another computer wrote reading progress here: this computer's own window is shown it a moment later (one message for a burst of page turns).
 let remoteWroteTimer = null;
@@ -480,7 +480,7 @@ const discovered = new Map();
 const libraryDisplayName = () => (libraryPaths.length === 1 ? rootFolderName(libraryPaths[0]) : libraryPaths.length ? 'Library' : 'Leaf') + ' on ' + os.hostname();
 function startDiscoveryListener() {
   if (listener) return;
-  listener = sharing.startListener((info, address) => { if (info.id === instanceId) return; discovered.set(address + ':' + info.port, { url: 'http://' + address + ':' + info.port, name: String(info.name || 'Leaf library').slice(0, 80), books: Number(info.books) || 0, address, port: Number(info.port), seenAt: Date.now() }); }, () => networkLocalOnly);
+  listener = sharing.startListener((info, address) => { if (info.id === instanceId) return; discovered.set(address + ':' + info.port, { url: 'http://' + address + ':' + info.port, name: String(info.name || 'Leaf Library').slice(0, 80), books: Number(info.books) || 0, address, port: Number(info.port), seenAt: Date.now() }); }, () => networkLocalOnly);
 }
 function discoveredLibraries() { const now = Date.now(); for (const [key, entry] of discovered) if (now - entry.seenAt > 20000) discovered.delete(key); return [...discovered.values()].sort((a, b) => a.name.localeCompare(b.name)); }
 async function refreshFirewallStatus() { sharingState.firewall = await sharing.firewallStatus(serverPort); return sharingState.firewall; }
@@ -577,7 +577,7 @@ const hostConnectionModule = require('./host-connection.cjs'), hostConn = hostCo
   onChange: () => { try { const hostStatus = hostConn.publicState().status; if (hostStatus === 'connected') hostCovers.kick(); else if (hostStatus === 'none') hostCovers.forget(); } catch {} try { checkHostResume(); } catch {} clearTimeout(hostNotifyTimer); hostNotifyTimer = setTimeout(() => { try { notifyLibraryChanged(); } catch {} }, 150); if (hostConn.publicState().status === 'connected') { scheduleCopySync(800); scheduleLexiconSync(1500); } },
   onTick: () => { if (hostConn.publicState().status === 'connected' && catalog.some(copyOfThisHost)) scheduleCopySync(0); try { if (hostConn.publicState().status === 'connected') scheduleLexiconSync(0); } catch {} },
   persist: () => { try { persist(false); } catch (error) { console.warn('Could not write library.json:', error); } },
-  loadSnapshot: () => hostSnapshot.load(), saveSnapshot: snapshot => hostSnapshot.save(snapshot), clearSnapshot: () => hostSnapshot.clear(),
+  holdFirst: () => new Promise(resolve => { firstPageServed.then(() => setTimeout(resolve, 300)); setTimeout(resolve, 2500); }), loadSnapshot: () => hostSnapshot.load(), saveSnapshot: snapshot => hostSnapshot.save(snapshot), clearSnapshot: () => hostSnapshot.clear(),
   isFavorite: id => remoteFavorites.has(id), seal: sealPin, unseal: unsealPin,
   profile: () => ({ id: homeProfile, name: profileName(homeProfile) }),   // (the host answers as this profile: its progress, layouts, annotations and marked up copies)
   onConnected: () => { try { hostCovers.kick(); } catch {} syncProfilesWithHost().catch(error => console.warn('The profiles could not be matched with the host:', error?.message || error)).then(() => pushLegacyHostFavorites()).catch(error => console.warn('The hearts of the host\'s books could not be given to the host:', error?.message || error)); try { scheduleLexiconSync(1200); } catch {} },
@@ -783,7 +783,7 @@ const colourCopies = createColourCopies({ dir: path.join(app.getPath('userData')
   saveCopy: async (book, ext, kind, write) => { const original = catalog.find(item => item.id === book.id) || book; const target = await writeBesideOriginal(original, n => markedUp.markedUpCopyName(path.basename(original.path), n, ext, kind), write); await registerMarkedUpCopy(original, target); notifyLibraryChanged(); return { path: target, name: path.basename(target), id: idFor(target) }; } });
 // A book's colouring begun: by the ⋮ menu, or by the heart (`auto`: a book given a heart is coloured whole, as a copy, in the background). A copy in colour already is not made twice.
 async function startBookColouring(book, { auto = false } = {}) {
-  if (!book || book.remote || book.loose || !colourCopies.colourable(book)) return colourCopies.colourable(book) ? null : { bookId: book?.id, state: 'not-colourable', error: 'Only comics, pictures and PDFs can be coloured.' };
+  if (!book || book.remote || book.loose || !colourCopies.colourable(book)) return colourCopies.colourable(book) ? null : { bookId: book?.id, state: 'not-colourable', error: 'Only comics, pictures and PDFs can be colored.' };
   const copies = (Array.isArray(book.markedUpCopies) ? book.markedUpCopies : []).filter(file => / \(in colour(?: \d+)?\)\.[a-z0-9]+$/i.test(path.basename(file)) && fileMayExist(file));
   if (copies.length) return { bookId: book.id, state: 'done', existing: true, copy: { path: copies[0], name: path.basename(copies[0]), id: idFor(copies[0]) } };
   if (markedUp.isMarkedUpCopyName(path.basename(book.path || '')) && / \(in colour(?: \d+)?\)\./i.test(path.basename(book.path || ''))) return { bookId: book.id, state: 'in-colour', error: 'This book cannot be colorized because it is already in color.' };
@@ -1040,6 +1040,49 @@ async function syncDownloadedCopies() {
   })().finally(() => { copySyncRunning = null; if (copySyncAgain) { copySyncAgain = false; scheduleCopySync(1000); } });
   return copySyncRunning;
 }
+// (2.0.1) The marked up copy of a book that is read from the shared library (pen markings, turned pages, a turned picture) is kept on THIS computer: a file in the
+// "Downloaded from <host>" folder of the first library folder, taken into the library the way a downloaded book is (it stands in for the streamed book, with its details, page, heart and
+// collections; "Remove Local Copy" brings the streamed book back). Until 2.0.1 the copy was sent to the host and kept beside the host's book.
+async function keepHostMarkedUpCopy(clientId, bytes, pictureExtension) {
+  const hostBook = hostConn.list().find(item => item.id === clientId);
+  if (!hostBook) return { ok: false, status: 409, error: 'This book belongs to a shared library that is not connected right now.' };
+  const isPicture = ['JPG', 'JPEG', 'PNG', 'GIF', 'WEBP', 'BMP', 'AVIF'].includes(hostBook.format), pictureTypes = { jpg: [0xff, 0xd8, 0xff], jpeg: [0xff, 0xd8, 0xff], png: [0x89, 0x50, 0x4e, 0x47], webp: [0x52, 0x49, 0x46, 0x46] };
+  if (hostBook.format !== 'PDF' && !isPicture) return { ok: false, status: 400, error: 'Markings can only be saved for PDF books and pictures.' };
+  if (hostBook.format === 'PDF') { if (!Buffer.isBuffer(bytes) || bytes.length < 64 || bytes.subarray(0, 5).toString('latin1') !== '%PDF-') return { ok: false, status: 400, error: 'The markings did not arrive as a PDF.' }; }
+  else if (!pictureTypes[pictureExtension] || !Buffer.isBuffer(bytes) || bytes.length < 16 || !pictureTypes[pictureExtension].every((value, index) => bytes[index] === value)) return { ok: false, status: 400, error: 'The turned picture did not arrive as a picture.' };
+  const folder = libraryPaths.find(item => { try { return fs.statSync(item).isDirectory(); } catch { return false; } });
+  if (!folder) return { ok: false, status: 409, error: 'Add a library folder first (Settings > Library), so Leaf has a place on this computer to keep the copy.' };
+  const hostName = hostConn.publicState().name || 'a shared library', hostFile = String(hostBook.filename || ''), extension = hostBook.format === 'PDF' ? '.pdf' : '.' + pictureExtension;
+  const stem = safeName(path.basename(hostFile || String(hostBook.title || 'book'), path.extname(hostFile)), 'book', 150), dir = path.join(folder, safeName('Downloaded from ' + hostName, 'Downloaded books', 80));
+  const nameFor = count => path.join(dir, markedUp.markedUpCopyName(stem + extension, count));
+  let temp = '', target = '', n = 1;
+  try {
+    await fsp.mkdir(dir, { recursive: true });
+    try { const space = await fsp.statfs(dir); if (Number(space.bavail) * Number(space.bsize) < bytes.length + 64 * 1024 * 1024) return { ok: false, status: 507, error: 'There is not enough free space on this computer for the marked up copy (' + Math.ceil(bytes.length / 1048576) + ' MB).' }; } catch {}
+    while (fs.existsSync(nameFor(n)) && n < 1000) n++;
+    if (fs.existsSync(nameFor(n))) return { ok: false, status: 409, error: 'There are already too many marked up copies of this book in its folder.' };
+    temp = nameFor(n) + '.' + crypto.randomBytes(4).toString('hex') + '.saving';
+    await fsp.writeFile(temp, bytes);
+    for (;;) {   /* (linking is atomic and fails when the name has been taken meanwhile: a rename would overwrite) */
+      target = nameFor(n);
+      try { await fsp.link(temp, target); break; }
+      catch (error) {
+        if (error.code === 'EEXIST' && n < 1000) { n++; continue; }
+        if (error.code !== 'EEXIST' && !fs.existsSync(target)) { await fsp.rename(temp, target); temp = ''; break; }
+        throw error;
+      }
+    }
+    if (temp) await fsp.rm(temp, { force: true }).catch(() => {}); temp = '';
+  } catch (error) { if (temp) await fsp.rm(temp, { force: true }).catch(() => {}); return { ok: false, status: 500, error: 'The copy could not be written: ' + (error?.message || 'unknown error') + '.' }; }
+  const copyId = idFor(target); excludedBookIds.delete(copyId);
+  try {
+    const record = markedUp.downloadedCopyRecord({ ...hostBook, favorite: hostConn.supportsFavorites() ? Boolean(hostBook.favorite) : remoteFavorites.has(hostBook.hostId) }, target, hostName); bookMetadata.applyPack(record, bookMetadata.sanitizePack(hostBook), 0); record.metaLinked = true; record.metaCoverPending = bookMetadata.hasCoverChoice(record); pendingCopies.set(target, record); catalog.push(record);
+    userCollectionsModel.copyMembership(userCollections, clientId, copyId);
+    persist(); await scanLibrary();
+    if (!catalog.some(item => item.path === target)) throw new Error('The library did not list the copy.');
+  } catch (error) { const at = catalog.findIndex(item => item.path === target && !item.id); pendingCopies.delete(target); if (at >= 0) catalog.splice(at, 1); console.error('A marked up copy was written, but the library could not be updated:', error); return { ok: false, status: 500, error: 'The copy was saved as ' + target + ', but the library could not be updated: ' + (error?.message || 'unknown error') + '.' }; }
+  return { ok: true, id: copyId, name: path.basename(target), folder: dir };
+}
 async function downloadHostBook(clientId, report = () => {}, options = {}) {
   if (!hostConn.list().some(item => item.id === clientId)) return { ok: false, error: 'This book belongs to a shared library that is not connected right now.' };
   // The copy starts with what the host says about the book now (its page and read mark may have moved since this computer last fetched the list); a host that does not answer in time is taken as it was.
@@ -1200,20 +1243,20 @@ function reconcileMarkedUpCopies() {
 function catalogFingerprint() { let hash = 5381; for (const book of catalog) { const part = book.id + '|' + book.bytes + '|' + book.modified + '|' + (book.coverGenerated ? 1 : 0) + '|' + book.title + '|' + book.author + '|' + book.folder; for (let at = 0; at < part.length; at++) hash = ((hash * 33) ^ part.charCodeAt(at)) >>> 0; } return catalog.length + ':' + hash.toString(16); }
 // Tells the windows of this app that the library changed behind their back (they show it again).
 function notifyLibraryChanged() {
-  for (const win of BrowserWindow.getAllWindows()) { try { if (!win.isDestroyed() && origin && win.webContents.getURL().startsWith(origin)) win.webContents.send('leaf:library-changed', libraryReply(true)); } catch {} }
+  for (const win of BrowserWindow.getAllWindows()) { try { if (!win.isDestroyed() && origin && win.webContents.getURL().startsWith(origin)) { if (win.webContents.isLoadingMainFrame?.()) { notifyWhenLoaded(win); continue; } win.webContents.send('leaf:library-changed', libraryReply(true)); } } catch {} }
 }
 async function chooseLibrary() {
-  const pick = await dialog.showOpenDialog({ title: 'Choose your books folder', properties: ['openDirectory', 'createDirectory'] });
+  const pick = await dialog.showOpenDialog({ title: 'Choose Your Books Folder', properties: ['openDirectory', 'createDirectory'] });
   if (pick.canceled || !pick.filePaths[0]) return null;
   libraryPaths = [pick.filePaths[0]]; libraryPath = libraryPaths[0]; libraryNames = {}; await scanLibrary(); return { ...libraryReply(true) };
 }
 async function pickLibraryFolder() {
-  const pick = await dialog.showOpenDialog({ title: 'Add a books folder', properties: ['openDirectory'] });
+  const pick = await dialog.showOpenDialog({ title: 'Add a Books Folder', properties: ['openDirectory'] });
   return pick.canceled || !pick.filePaths[0] ? null : pick.filePaths[0];
 }
 async function importBooks() {
   if (!libraryPath && !(await chooseLibrary())) return null;
-  const pick = await dialog.showOpenDialog({ title: 'Add books to your library', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Books', extensions: [...supported].map(extension => extension.slice(1)) }] });
+  const pick = await dialog.showOpenDialog({ title: 'Add Books to Your Library', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Books', extensions: [...supported].map(extension => extension.slice(1)) }] });
   if (pick.canceled) return { ...libraryReply(true), added: 0 };
   // The file stays where it is and is read from there (1.9.49): it is not copied into a library folder. A file inside a library folder is that folder's book already; any other is remembered in addedFiles and scanned with the folders.
   let added = 0;
@@ -1356,7 +1399,7 @@ async function startServer() {
     if (painted) { await downloaded.putBlob(hostId, 'colorized', page, painted); return res.type('image/png').send(painted); }
     console.warn('[colorizer] the host did not colour the page (' + why + '); colouring it here');
     try { const png = await colorizer.colorize(req.body, { book: clientId, page }); res.type('image/png').send(png); }
-    catch (error) { const message = error?.message || 'The page could not be coloured.'; res.status(colorizer.status().installed ? 500 : 409).json({ error: message }); }
+    catch (error) { const message = error?.message || 'The page could not be colored.'; res.status(colorizer.status().installed ? 500 : 409).json({ error: message }); }
   }
   // The details of a host's book, changed from here (1.9.40): they are kept on the host, as the pack of details that two computers already trade (POST /api/book/:id/metadata), under the time of this change; a computer that
   // downloaded the book gets them with its next sync. The answer is the book as the host has it now.
@@ -1418,14 +1461,11 @@ async function startServer() {
         return res.json({ ok: await downloaded.putBlob(hostId, 'coloured', page, req.body, 'webp') });
       }
       if (kind === 'file' || kind === 'cover' || kind === 'rar-pages' || kind === 'rar-page' || kind === 'zip-pages' || kind === 'zip-page' || kind === 'audio-info' || kind === 'audio-track') return await hostConn.pipe(req, res, '/api/book/' + hostId + '/' + kind + (kind === 'cover' || kind === 'rar-page' || kind === 'zip-page' || kind === 'audio-track' ? query : ''), { revalidate: kind === 'cover' });
-      if (kind === 'annotated') {   // the marked up copy goes to the host, which keeps it beside the book
-        const extension = String(req.query.ext || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5), reply = await hostConn.upload(req, '/api/book/' + hostId + '/annotated' + (extension ? '?ext=' + extension : ''), req.headers['content-type'] || 'application/octet-stream');
-        if (reply.status === 403) return fail(403, 'The host computer does not accept marked up copies from other computers (it needs a newer Leaf).');
-        if (reply.status !== 200 || !reply.json?.ok) return fail(reply.status >= 400 ? reply.status : 502, reply.json?.error || 'The host computer could not keep the marked up copy.');
-        const copyId = typeof reply.json.id === 'string' && /^[a-f0-9]{8,64}$/.test(reply.json.id) ? reply.json.id : '';
-        if (copyId) { if (remoteFavorites.has(hostId)) remoteFavorites.add(copyId); userCollectionsModel.copyMembership(userCollections, clientId, 'h' + copyId); persist(false); }
-        await hostConn.refresh().catch(() => {});
-        return res.json({ ok: true, name: reply.json.name, library: libraryReply(true) });
+      if (kind === 'annotated') {   /* (2.0.1) the marked up copy is kept on this computer (keepHostMarkedUpCopy); it was sent to the host before */
+        await new Promise((resolve, reject) => express.raw({ type: () => true, limit: '1100mb' })(req, res, error => error ? reject(error) : resolve()));
+        const kept = await keepHostMarkedUpCopy(clientId, req.body, String(req.query.ext || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5));
+        if (!kept.ok) return fail(kept.status || 500, kept.error);
+        return res.json({ ok: true, name: kept.name, id: kept.id, folder: kept.folder, library: libraryReply(true) });
       }
       const reply = await hostConn.bookCall(req.method, '/api/book/' + hostId + '/' + kind, req.body);
       return res.status(reply.status).json(reply.json ?? {});
@@ -1493,7 +1533,7 @@ async function startServer() {
   // One book, as the window sees it (another computer sees the remote shape): a client with a downloaded copy of it asks for it to keep the copy in step.
   web.get('/api/book/:id', (req, res) => { const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404); res.json(localRequest(req) ? b : remoteBookShape(b)); });
   web.get('/api/whoami', (req, res) => res.json({ userName: localRequest(req) ? userName() : '' }));   // (the name annotations are made under)
-  web.get('/api/state', (req, res) => { const local = localRequest(req); res.json({ ...libraryReply(local), networkEnabled, networkLocalOnly, networkUrls: local && networkEnabled ? networkUrls() : [], networkPin: local ? networkPin : undefined, userName: local ? userName() : undefined }); });
+  web.get('/api/state', async (req, res) => { const local = localRequest(req); if (local) { try { await hostConn.previewSettled(); } catch {} lastLocalState = Date.now(); } res.json({ ...libraryReply(local), networkEnabled, networkLocalOnly, networkUrls: local && networkEnabled ? networkUrls() : [], networkPin: local ? networkPin : undefined, userName: local ? userName() : undefined }); if (local) pageServedDone(); });
   web.post('/api/remote/login', (req, res) => {
     if (!networkEnabled) return res.status(403).json({ error: 'Sharing is turned off on the host computer.' });
     const address = req.socket.remoteAddress, hold = pinLimiter.check(address);
@@ -1576,8 +1616,8 @@ async function startServer() {
     if (metadataMatcher.status().running) return res.status(409).json({ error: 'Books are being matched right now.' });
     const wanted = catalog.filter(book => metadataMatcher.needsMatch(book)), left = metadataMatcher.coversLeft(catalog);
     if (!wanted.length && !left.length) return res.json({ ...metadataMatcher.status(), added: 0, total: catalog.length });
-    try { if (!(await metadataMatcher.online())) return res.status(503).json({ error: 'No internet connection: the catalogues cannot be reached right now, so nothing was searched.' }); }
-    catch { return res.status(503).json({ error: 'No internet connection: the catalogues cannot be reached right now, so nothing was searched.' }); }
+    try { if (!(await metadataMatcher.online())) return res.status(503).json({ error: 'No internet connection: the catalogs cannot be reached right now, so nothing was searched.' }); }
+    catch { return res.status(503).json({ error: 'No internet connection: the catalogs cannot be reached right now, so nothing was searched.' }); }
     // The covers that a stopped search left undecided (their details were written, the cover choice was given up) are taken up again, whether or not there are books left to look up (and only once the catalogues can be reached).
     try { metadataMatcher.resumeCovers(catalog); } catch (error) { console.warn('The covers left by a stopped search could not be taken up:', error?.message || error); }
     res.json({ ...metadataMatcher.run(wanted, { reason: 'Search for Metadata' }), total: catalog.length });
@@ -1693,7 +1733,7 @@ async function startServer() {
   web.post('/api/update/download', (req, res) => {
     if (!localRequest(req)) return res.status(403).json({ error: 'Updates are made on the computer that runs Leaf.' });
     if (updateState.phase === 'downloading' || updateState.phase === 'installing') return res.json({ ...updateState });
-    if (!updateOffer) return res.status(409).json({ error: 'Search for an update first.' });
+    if (!updateOffer) return res.status(409).json({ error: 'Search for an Update first.' });
     if (portableData) return res.status(409).json({ error: require('./portable.cjs').UPDATE_MESSAGE(updateOffer.repository) });
     startUpdateDownload(updateOffer); res.json({ ...updateState });
   });
@@ -1724,14 +1764,14 @@ async function startServer() {
   web.post('/api/model/download/cancel', (req, res) => { if (!localRequest(req)) return res.status(403).json({ error: 'This can only be done on this computer.' }); res.json(summaryService.cancelDownload()); });
   // The colorization model (1.8.82): its state, a file chosen for it, and its removal; a page painted (the page comes as a JPEG at the model's working size, the painting goes back as a PNG), all on this computer only.
   web.get('/api/colorizer/status', (req, res) => { if (!localRequest(req)) return res.status(403).json({ error: 'The colorization model lives on the computer that runs Leaf.' }); res.json(colorizer.status()); });
-  web.post('/api/colorizer/choose', async (req, res) => { if (!localRequest(req)) return res.status(403).json({ error: 'This can only be done on this computer.' }); const pick = await dialog.showOpenDialog({ title: 'Choose the colorization model', properties: ['openFile'], filters: [{ name: 'ONNX model', extensions: ['onnx'] }] }); if (pick.canceled || !pick.filePaths?.length) return res.json(colorizer.status()); try { res.json(await colorizer.install(pick.filePaths[0])); } catch (error) { res.status(400).json({ error: error?.message || 'The model could not be installed.' }); } });
+  web.post('/api/colorizer/choose', async (req, res) => { if (!localRequest(req)) return res.status(403).json({ error: 'This can only be done on this computer.' }); const pick = await dialog.showOpenDialog({ title: 'Choose the Colorization Model', properties: ['openFile'], filters: [{ name: 'ONNX Model', extensions: ['onnx'] }] }); if (pick.canceled || !pick.filePaths?.length) return res.json(colorizer.status()); try { res.json(await colorizer.install(pick.filePaths[0])); } catch (error) { res.status(400).json({ error: error?.message || 'The model could not be installed.' }); } });
   web.post('/api/colorizer/install', async (req, res) => { if (!localRequest(req)) return res.status(403).json({ error: 'This can only be done on this computer.' }); try { res.json(await colorizer.install(String(req.body?.path || ''))); } catch (error) { res.status(400).json({ error: error?.message || 'The model could not be installed.' }); } });
   web.delete('/api/colorizer/model', async (req, res) => { if (!localRequest(req)) return res.status(403).json({ error: 'This can only be done on this computer.' }); try { res.json(await colorizer.remove()); } catch (error) { res.status(500).json({ error: error?.message || 'The model could not be removed.' }); } });
   // The coloured page as shown (1.8.87): kept beside its painting when the window has made it, and read back when the book is opened again, so a closed book loses nothing of its colouring.
   web.get('/api/book/:id/colorized-page', async (req, res) => { if (!localRequest(req)) return res.sendStatus(403); const kept = await colorizer.composite(req.params.id, String(req.query.page || '')); if (!kept) return res.sendStatus(404); res.type('image/webp').send(kept); });
   web.post('/api/book/:id/colorized-page', express.raw({ type: () => true, limit: '40mb' }), async (req, res) => { if (!localRequest(req)) return res.sendStatus(403); if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Send the page.' }); res.json({ ok: await colorizer.keepComposite(req.params.id, String(req.query.page || ''), req.body) }); });
   // Whole books coloured (1.8.87): begun from a cover's ⋮ menu; the hidden worker window posts the pages and the end; the window asks how it goes.
-  web.post('/api/book/:id/colorize-book', async (req, res) => { if (!localRequest(req)) return res.sendStatus(403); const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404); try { res.json(await startBookColouring(b, { auto: false })); } catch (error) { res.status(500).json({ error: error?.message || 'The colouring could not be started.' }); } });
+  web.post('/api/book/:id/colorize-book', async (req, res) => { if (!localRequest(req)) return res.sendStatus(403); const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404); try { res.json(await startBookColouring(b, { auto: false })); } catch (error) { res.status(500).json({ error: error?.message || 'The coloring could not be started.' }); } });
   web.get('/api/book/:id/colorize-book', (req, res) => { if (!localRequest(req)) return res.sendStatus(403); res.json(colourCopies.status(req.params.id) || { bookId: req.params.id, state: 'none' }); });
   web.get('/api/colorize-book', (req, res) => { if (!localRequest(req)) return res.sendStatus(403); res.json({ jobs: colourCopies.all(), autoColorize }); });
   web.post('/api/book/:id/colorize-book/page', express.raw({ type: () => true, limit: '80mb' }), async (req, res) => {
@@ -1793,7 +1833,7 @@ async function startServer() {
     if (!localRequest(req) && !bookById(req.params.id, req)) return res.status(404).json({ error: 'Not a book of this library.' });
     if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Send the page as a JPEG or PNG.' });
     try { const png = await colorizer.colorize(req.body, { book: req.params.id, page: String(req.query.page || ''), background: req.query.bg === '1' }); res.type('image/png').send(png); }   // (bg=1: a page for the background, which waits for the book on screen)
-    catch (error) { const message = error?.message || 'The page could not be coloured.'; console.warn('[colorizer] ' + message); res.status(colorizer.status().installed ? 500 : 409).json({ error: message }); }
+    catch (error) { const message = error?.message || 'The page could not be colored.'; console.warn('[colorizer] ' + message); res.status(colorizer.status().installed ? 500 : 409).json({ error: message }); }
   });
   // ---- Findings (1.8.84). What this computer finds out about its books as they are read — the panels and balloons of a comic's pages, a contents page and its
   // chapters, a PDF's page numbering, the text of the pages for searching, whether a book is black and white — is kept (findings.cjs) and handed to the
@@ -1870,7 +1910,7 @@ async function startServer() {
   async function hostSummaryJob(id, method) {   // the host's job as it stands (GET) or stopped (DELETE), kept here when done; when the host is lost midway the summary is made here, under the same id
     const entry = hostSummaries.get(id); if (!entry) return null;
     if (entry.local) { const job = method === 'DELETE' ? summaryService.cancelJob(entry.local) : summaryService.job(entry.local); return job ? { ...job, id, host: false } : null; }
-    const stopped = { id, status: 'cancelled', stage: 'Cancelled', text: '', model: false, error: null, kind: entry.request.kind, label: entry.request.label, host: true };
+    const stopped = { id, status: 'cancelled', stage: 'Cancelled.', text: '', model: false, error: null, kind: entry.request.kind, label: entry.request.label, host: true };
     try {
       const reply = await hostConn.bytesCall(method, '/api/summary/' + encodeURIComponent(entry.hostJobId), null, null, { timeout: 20000, deadline: 30000, maxBytes: 1024 * 1024 });
       if (reply.status === 200 && reply.json && typeof reply.json.status === 'string') {
@@ -1963,8 +2003,8 @@ async function startServer() {
     if (!localRequest(req)) return res.status(403).json({ error: 'A host\'s book is matched on the host.' });
     const b = catalog.find(x => x.id === req.params.id); if (!b) return res.sendStatus(404);
     if (metadataMatcher.status().running) return res.status(409).json({ error: 'Books are being matched right now; try again when that has finished.' });
-    try { if (!(await metadataMatcher.online())) return res.status(503).json({ error: 'No internet connection: the catalogues cannot be reached right now.' }); await metadataMatcher.matchOne(b, { force: true }); metadataChanged(b); persist(false); res.json(b); }
-    catch (error) { res.status(502).json({ error: 'The catalogues could not be searched: ' + (error?.message || 'unknown error') }); }
+    try { if (!(await metadataMatcher.online())) return res.status(503).json({ error: 'No internet connection: the catalogs cannot be reached right now.' }); await metadataMatcher.matchOne(b, { force: true }); metadataChanged(b); persist(false); res.json(b); }
+    catch (error) { res.status(502).json({ error: 'The catalogs could not be searched: ' + (error?.message || 'unknown error') }); }
   });
   // The size of the covers (the slider at the top of the library): kept by the app in ui-settings.json, for this computer's own window only (see ui-settings.cjs).
   web.get('/api/settings/cover-size', (req, res) => {
@@ -2321,7 +2361,7 @@ async function startServer() {
   // The paintbrush of the reader: whether a black-and-white book is coloured (1.8.82) — kept with the book for the profile, and the side that chose last wins between a copy and the host.
   web.put('/api/book/:id/colorize', (req, res) => {
     const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404);
-    if (typeof req.body?.colorize !== 'boolean') return res.status(400).json({ error: 'The colouring is turned on (true) or off (false).' });
+    if (typeof req.body?.colorize !== 'boolean') return res.status(400).json({ error: 'The coloring is turned on (true) or off (false).' });
     const at = Math.min(Number(req.body.at) || Date.now(), Date.now() + 10 * 60 * 1000);
     if (at > (Number(b.colorizeAt) || 0) || b.colorize !== req.body.colorize) { b.colorize = req.body.colorize; b.colorizeAt = Math.max(at, (Number(b.colorizeAt) || 0) + 1); persist(false); remoteWrote(req); noteCopyChange(b, req); }
     res.json(b);
@@ -2405,19 +2445,19 @@ async function startServer() {
   });
   web.put('/api/settings/theme', (req, res) => {
     if (!localRequest(req)) return res.status(403).json({ error: 'This can only be changed on this computer.' });
-    if (!themeStore.isThemeBody(req.body)) return res.status(400).json({ error: 'Send the colours as an object: { colors: { ... } }.' });
-    let saved; try { saved = themeStore.write(path.dirname(statePath), req.body); } catch (error) { return res.status(500).json({ error: 'The colours could not be saved: ' + (error?.message || 'unknown error') + '.' }); }
+    if (!themeStore.isThemeBody(req.body)) return res.status(400).json({ error: 'Send the colors as an object: { colors: { … } }.' });
+    let saved; try { saved = themeStore.write(path.dirname(statePath), req.body); } catch (error) { return res.status(500).json({ error: 'The colors could not be saved: ' + (error?.message || 'unknown error') + '.' }); }
     theme = saved; for (const win of BrowserWindow.getAllWindows()) paintWindow(win);
     res.json(theme);
   });
-  web.use(express.static(path.join(__dirname, '../../dist/renderer'), { setHeaders: (res, file) => { if (/[\\/]fonts[\\/]/.test(file)) { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); } } }));   // (the fonts that come with Leaf are fetched by a book's own page, which is not at this address: they carry the header that lets it)
+  web.use(express.static(path.join(__dirname, '../../dist/renderer'), { setHeaders: (res, file, stat) => { if (/[\\/]fonts[\\/]/.test(file)) { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); } else if (/[\\/]renderer[\\/]assets[\\/][^\\/]+$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); else if (app.isPackaged && stat) res.setHeader('ETag', 'W/"' + pageMark() + '-' + Number(stat.size).toString(16) + '"'); } }));   /* (2.0: a file under assets has its content in its name and is kept by the window for good; for the others the installed program answers with a mark made of its version, because a file inside the package says it was changed at every start, and the page, megabytes of it, was sent again each time) */   // (the fonts that come with Leaf are fetched by a book's own page, which is not at this address: they carry the header that lets it)
   web.use((error, _req, res, _next) => { res.status(Number(error?.status) || 500).json({ error: 'The request could not be processed.' }); });
   networkSession = crypto.randomBytes(32).toString('hex');
   bindAddress = networkEnabled ? '0.0.0.0' : '127.0.0.1';
   const listen = port => new Promise((resolve, reject) => { const candidate = http.createServer(web), failed = error => reject(error); candidate.requestTimeout = 0;   // a marked up copy of a big book can take longer than five minutes to arrive
     candidate.once('error', failed); candidate.listen(port, bindAddress, () => { candidate.removeListener('error', failed); resolve(candidate); }); });
-  try { server = await listen(serverPort || 47281); } catch (error) { if (error.code !== 'EADDRINUSE') throw error; serverPort = 0; server = await listen(0); }
-  serverPort = server.address().port; persist(); origin = 'http://127.0.0.1:' + serverPort;
+  const portSaved = serverPort; try { server = await listen(serverPort || 47281); } catch (error) { if (error.code !== 'EADDRINUSE') throw error; serverPort = 0; server = await listen(0); }
+  serverPort = server.address().port; if (serverPort !== portSaved) persist(); origin = 'http://127.0.0.1:' + serverPort;
   startDiscoveryListener(); if (networkEnabled) startSharing();
 }
 // Help > Controls. A window made by createWindow() has the page with the Controls dialog in it; any other (a shared library's) gets the same text in a plain message box.
@@ -2474,16 +2514,16 @@ function registerPdfToolsHandlers() {
     return pdfToolsService.addPaths(paths.slice(0, 1));
   });
   // Create PDF: the files to make PDFs from (pictures, texts, HTML pages, Markdown, and PDFs to combine), the folder to put a PDF in, and what is on the clipboard. LEAF_TEST_PDFTOOLS_CREATE_FILES and LEAF_TEST_PDFTOOLS_FOLDER stand in for the dialogs.
-  const CREATE_FILTERS = { documents: [{ name: 'Documents and pictures', extensions: ['txt', 'text', 'log', 'csv', 'tsv', 'json', 'xml', 'md', 'markdown', 'html', 'htm', 'xhtml', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif'] }], images: [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif'] }], pdfs: [{ name: 'PDF files', extensions: ['pdf'] }], attachments: [], all: [{ name: 'Documents, pictures and PDFs', extensions: ['pdf', 'txt', 'text', 'log', 'csv', 'tsv', 'json', 'xml', 'md', 'markdown', 'html', 'htm', 'xhtml', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif'] }] };
+  const CREATE_FILTERS = { documents: [{ name: 'Documents and Pictures', extensions: ['txt', 'text', 'log', 'csv', 'tsv', 'json', 'xml', 'md', 'markdown', 'html', 'htm', 'xhtml', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif'] }], images: [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif'] }], pdfs: [{ name: 'PDF Files', extensions: ['pdf'] }], attachments: [], all: [{ name: 'Documents, Pictures and PDFs', extensions: ['pdf', 'txt', 'text', 'log', 'csv', 'tsv', 'json', 'xml', 'md', 'markdown', 'html', 'htm', 'xhtml', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif'] }] };
   ipcMain.handle('leaf:pdftools-pick-files', async (event, kinds) => {
     const win = fromLibrary(event); if (!win) return null; const key = CREATE_FILTERS[kinds] ? kinds : 'documents';
     let paths = null; try { const list = JSON.parse(process.env.LEAF_TEST_PDFTOOLS_CREATE_FILES || 'null'); if (Array.isArray(list)) paths = list.map(String); } catch {}
-    if (!paths) { const pick = await dialog.showOpenDialog(win, { title: key === 'images' ? 'Choose the pictures' : key === 'pdfs' ? 'Choose the PDFs' : key === 'attachments' ? 'Choose the files to attach' : 'Choose the files', properties: ['openFile', 'multiSelections'], filters: [...CREATE_FILTERS[key], { name: 'All files', extensions: ['*'] }] }); if (pick.canceled || !pick.filePaths.length) return null; paths = pick.filePaths; }
+    if (!paths) { const pick = await dialog.showOpenDialog(win, { title: key === 'images' ? 'Choose the Pictures' : key === 'pdfs' ? 'Choose the PDFs' : key === 'attachments' ? 'Choose the Files to Attach' : 'Choose the Files', properties: ['openFile', 'multiSelections'], filters: [...CREATE_FILTERS[key], { name: 'All Files', extensions: ['*'] }] }); if (pick.canceled || !pick.filePaths.length) return null; paths = pick.filePaths; }
     return pdfToolsService.addFiles(paths.slice(0, 500), key);
   });
   ipcMain.handle('leaf:pdftools-pick-folder', async event => {
     const win = fromLibrary(event); if (!win) return null; let folder = process.env.LEAF_TEST_PDFTOOLS_FOLDER || '';
-    if (!folder) { const pick = await dialog.showOpenDialog(win, { title: 'Choose the folder for the new PDF', properties: ['openDirectory', 'createDirectory'] }); if (pick.canceled || !pick.filePaths[0]) return null; folder = pick.filePaths[0]; }
+    if (!folder) { const pick = await dialog.showOpenDialog(win, { title: 'Choose the Folder for the New PDF', properties: ['openDirectory', 'createDirectory'] }); if (pick.canceled || !pick.filePaths[0]) return null; folder = pick.filePaths[0]; }
     return pdfToolsService.addFolder(folder);
   });
   ipcMain.handle('leaf:pdftools-clipboard', async event => {
@@ -2510,7 +2550,7 @@ function registerConvertHandlers() {
     const win = fromLibrary(event), format = known(from); if (!win || !format) return null;
     let paths = presetPaths();
     if (!paths) {
-      const pick = await dialog.showOpenDialog(win, { title: 'Choose the files to convert', properties: ['openFile', 'multiSelections'], filters: [{ name: format.label, extensions: format.extensions.map(extension => extension.slice(1)) }] });
+      const pick = await dialog.showOpenDialog(win, { title: 'Choose the Files to Convert', properties: ['openFile', 'multiSelections'], filters: [{ name: format.label, extensions: format.extensions.map(extension => extension.slice(1)) }] });
       if (pick.canceled || !pick.filePaths.length) return null;
       paths = pick.filePaths;
     }
@@ -2520,7 +2560,7 @@ function registerConvertHandlers() {
   ipcMain.handle('leaf:convert-pick-folder', async event => {
     const win = fromLibrary(event); if (!win) return null;
     if (process.env.LEAF_TEST_CONVERT_FOLDER) return String(process.env.LEAF_TEST_CONVERT_FOLDER);
-    const pick = await dialog.showOpenDialog(win, { title: 'Choose the folder for the converted files', properties: ['openDirectory', 'createDirectory'] });
+    const pick = await dialog.showOpenDialog(win, { title: 'Choose the Folder for the Converted Files', properties: ['openDirectory', 'createDirectory'] });
     return pick.canceled || !pick.filePaths[0] ? null : pick.filePaths[0];
   });
   ipcMain.handle('leaf:convert-forget', async (event, tokens) => { if (fromLibrary(event)) convertService.forget(Array.isArray(tokens) ? tokens.map(String) : []); return true; });
@@ -2678,7 +2718,7 @@ async function openedBookFor(file) {
 async function buildOpenRequest(asked) {
   if (!asked.file) return { error: asked.error };
   try { return { book: await openedBookFor(asked.file) }; }
-  catch (error) { return { error: 'Leaf could not open “' + path.basename(asked.file) + '”' + (error?.code === 'ENOENT' ? '. It may have been moved or deleted.' : error?.message ? ': ' + error.message : '.') }; }
+  catch (error) { return { error: 'Leaf could not open "' + path.basename(asked.file) + '"' + (error?.code === 'ENOENT' ? '. It may have been moved or deleted.' : error?.message ? ': ' + error.message : '.') }; }
 }
 // A request waits until the page asks for it (it may still be loading, or reloading); after that it is sent as it comes.
 function sendOpenRequest(win, request) {
@@ -2737,7 +2777,7 @@ const INSERT_PICTURE_TYPES = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'avif'
 async function pickInsertPictures(event) {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (!win || !appWindows.has(win)) return { error: 'Pictures can only be put in a book in the Leaf window.' };
-  const chosen = await dialog.showOpenDialog(win, { title: 'Insert Pages: choose the pictures', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Pictures', extensions: INSERT_PICTURE_TYPES }, { name: 'All files', extensions: ['*'] }] });
+  const chosen = await dialog.showOpenDialog(win, { title: 'Insert Pages: Choose the Pictures', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Pictures', extensions: INSERT_PICTURE_TYPES }, { name: 'All Files', extensions: ['*'] }] });
   if (chosen.canceled || !chosen.filePaths || !chosen.filePaths.length) return { canceled: true };
   const pictures = []; let total = 0;
   for (const file of chosen.filePaths) {
@@ -2850,14 +2890,14 @@ async function handleSecondInstance(argv, workingDirectory) {
   if (!existing) beginHostResume(requests);
 }
 // The graphics card looked for once the program is up (Chromium's view of the adapters; gpu.cjs); until then the processor is assumed able and the card not.
-async function detectGpu() {
-  try { const info = await app.getGPUInfo('complete').catch(() => app.getGPUInfo('basic')); let features = {}; try { features = app.getGPUFeatureStatus(); } catch {} gpuInfo = describeGpu(info, features); }
+async function detectGpu(kind = 'complete') {
+  try { const info = await app.getGPUInfo(kind).catch(() => app.getGPUInfo('basic')); let features = {}; try { features = app.getGPUFeatureStatus(); } catch {} gpuInfo = describeGpu(info, features); }
   catch (error) { gpuInfo = { available: false, name: '', reason: 'The graphics card could not be looked at: ' + (error?.message || error) }; }
   console.log('[gpu] ' + (gpuInfo.available ? 'graphics card: ' + (gpuInfo.name || 'found') : 'no graphics card for the heavy work: ' + gpuInfo.reason));
 }
 app.whenReady().then(async () => {
   if (!singleInstance) return;
-  detectGpu().catch(() => {});
+  detectGpu('basic').catch(() => {}); setTimeout(() => detectGpu().catch(() => {}), 6000).unref();   /* (2.0: the short report says at once whether there is a graphics card; the complete one, for its proper name, stopped the program for most of a second when it was asked for during the start, so it is asked for later) */
   statePath = path.join(app.getPath('userData'), 'library.json');
   pageEditBooks.sweepSync();   // (changed pages that were never kept, from a start that was cut short)
   colorizer.sweepPartial().catch(() => {}); colourCopies.sweepOld().catch(() => {});   // (what a start that was cut short left: pages being written; pages of a book's colouring that no one went on with for two weeks)
@@ -2874,8 +2914,10 @@ require('./titlebar.cjs').register({ ipcMain, Menu, BrowserWindow, isAppWindow: 
 ipcMain.handle('leaf:set-fullscreen', (event, requested) => {
   const target = BrowserWindow.fromWebContents(event.sender);
   if (!target || target.isDestroyed()) return { ok: false, mode: 'off', reason: 'failed', message: '' };
+  controllerFor(target, require('electron').screen, { power: require('electron').powerMonitor }).setOnMode(spanTitleBar);
   return controllerFor(target, require('electron').screen, { power: require('electron').powerMonitor }).set(requested);
 });
+function spanTitleBar(win, mode) { let edge = ''; try { edge = themeStore.windowBackground(theme); } catch {} try { require('./titlebar.cjs').setSpanning(win, mode === 'span', edge); } catch {} }   // (2.0.1: fullscreen across two monitors has no title strip and no window buttons, like fullscreen on one)
   // The library that was saved is on show at once and the folders are scanned behind the window (with 14,000 books the scan took longer than everything else the start does together); a library that was never scanned has nothing to show, so that one is waited for.
   const fingerprintBefore = catalogFingerprint(), startupScan = libraryPaths.length ? scanLibrary() : null;
   if (startupScan) startupScan.then(() => { if (catalogFingerprint() !== fingerprintBefore) notifyLibraryChanged(); }).catch(error => console.warn('The scan of the library at the start failed:', error?.message || error));   // (a window that is there when the scan is over is told; one that is not yet loads the new list itself)

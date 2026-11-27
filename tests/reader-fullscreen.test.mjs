@@ -45,10 +45,10 @@ test('the "2" button turns the span on, then off; its title, pressed state and t
   const leaf = leafWith(), p = page({ leaf });
   await p.setReaderFullscreen('toggle-span');
   assert.deepEqual(leaf.calls, ['span']);
-  assert.deepEqual([p.two.title, p.two.attrs['aria-pressed'], p.one.attrs['aria-pressed'], p.one.title, p.reader.classList.contains('fullscreen-mode')], ['Exit fullscreen', 'true', 'false', 'Fullscreen on one monitor', true]);
+  assert.deepEqual([p.two.title, p.two.attrs['aria-pressed'], p.one.attrs['aria-pressed'], p.one.title, p.reader.classList.contains('fullscreen-mode')], ['Exit Fullscreen', 'true', 'false', 'Fullscreen on One Monitor', true]);
   await p.setReaderFullscreen('toggle-span');
   assert.deepEqual(leaf.calls, ['span', 'off']);
-  assert.deepEqual([p.two.title, p.two.attrs['aria-pressed'], p.one.title, p.reader.classList.contains('fullscreen-mode')], ['Fullscreen across 2 monitors', 'false', 'Enter fullscreen', false]);
+  assert.deepEqual([p.two.title, p.two.attrs['aria-pressed'], p.one.title, p.reader.classList.contains('fullscreen-mode')], ['Fullscreen Across 2 Monitors', 'false', 'Enter Fullscreen', false]);
   assert.equal(p.two.attrs['aria-label'], undefined, 'its accessible name is the constant one from the page, not rewritten with its state');
 });
 
@@ -58,7 +58,7 @@ test('the Fullscreen button turns one-monitor fullscreen on and off; while spann
   assert.deepEqual(leaf.calls, ['single', 'off']);
   await p.setReaderFullscreen('toggle-span'); await p.setReaderFullscreen('toggle-single');
   assert.deepEqual(leaf.calls.slice(2), ['span', 'single'], 'from the span to one monitor, not off');
-  assert.deepEqual([p.one.title, p.one.attrs['aria-pressed'], p.two.attrs['aria-pressed']], ['Exit fullscreen', 'true', 'false']);
+  assert.deepEqual([p.one.title, p.one.attrs['aria-pressed'], p.two.attrs['aria-pressed']], ['Exit Fullscreen', 'true', 'false']);
   await p.setReaderFullscreen('toggle-span');
   assert.equal(leaf.calls.at(-1), 'span', 'and "2" moves it back');
 });
@@ -115,7 +115,7 @@ test('a book closed while the window was being changed leaves nothing stretched 
 test('in a browser (no window.leaf, or one that fails) Fullscreen still toggles the page as it always did', async () => {
   const p = page({ leaf: undefined });
   await p.setReaderFullscreen('toggle-single');
-  assert.deepEqual([p.get().readerFullscreen, p.reader.classList.contains('fullscreen-mode'), p.one.title], [true, true, 'Exit fullscreen']);
+  assert.deepEqual([p.get().readerFullscreen, p.reader.classList.contains('fullscreen-mode'), p.one.title], [true, true, 'Exit Fullscreen']);
   await p.setReaderFullscreen('toggle-single');
   assert.equal(p.get().readerFullscreen, false);
   const rejecting = page({ leaf: { setFullscreen: () => Promise.reject(new Error('no')) } });

@@ -11,7 +11,7 @@ test('the top bar of the library holds the two buttons and the filter bar at its
   assert.ok(at('back-btn') < at('breadcrumb') && at('breadcrumb') < at('top-left') && at('top-left') < at('choose-btn') && at('choose-btn') < at('add-btn') && at('add-btn') < at('filter-bar') && at('filter-bar') < at('filter-button') && at('filter-button') < at('shelf-button') && at('shelf-button') < at('sort-button') && at('sort-button') < bar.indexOf('class="top-actions"') && bar.indexOf('class="top-actions"') < at('search'), 'the arrow, the (hidden) words, then the buttons, the filters, and the search and the rest at the right');
   assert.ok(!html.includes('id="today"') && !html.includes('<section class="welcome"'), 'no date row under the bar (1.9.76)');
   const shelf = html.slice(html.indexOf('id="library-shelf-section"'), html.indexOf('id="home-lower"')); assert.ok(!shelf.includes('id="filter-bar"') && shelf.includes('id="all-books-browser"'), 'the filters are not above the books any more');
-  assert.ok(html.includes('<div class="breadcrumb" id="breadcrumb">Your library <span>/</span> <b id="crumb">Home</b></div>'), 'the element stays for the code and for a screen reader');
+  assert.ok(html.includes('<div class="breadcrumb" id="breadcrumb">Your Library <span>/</span> <b id="crumb">Home</b></div>'), 'the element stays for the code and for a screen reader');
 });
 
 test('the style: the words are visually hidden, the left group wraps, the filter bar is part of the bar and not pinned by itself, a menu that is open lifts the bar; only colours of the page', () => {
@@ -24,8 +24,8 @@ test('the page code: the pinned place of the first book counts the filter bar on
   const src = read('../src/renderer/src.js');
   assert.ok(src.includes("const barInTop=typeof topbar.contains==='function'&&topbar.contains(bar),titleStrip=(()=>{try{return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tb'))||0;}catch{return 0;}})(),pinned=browser.getBoundingClientRect().top+window.scrollY-titleStrip-topbar.getBoundingClientRect().height-(barInTop?0:bar.getBoundingClientRect().height)-6;"));
   assert.ok(src.includes("stickyTop=Math.ceil(titleStrip+heightOf(document.querySelector('.topbar'))"), 'the letters of the alphabet rail start under the pinned top bar, which hangs under the strip of the title bar');
-  assert.ok(src.includes("{const onHome=isLocalApp&&state.view==='Home';$('choose-btn').hidden=!onHome;$('add-btn').hidden=!onHome;}"), 'Manage library folders and Add books show on the Home tab only');
-  assert.ok(src.includes("$('choose-btn').onclick=$('empty-choose').onclick=chooseLibrary; $('add-btn').onclick=addBooks;") && src.includes("$('choose-btn').textContent=state.libraryPaths.length?'Manage library folders':'Choose library folder';"));
+  assert.ok(src.includes("{const onHome=isLocalApp&&state.view==='Home';$('choose-btn').hidden=!onHome;$('add-btn').hidden=!onHome;}"), 'Manage Library Folders and Add books show on the Home tab only');
+  assert.ok(src.includes("$('choose-btn').onclick=$('empty-choose').onclick=chooseLibrary; $('add-btn').onclick=addBooks;") && src.includes("$('choose-btn').textContent=state.libraryPaths.length?'Manage Library Folders':'Choose Library Folder…';"));
 });
 
 test('the Settings button is a line drawing of a gear (eight teeth, a ring in the middle) in the colour of the other icons, not a text glyph', () => {
@@ -35,9 +35,9 @@ test('the Settings button is a line drawing of a gear (eight teeth, a ring in th
   assert.ok(css.includes('.settings-btn svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;') && css.includes('.lexicon-btn svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;'), 'drawn like the Lexicon button next to it');
 });
 
-test('Home has a Favorites row between Recently opened and Recently added: hearted books only, most recently opened first', () => {
+test('Home has a Favorites row between Recently opened and Recently Added: hearted books only, most recently opened first', () => {
   const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js');
-  const order = ['<h2>Recently opened</h2>', '<h2>Favorites</h2>', '<h2>Recently added</h2>'].map(h => html.indexOf(h));
+  const order = ['<h2>Recently Opened</h2>', '<h2>Favorites</h2>', '<h2>Recently Added</h2>'].map(h => html.indexOf(h));
   assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2], 'the three rows in that order');
   assert.ok(html.includes('id="recent-favorites-shelf"'));
   assert.ok(src.includes("newestBooks(state.books.filter(book => state.favorites.has(book.id)), 20, book => Number(book.lastOpenedAt || book.progress?.updatedAt) || 0, true)"), 'hearted books, ordered like Recently opened, never-opened ones last');

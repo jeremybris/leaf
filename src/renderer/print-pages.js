@@ -12,7 +12,7 @@ export function parsePageRanges(text, { resolve = number => number, max = Infini
   for (const part of source.split(/[,;]+/)) {
     const token = part.trim(); if (!token) continue;
     const match = /^(\d{1,7})(?:\s*-\s*(\d{1,7}))?$/.exec(token);
-    if (!match) return { error: '“' + token + '” is not a page number or a range such as 3-6.' };
+    if (!match) return { error: '"' + token + '" is not a page number or a range such as 3-6.' };
     const first = Number(match[1]), last = match[2] === undefined ? first : Number(match[2]);
     if (last < first) return { error: 'The range ' + token + ' goes backwards; write it as ' + match[2] + '-' + match[1] + '.' };
     if (last - first + 1 > limit) return { error: 'That is more than ' + limit + ' pages. Print fewer pages at a time.' };

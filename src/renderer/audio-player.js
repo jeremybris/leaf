@@ -12,7 +12,7 @@ export const DEFAULT_SETTINGS = { speed: 1, volume: 1, skipBack: 10, skipForward
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 // The speed one step (0.05) faster or slower, held between 0.5 and 3 and kept to two decimals.
 export const stepSpeed = (speed, direction) => clamp(Math.round((Number(speed) + direction * 0.05) * 100) / 100, SPEED_MIN, SPEED_MAX);
-export const formatSpeed = speed => (Math.round(speed * 100) / 100) + 'x';
+export const formatSpeed = speed => (Math.round(speed * 100) / 100) + '×';
 // Where each file of the book begins (milliseconds from the start of the book), and the length of the whole.
 export function startsOf(tracks) { let at = 0; return (tracks || []).map(track => { const start = at; at += Number(track.d) || 0; return start; }); }
 // The file a position of the whole book is in and the place in it: the first file that ends after it, else the last.
@@ -162,15 +162,15 @@ export function createAudioPlayer({ root, book, info, host }) {
     ui.chapterTitle = text('p', 'audio-chapter', ''); titles.appendChild(ui.chapterTitle);
     // the scrubber over the whole book
     const seek = el('div', 'audio-seek'); ui.elapsed = text('span', 'audio-time', '0:00'); ui.remaining = text('span', 'audio-time', '-0:00');
-    const rail = el('div', 'audio-rail'); ui.range = el('input', 'audio-range'); ui.range.type = 'range'; ui.range.min = '0'; ui.range.max = String(Math.max(1, Math.round(total / 1000))); ui.range.step = '1'; ui.range.value = '0'; ui.range.setAttribute('aria-label', 'Position in the book');
+    const rail = el('div', 'audio-rail'); ui.range = el('input', 'audio-range'); ui.range.type = 'range'; ui.range.min = '0'; ui.range.max = String(Math.max(1, Math.round(total / 1000))); ui.range.step = '1'; ui.range.value = '0'; ui.range.setAttribute('aria-label', 'Position in the Book');
     ui.ticks = el('div', 'audio-ticks'); ui.tip = el('output', 'audio-tip'); ui.tip.hidden = true; rail.append(ui.range, ui.ticks, ui.tip); seek.append(ui.elapsed, rail, ui.remaining);
     // the controls
     const transport = el('div', 'audio-transport');
-    ui.prev = button('audio-btn', ICON.prev, 'Previous chapter', previousChapter); ui.back = skipButton(ICON.back, 'back'); ui.play = button('audio-btn audio-play', ICON.play, 'Play', togglePlay); ui.forward = skipButton(ICON.forward, 'forward'); ui.next = button('audio-btn', ICON.next, 'Next chapter', nextChapter);
+    ui.prev = button('audio-btn', ICON.prev, 'Previous Chapter', previousChapter); ui.back = skipButton(ICON.back, 'back'); ui.play = button('audio-btn audio-play', ICON.play, 'Play', togglePlay); ui.forward = skipButton(ICON.forward, 'forward'); ui.next = button('audio-btn', ICON.next, 'Next Chapter', nextChapter);
     transport.append(ui.prev, ui.back, ui.play, ui.forward, ui.next);
     const utility = el('div', 'audio-utility');
-    ui.speed = utilityButton('speed', '1x', 'Playback speed', () => popup('speed')); ui.chapters = utilityButton('chapters', 'Chapters', 'Chapters and bookmarks', () => openSheet()); ui.mark = utilityButton('bookmark', 'Bookmark', 'Add a bookmark here (B)', toggleBookmark);
-    ui.sleep = utilityButton('sleep', 'Sleep', 'Sleep timer', () => popup('sleep')); ui.volume = utilityButton('volume', 'Volume', 'Volume (click to mute)', () => popup('volume'));
+    ui.speed = utilityButton('speed', '1×', 'Playback Speed', () => popup('speed')); ui.chapters = utilityButton('chapters', 'Chapters', 'Chapters and Bookmarks', () => openSheet()); ui.mark = utilityButton('bookmark', 'Bookmark', 'Add a Bookmark Here (B)', toggleBookmark);
+    ui.sleep = utilityButton('sleep', 'Sleep', 'Sleep Timer', () => popup('sleep')); ui.volume = utilityButton('volume', 'Volume', 'Volume (click to mute)', () => popup('volume'));
     utility.append(ui.speed, ui.chapters, ui.mark, ui.sleep, ui.volume);
     ui.error = el('div', 'audio-error'); ui.error.hidden = true;
     ui.bubble = el('span', 'audio-bubble'); ui.bubble.hidden = true;
@@ -202,7 +202,7 @@ export function createAudioPlayer({ root, book, info, host }) {
     ui.speed.querySelector('span').textContent = formatSpeed(settings.speed);
     ui.sleep.querySelector('span').textContent = sleepLabel(); ui.sleep.classList.toggle('on', Boolean(sleep));
     ui.volume.innerHTML = (settings.volume === 0 ? ICON.mute : ICON.volume) + '<span>Volume</span>';
-    const near = bookmarks().find(mark => Math.abs(mark.ms - ms) < BOOKMARK_NEAR_MS); ui.mark.classList.toggle('on', Boolean(near)); ui.mark.title = ui.mark.ariaLabel = near ? 'Remove this bookmark (B)' : 'Add a bookmark here (B)';
+    const near = bookmarks().find(mark => Math.abs(mark.ms - ms) < BOOKMARK_NEAR_MS); ui.mark.classList.toggle('on', Boolean(near)); ui.mark.title = ui.mark.ariaLabel = near ? 'Remove This Bookmark (B)' : 'Add a Bookmark Here (B)';
     updateMediaSession();
   }
   // ---- the pop-ups (speed, sleep, volume) and the sheet of chapters and bookmarks
@@ -214,18 +214,18 @@ export function createAudioPlayer({ root, book, info, host }) {
       const presets = el('div', 'audio-presets'); for (const value of SPEED_PRESETS) { const preset = text('button', 'audio-preset', formatSpeed(value)); preset.type = 'button'; preset.addEventListener('click', () => { setSpeed(value); fill(); }); presets.appendChild(preset); }
       function fill() { now.textContent = formatSpeed(settings.speed); for (const preset of presets.children) preset.classList.toggle('on', preset.textContent === formatSpeed(settings.speed)); } fill(); box.append(row, presets);
     } else if (kind === 'sleep') {
-      for (const minutes of SLEEP_MINUTES) box.appendChild(item(minutes + ' minutes', () => setSleep({ kind: 'minutes', endsAt: Date.now() + minutes * 60000 })));
-      const end = item('End of chapter', () => setSleep({ kind: 'chapter', chapterStart: currentChapter()?.startMs ?? 0 })); if (!chapters.length) { end.disabled = true; end.title = 'No chapters'; } box.appendChild(end);
-      if (sleep?.kind === 'minutes') box.appendChild(item('+ 15 minutes', () => setSleep({ kind: 'minutes', endsAt: sleep.endsAt + 15 * 60000 })));
+      for (const minutes of SLEEP_MINUTES) box.appendChild(item(minutes + ' Minutes', () => setSleep({ kind: 'minutes', endsAt: Date.now() + minutes * 60000 })));
+      const end = item('End of Chapter', () => setSleep({ kind: 'chapter', chapterStart: currentChapter()?.startMs ?? 0 })); if (!chapters.length) { end.disabled = true; end.title = 'No chapters.'; } box.appendChild(end);
+      if (sleep?.kind === 'minutes') box.appendChild(item('+ 15 Minutes', () => setSleep({ kind: 'minutes', endsAt: sleep.endsAt + 15 * 60000 })));
       if (sleep) { const cancel = item('Cancel (' + sleepLabel() + ' left)', () => setSleep(null)); cancel.classList.add('danger'); box.appendChild(cancel); }
     } else if (kind === 'volume') {
       const slider = el('input'); slider.type = 'range'; slider.min = '0'; slider.max = '1'; slider.step = '0.05'; slider.value = String(settings.volume); slider.setAttribute('aria-label', 'Volume'); const level = text('output', 'audio-speed-now', Math.round(settings.volume * 100) + '%');
       slider.addEventListener('input', () => { setVolume(Number(slider.value)); level.textContent = Math.round(settings.volume * 100) + '%'; });
       const mute = item(settings.volume > 0 ? 'Mute' : 'Unmute', () => { toggleMute(); slider.value = String(settings.volume); level.textContent = Math.round(settings.volume * 100) + '%'; mute.textContent = settings.volume > 0 ? 'Mute' : 'Unmute'; });
       box.append(text('h4', '', 'Volume'), slider, level, mute);
-      box.appendChild(text('h4', '', 'Skip back'));
+      box.appendChild(text('h4', '', 'Skip Back'));
       const back = el('div', 'audio-presets'); for (const value of SKIP_BACK_CHOICES) { const choice = text('button', 'audio-preset' + (value === settings.skipBack ? ' on' : ''), value + ' s'); choice.type = 'button'; choice.addEventListener('click', () => { settings.skipBack = value; remember(); paint(); for (const sibling of back.children) sibling.classList.toggle('on', sibling === choice); }); back.appendChild(choice); } box.appendChild(back);
-      box.appendChild(text('h4', '', 'Skip forward'));
+      box.appendChild(text('h4', '', 'Skip Forward'));
       const fwd = el('div', 'audio-presets'); for (const value of SKIP_FORWARD_CHOICES) { const choice = text('button', 'audio-preset' + (value === settings.skipForward ? ' on' : ''), value + ' s'); choice.type = 'button'; choice.addEventListener('click', () => { settings.skipForward = value; remember(); paint(); for (const sibling of fwd.children) sibling.classList.toggle('on', sibling === choice); }); fwd.appendChild(choice); } box.appendChild(fwd);
     }
     function item(label, onClick) { const node = text('button', 'audio-item', label); node.type = 'button'; node.addEventListener('click', onClick); return node; }
@@ -245,15 +245,15 @@ export function createAudioPlayer({ root, book, info, host }) {
       chapters.forEach((chapter, i) => { const end = chapters[i + 1]?.startMs ?? total, row = el('button', 'audio-row' + (i === here ? ' current' : '')); row.type = 'button'; row.append(text('span', 'audio-row-title', chapter.title || 'Chapter ' + (i + 1)), text('span', 'audio-row-time', formatClock(chapter.startMs / 1000) + ' · ' + formatClock((end - chapter.startMs) / 1000))); row.addEventListener('click', () => { seekTo(chapter.startMs); closeSheet(); }); list.appendChild(row); });
     } else {
       const marks = bookmarks(); if (!marks.length) { list.appendChild(text('p', 'audio-empty', 'No bookmarks yet.')); list.appendChild(text('p', 'audio-hint', 'Press the bookmark button (or B) to keep your place.')); }
-      for (const mark of marks) { const row = el('div', 'audio-row'); const go = el('button', 'audio-row-go'); go.type = 'button'; go.append(text('span', 'audio-row-title', mark.title || formatClock(mark.ms / 1000)), text('span', 'audio-row-time', formatClock(mark.ms / 1000))); go.addEventListener('click', () => { seekTo(mark.ms); closeSheet(); }); const del = button('audio-row-del', ICON.trash, 'Delete this bookmark', () => { host.removeBookmark(mark.id); renderSheet(); paint(); }); row.append(go, del); list.appendChild(row); }
+      for (const mark of marks) { const row = el('div', 'audio-row'); const go = el('button', 'audio-row-go'); go.type = 'button'; go.append(text('span', 'audio-row-title', mark.title || formatClock(mark.ms / 1000)), text('span', 'audio-row-time', formatClock(mark.ms / 1000))); go.addEventListener('click', () => { seekTo(mark.ms); closeSheet(); }); const del = button('audio-row-del', ICON.trash, 'Remove This Bookmark', () => { host.removeBookmark(mark.id); renderSheet(); paint(); }); row.append(go, del); list.appendChild(row); }
     }
     box.appendChild(list);
   }
   function showError(error) {
     if (destroyed || errorShown || !ui.error) return; errorShown = true;
     const message = error?.code === 4 || error?.message ? 'This audio file could not be played.' : 'The audiobook could not be played.';
-    ui.error.replaceChildren(text('span', '', message)); const retry = text('button', 'audio-item', 'Try again'); retry.type = 'button'; retry.addEventListener('click', () => loadTrack(index, position() - (starts[index] || 0), true)); ui.error.appendChild(retry);
-    if (index < tracks.length - 1) { const next = text('button', 'audio-item', 'Skip to the next file'); next.type = 'button'; next.addEventListener('click', () => loadTrack(index + 1, 0, true)); ui.error.appendChild(next); }
+    ui.error.replaceChildren(text('span', '', message)); const retry = text('button', 'audio-item', 'Try Again'); retry.type = 'button'; retry.addEventListener('click', () => loadTrack(index, position() - (starts[index] || 0), true)); ui.error.appendChild(retry);
+    if (index < tracks.length - 1) { const next = text('button', 'audio-item', 'Skip to the Next File'); next.type = 'button'; next.addEventListener('click', () => loadTrack(index + 1, 0, true)); ui.error.appendChild(next); }
     ui.error.hidden = false;
   }
   function hideError() { if (ui.error) ui.error.hidden = true; }

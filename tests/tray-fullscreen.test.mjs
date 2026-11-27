@@ -48,10 +48,10 @@ test('a window that is gone, or a page that is gone, is not written to and does 
   const throwing = hider(); throwing.win.webContents.send = () => { throw new Error('page is gone'); }; await assert.doesNotReject(throwing.hideToTray(throwing.win));
 });
 test('shown again after being put away: the page is told once; a window that was never put away says nothing', () => {
-  const line = main.match(/  win\.on\('show', \(\) => \{ if \(hiddenToTray\.delete\(win\)\) tellTray\(win, 'shown'\); \}\);/)?.[0]; assert.ok(line, 'createWindow tells the page when a put-away window is shown');
-  assert.ok(main.indexOf(line) > main.indexOf('function createWindow()') && main.indexOf(line) < main.indexOf('  win.loadURL(origin);\n  return win;'), 'in createWindow');
+  const line = main.match(/  win\.on\('show', \(\) => \{ if \(hiddenToTray\.delete\(win\)\) \{ tellTray\(win, 'shown'\); if \(!minimizeToTray\) applyTray\(\); \} \}\);/)?.[0]; assert.ok(line, 'createWindow tells the page when a put-away window is shown');
+  assert.ok(main.indexOf('function createWindow(') > 0 && main.indexOf(line) > main.indexOf('function createWindow(') && main.indexOf(line) < main.indexOf('  win.loadURL(origin);\n  return win;'), 'in createWindow');
   const events = new EventEmitter(), told = [], hiddenToTray = new WeakSet(), win = events; win.on = events.on.bind(events);
-  new Function('win', 'hiddenToTray', 'tellTray', line)(win, hiddenToTray, (target, state) => told.push(state));
+  new Function('win', 'hiddenToTray', 'tellTray', 'minimizeToTray', 'applyTray', line)(win, hiddenToTray, (target, state) => told.push(state), true, () => { throw new Error('with Minimize to Tray on, the icon is left as it is'); });   // (1.9.87: with the setting off the icon that a start in the background made goes when the window shows: start-hidden.test.mjs)
   events.emit('show'); assert.deepEqual(told, [], 'shown without having been put away');
   hiddenToTray.add(win); events.emit('show'); assert.deepEqual(told, ['shown']); events.emit('show'); assert.deepEqual(told, ['shown'], 'once');
 });

@@ -52,8 +52,8 @@ test('Watermark: text in the middle or all over, over or behind, a picture; the 
   assert.deepEqual(kinds, ['Background', 'Watermark-behind', 'Watermark'], 'the background is lowest, the watermark behind next, the watermark over the page last');
   assert.ok((contentOf(again, 0).match(/TILED/g) || []).length > 3, 'tiled'); assert.match(contentOf(again, 1), /DRAFT/); assert.match(contentOf(again, 0), /\/LeafG\w+ gs/);
   const picture = await applyFamily('watermark', again, { imageToken: 'png', scale: 30, angle: 0, pages: '2' }, null, helpers); assert.equal(picture.marked, 1); assert.match(contentOf(await reload(again), 1), /\/LeafI\w+ Do/);
-  const groups = listGroups(await reload(again), 'watermark'); assert.equal(groups.length, 3); assert.ok(groups.some(group => /Picture/.test(group.label)) && groups.some(group => group.label === '“DRAFT”'));
-  await applyFamily('watermark', again, { mode: 'remove', id: groups.find(group => group.label === '“TILED”').id }, null, helpers); assert.equal(listGroups(await reload(again), 'watermark').length, 2); assert.equal(listGroups(await reload(again), 'background').length, 1, 'the background stays');
+  const groups = listGroups(await reload(again), 'watermark'); assert.equal(groups.length, 3); assert.ok(groups.some(group => /Picture/.test(group.label)) && groups.some(group => group.label === '"DRAFT"'));
+  await applyFamily('watermark', again, { mode: 'remove', id: groups.find(group => group.label === '"TILED"').id }, null, helpers); assert.equal(listGroups(await reload(again), 'watermark').length, 2); assert.equal(listGroups(await reload(again), 'background').length, 1, 'the background stays');
   await assert.rejects(applyFamily('watermark', again, {}), /Type the text/); await assert.rejects(applyFamily('watermark', again, { text: 'a', imageToken: 'png' }), /text or a picture/); await assert.rejects(applyFamily('watermark', again, { imageToken: 'bad' }, null, helpers), /PNG or a JPEG/);
 });
 
@@ -95,7 +95,7 @@ test('Organize: the new order, doubled pages, turned pages, pages left out; the 
 test('Combine: pages of several PDFs in one; ranges; links stay inside each part', async () => {
   const a = await sample(3), b = await sample(2), result = await combineDocuments([{ name: 'a.pdf', doc: a, pages: '2-3' }, { name: 'b.pdf', doc: b, pages: '' }]); assert.equal(result.total, 4);
   const out = await reload(result.parts[0].doc); assert.equal(out.getPageCount(), 4); assert.match(contentOf(out, 0), /Body 2/); assert.match(contentOf(out, 2), /Body 1/);
-  await assert.rejects(combineDocuments([{ name: 'a.pdf', doc: a, pages: '' }]), /at least two/); await assert.rejects(combineDocuments([{ name: 'a.pdf', doc: a, pages: '9' }, { name: 'b.pdf', doc: b, pages: '' }]), /“a\.pdf”: This PDF has 3 pages/);
+  await assert.rejects(combineDocuments([{ name: 'a.pdf', doc: a, pages: '' }]), /at least two/); await assert.rejects(combineDocuments([{ name: 'a.pdf', doc: a, pages: '9' }, { name: 'b.pdf', doc: b, pages: '' }]), /"a\.pdf": This PDF has 3 pages/);
 });
 
 test('the service: the new tools write new files beside the original, name them, list the marks, and combine files that were chosen', async () => {
@@ -103,7 +103,7 @@ test('the service: the new tools write new files beside the original, name them,
     const file = path.join(dir, 'Book.pdf'), second = path.join(dir, 'Second.pdf'), picture = path.join(dir, 'logo.png'); fs.writeFileSync(file, await (await sample(5)).save()); fs.writeFileSync(second, await (await sample(2)).save()); fs.writeFileSync(picture, PNG);
     const service = createPdfToolsService({ log() {} }), token = service.add(file).added.token, before = fs.readFileSync(file);
     const stamped = await service.run({ tool: 'watermark', token, options: { text: 'COPY', size: 40 } }); assert.equal(path.basename(stamped.output), 'Book (watermarked).pdf'); assert.match(stamped.summary, /Added the watermark on 5 pages/);
-    const stampedToken = service.add(stamped.output).added.token, listed = await service.listMarks({ tool: 'watermark', token: stampedToken }); assert.equal(listed.marks.length, 1); assert.equal(listed.marks[0].label, '“COPY”');
+    const stampedToken = service.add(stamped.output).added.token, listed = await service.listMarks({ tool: 'watermark', token: stampedToken }); assert.equal(listed.marks.length, 1); assert.equal(listed.marks[0].label, '"COPY"');
     const removed = await service.run({ tool: 'watermark', token: stampedToken, options: { mode: 'remove', id: listed.marks[0].id } }); assert.equal(path.basename(removed.output), 'Book (watermarked) (watermark removed).pdf'); assert.match(removed.summary, /Took the watermark out of 5 pages/);
     const withPicture = await service.run({ tool: 'background', token, options: { imageToken: service.addFile(picture, 'images').added.token } }); assert.equal(path.basename(withPicture.output), 'Book (background).pdf');
     const extracted = await service.run({ tool: 'extract', token, options: { mode: 'each', pages: '1-3' } }); assert.deepEqual(extracted.outputs.map(output => path.basename(output)), ['Book (page 1).pdf', 'Book (page 2).pdf', 'Book (page 3).pdf']); assert.match(extracted.summary, /Made 3 PDFs of 3 pages/);
@@ -140,6 +140,6 @@ test('review fixes: Combine refuses a PDF whose list of pages is damaged and doe
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pdf-combine-')); try {
     const a = path.join(dir, 'a.pdf'), b = path.join(dir, 'b.pdf'), damaged = await sample(3); damaged.catalog.lookup(N('Pages'), C.PDFDict).set(N('Count'), C.PDFNumber.of(9)); fs.writeFileSync(a, await (await sample(2)).save()); fs.writeFileSync(b, await damaged.save());
     const service = createPdfToolsService({ log() {} }), chosen = service.addFiles([a, b], 'pdfs');
-    await assert.rejects(service.run({ tool: 'combine', token: chosen.added[0].token, options: { parts: chosen.added.map(file => ({ token: file.token, pages: '' })) } }), /“b\.pdf”: The list of pages in this PDF is damaged/);
+    await assert.rejects(service.run({ tool: 'combine', token: chosen.added[0].token, options: { parts: chosen.added.map(file => ({ token: file.token, pages: '' })) } }), /"b\.pdf": The list of pages in this PDF is damaged/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

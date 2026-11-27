@@ -197,7 +197,7 @@ test('MOBI contents of a book with several chapters in one file point at the cha
 test('the page helpers: notes of a run are listed (a few lines, with a count of the rest), a MOBI says in its header whether it is protected', () => {
   const rows = [{ state: 'done', name: 'a.docx', notes: ['Equations were left out.'] }, { state: 'error', name: 'b.docx', notes: ['not shown'] }, { state: 'done', name: 'c.docx' }];
   assert.deepEqual(notesText(rows), ['a.docx: Equations were left out.']);
-  const many = [{ state: 'done', name: 'x', notes: Array.from({ length: 9 }, (_, i) => 'n' + i) }]; const lines = notesText(many); assert.equal(lines.length, 6); assert.equal(lines[5], '... and 4 more notes.');
+  const many = [{ state: 'done', name: 'x', notes: Array.from({ length: 9 }, (_, i) => 'n' + i) }]; const lines = notesText(many); assert.equal(lines.length, 6); assert.equal(lines[5], '… and 4 more notes.');
   const header = encryption => { const b = new Uint8Array(200); const view = new DataView(b.buffer); b.set(Buffer.from('BOOKMOBI'), 60); view.setUint16(76, 2); view.setUint32(78, 100); view.setUint16(100 + 12, encryption); return b; };
   assert.equal(mobiEncryption(header(0)), 0); assert.equal(mobiEncryption(header(1)), 1); assert.equal(mobiEncryption(header(2)), 2);
   assert.equal(mobiEncryption(new Uint8Array(10)), 0); assert.equal(mobiEncryption(new Uint8Array(200)), 0, 'not a MOBI: not for this check to say');

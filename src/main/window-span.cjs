@@ -184,7 +184,9 @@ function createFullscreenController(win, screen, options = {}) {
   const modeNow = () => span ? 'span' : (alive() && win.isFullScreen() ? 'single' : 'off');
   const outcome = (extra = {}) => ({ ok: true, mode: modeNow(), ...extra });
   // Tells the page what the window is now (given outright where the window itself may not have caught up with the event yet).
-  const tell = mode => { try { if (alive() && win.webContents && !win.webContents.isDestroyed()) win.webContents.send('leaf:fullscreen-changed', mode || modeNow()); } catch {} };
+  const tell = mode => { try { if (alive() && win.webContents && !win.webContents.isDestroyed()) win.webContents.send('leaf:fullscreen-changed', mode || modeNow()); } catch {} noteMode(mode); };
+  // (2.0.1) Whoever made the controller hears what the window is now (main.cjs takes the title strip and the window buttons away while it spans two monitors).
+  let onMode = typeof options.onMode === 'function' ? options.onMode : null; const noteMode = mode => { try { if (alive() && onMode) onMode(win, mode || modeNow()); } catch {} };
   const displaysNote = () => { try { return screen.getAllDisplays().map(display => [display.id, display.bounds.x, display.bounds.y, display.bounds.width, display.bounds.height].join(',')).join(' | '); } catch { return '?'; } };
   const awayNow = () => { try { return (typeof win.isMinimized === 'function' && win.isMinimized()) || (typeof win.isVisible === 'function' && !win.isVisible()); } catch { return false; } };
   // Not now: the computer is asleep (between its sleep and its wake) or locked (by what Windows says, or by the lock and unlock messages that were heard).
@@ -286,6 +288,7 @@ function createFullscreenController(win, screen, options = {}) {
   // The box the page lays the book out in while spanning (see spanMargins): sent to the page when it changes (and as zeros when the span ends), as percents of the window's width.
   let layoutSent = '0,0';
   function tellLayout() {
+    noteMode();   // (every beginning and every end of a span comes through here)
     let margins = { left: 0, right: 0 };
     if (span && alive()) { try { const pixels = spanMargins(span.rects, span.target), whole = span.target.width; if (whole > 0) margins = { left: Math.round(pixels.left / whole * 100000) / 1000, right: Math.round(pixels.right / whole * 100000) / 1000 }; } catch {} }     // (percent of the window's width: the same at any zoom and at any scale)
     const key = margins.left + ',' + margins.right;
@@ -475,12 +478,13 @@ function createFullscreenController(win, screen, options = {}) {
       if (mode === 'off') { wanted = 'off'; refusal = null; epoch++; endLook(); }    // (at once: a look that is under way must not put the window back after the person ended it)
       const run = queue.then(() => apply(mode));
       queue = run.catch(() => {});
-      return run.then(answer => { note('asked', { mode, ok: answer.ok, now: answer.mode, wanted, displays: displaysNote() }); return answer; }).catch(() => ({ ok: false, mode: modeNow(), reason: 'failed', message: MESSAGES.failed }));
+      return run.then(answer => { note('asked', { mode, ok: answer.ok, now: answer.mode, wanted, displays: displaysNote() }); noteMode(answer.mode); return answer; }).catch(() => ({ ok: false, mode: modeNow(), reason: 'failed', message: MESSAGES.failed }));
     },
     mode: modeNow,
     wantedMode: () => wanted,
     changing: () => busy > 0,
     disturb: reason => disturbed(reason || 'asked'),
+    setOnMode(listener) { if (typeof listener === 'function') onMode = listener; },   // (the controller may have been made by a call that had no listener to give)
     dispose() { wanted = 'off'; letGo(); unhook(); span = null; }
   };
 }
@@ -492,6 +496,7 @@ function isChanging(win) { const controller = controllers.get(win); return !!con
 function controllerFor(win, screen, options) {
   let controller = controllers.get(win);
   if (!controller) { controller = createFullscreenController(win, screen, options); controllers.set(win, controller); }
+  else if (options && typeof options.onMode === 'function') controller.setOnMode(options.onMode);
   return controller;
 }
 

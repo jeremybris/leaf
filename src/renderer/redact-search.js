@@ -5,10 +5,10 @@ const WORD = '[\\p{L}\\p{N}_]';
 
 // Patterns for the things people want gone: a few common kinds, chosen by a box each.
 export const PRESETS = [
-  { id: 'email', label: 'Email addresses', source: '[\\p{L}\\p{N}._%+\\-]+@[\\p{L}\\p{N}.\\-]+\\.\\p{L}{2,}' },
-  { id: 'url', label: 'Web addresses', source: '(?:https?:\\/\\/|www\\.)[^\\s<>"\']+' },
-  { id: 'phone', label: 'Phone numbers', source: '(?<![\\p{N}])(?:\\+\\d{1,3}[ .\\-]?)?(?:\\(\\d{2,4}\\)[ .\\-]?|\\d{2,4}[ .\\-])\\d{3,4}[ .\\-]\\d{3,4}(?![\\p{N}])' },
-  { id: 'long-number', label: 'Long numbers (cards, accounts, identity numbers)', source: '(?<![\\p{N}])\\d(?:[ \\-]?\\d){8,18}(?![\\p{N}])' },
+  { id: 'email', label: 'Email Addresses', source: '[\\p{L}\\p{N}._%+\\-]+@[\\p{L}\\p{N}.\\-]+\\.\\p{L}{2,}' },
+  { id: 'url', label: 'Web Addresses', source: '(?:https?:\\/\\/|www\\.)[^\\s<>"\']+' },
+  { id: 'phone', label: 'Phone Numbers', source: '(?<![\\p{N}])(?:\\+\\d{1,3}[ .\\-]?)?(?:\\(\\d{2,4}\\)[ .\\-]?|\\d{2,4}[ .\\-])\\d{3,4}[ .\\-]\\d{3,4}(?![\\p{N}])' },
+  { id: 'long-number', label: 'Long Numbers (cards, accounts, identity numbers)', source: '(?<![\\p{N}])\\d(?:[ \\-]?\\d){8,18}(?![\\p{N}])' },
 ];
 export const LIMITS = { terms: 200, termLength: 300, matchesPerPage: 3000 };
 
@@ -16,11 +16,11 @@ export const LIMITS = { terms: 200, termLength: 300, matchesPerPage: 3000 };
 export function matchersFor(form) {
   const lines = [...new Set(String(form.terms ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean))], flags = 'gu' + (form.matchCase ? '' : 'i'), matchers = [];
   if (lines.length > LIMITS.terms) return { error: 'There are too many words to look for (' + LIMITS.terms + ' at most).' };
-  for (const line of lines) if (line.length > LIMITS.termLength) return { error: 'A word or pattern is too long (' + LIMITS.termLength + ' letters at most): “' + line.slice(0, 30) + '…”' };
+  for (const line of lines) if (line.length > LIMITS.termLength) return { error: 'A word or pattern is too long (' + LIMITS.termLength + ' letters at most): "' + line.slice(0, 30) + '…".' };
   if (form.pattern) {
     for (const line of lines) {
-      let regex; try { regex = new RegExp(line, flags); } catch (error) { return { error: 'The pattern “' + line + '” is not valid (' + String(error?.message || '').replace(/^Invalid regular expression: /, '').slice(0, 100) + ').' }; }
-      if (regex.test('')) return { error: 'The pattern “' + line + '” matches nothing at all, so it would cover everything.' };
+      let regex; try { regex = new RegExp(line, flags); } catch (error) { return { error: 'The pattern "' + line + '" is not valid (' + String(error?.message || '').replace(/^Invalid regular expression: /, '').slice(0, 100) + ').' }; }
+      if (regex.test('')) return { error: 'The pattern "' + line + '" matches nothing at all, so it would cover everything.' };
       matchers.push({ source: line, flags });
     }
   } else if (lines.length) {

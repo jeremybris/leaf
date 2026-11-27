@@ -36,10 +36,10 @@ test('no number in a name, or the same number twice: the order is unclear and th
   assert.equal(none.error, 'unnumbered'); assert.deepEqual(none.unnumbered, ['cover.png', 'back.png']);
   assert.equal(UNCLEAR_ORDER_TITLE, 'The order of the pictures is unclear');
   const text = unclearOrderMessage(none);
-  assert.match(text, /^It is unclear in which order the pictures should be placed in the book, because they are not numbered\./); assert.match(text, /“cover\.png”, “back\.png”/); assert.doesNotMatch(text, /daw 4/, 'a numbered picture is not blamed');
+  assert.match(text, /^It is unclear in which order the pictures should be placed in the book, because they are not numbered\./); assert.match(text, /"cover\.png", "back\.png"/); assert.doesNotMatch(text, /daw 4/, 'a numbered picture is not blamed');
   const one = orderPictures(['cover.png']); assert.equal(one.error, 'unnumbered', 'a single picture with no number asks nothing different'); assert.match(unclearOrderMessage(one), /not numbered/);
   const same = orderPictures(['a 4.png', 'b 5.png', 'c 4.png']); assert.equal(same.error, 'same'); assert.deepEqual(same.same, [['a 4.png', 'c 4.png']]);
-  assert.match(unclearOrderMessage(same), /“a 4\.png”, “c 4\.png” have the same number/);
+  assert.match(unclearOrderMessage(same), /"a 4\.png", "c 4\.png" have the same number/);
   assert.equal(orderPictures([]).error, 'unchosen'); assert.equal(orderPictures(undefined).error, 'unchosen');
 });
 
@@ -78,7 +78,7 @@ function fakeJpeg({ width = 40, height = 30, components = 3, marker = 0xc0, prec
 test('a JPEG goes in as it is unless it cannot (CMYK, arithmetic, 12 bits); one the camera stored turned goes in as it is too; the size is read from its frame', () => {
   const plain = jpegInfo(fakeJpeg({ width: 1200, height: 800 })); assert.deepEqual([plain.width, plain.height, plain.components, plain.progressive, plain.embeddable, plain.orientation], [1200, 800, 3, false, true, 1]);
   assert.equal(jpegInfo(fakeJpeg({ components: 1 })).embeddable, true); assert.equal(jpegInfo(fakeJpeg({ marker: 0xc2 })).progressive, true); assert.equal(jpegInfo(fakeJpeg({ marker: 0xc2 })).embeddable, true);
-  for (const [options, word] of [[{ components: 4 }, /4 colour channels/], [{ marker: 0xc9 }, /arithmetic/], [{ precision: 12 }, /12 bits/]]) { const info = jpegInfo(fakeJpeg(options)); assert.equal(info.embeddable, false, JSON.stringify(options)); assert.match(info.reason, word); }
+  for (const [options, word] of [[{ components: 4 }, /4 color channels/], [{ marker: 0xc9 }, /arithmetic/], [{ precision: 12 }, /12 bits/]]) { const info = jpegInfo(fakeJpeg(options)); assert.equal(info.embeddable, false, JSON.stringify(options)); assert.match(info.reason, word); }
   for (const orientation of [2, 3, 4, 5, 6, 7, 8]) { const info = jpegInfo(fakeJpeg({ orientation })); assert.equal(info.embeddable, true, 'orientation ' + orientation + ' goes in as it is, drawn turned'); assert.equal(info.orientation, orientation); }
   assert.equal(jpegInfo(fakeJpeg({ orientation: 1 })).embeddable, true, 'upright is as it is'); assert.equal(jpegInfo(fakeJpeg({ orientation: 9 })).orientation, 1, 'an orientation that does not exist is no orientation');
   assert.equal(jpegInfo(new Uint8Array([1, 2, 3, 4])).embeddable, false); assert.equal(jpegInfo(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])).embeddable, false, 'no frame: no size');
@@ -317,7 +317,7 @@ test('the window of an insertion: the pictures in their order, no pages to choos
   assert.equal(elements['pages-pages-field'].hidden, true, 'no pages to choose'); assert.equal(elements['pages-before-field'].hidden, false); assert.equal(elements['pages-pick'].hidden, true);
   assert.equal(elements['pages-pictures'].hidden, false); assert.deepEqual(elements['pages-pictures-list'].children.map(item => item.textContent), ['daw 4.jpg', 'sdve 5.jpg', 'qwd 7.jpg'], 'in the order they go in');
   assert.equal(elements['pages-grid'].children.length, 21, '20 pages and the end of the book'); assert.match(elements['pages-summary'].textContent, /^Now choose where they go/); assert.equal(win.doc.activeElement, elements['pages-before']);
-  assert.match(elements['pages-hint'].textContent, /“end” to put the pictures after the last page/); assert.equal(elements['pages-before'].attrs['aria-label'], 'The page the pictures go in front of');
+  assert.match(elements['pages-hint'].textContent, /"end" to put the pictures after the last page/); assert.equal(elements['pages-before'].attrs['aria-label'], 'The Page the Pictures Go in Front Of');
   win.typeIn('pages-before', '12'); assert.equal(elements['pages-summary'].textContent, 'Insert 3 pictures in front of page 12. They will be pages 12-14.'); assert.equal(elements['pages-go'].disabled, false);
   win.typeIn('pages-before', 'end'); assert.equal(elements['pages-summary'].textContent, 'Insert 3 pictures at the end of the book. They will be pages 21-23.');
   win.typeIn('pages-before', '25'); assert.match(elements['pages-error'].textContent, /no page 25/); assert.equal(elements['pages-go'].disabled, true); assert.equal(elements['pages-error'].hidden, false);
@@ -334,7 +334,7 @@ test('the window of an insertion: the pictures in their order, no pages to choos
   assert.equal(elements['pages-heading'].textContent, 'Delete Pages'); assert.equal(elements['pages-pages-field'].hidden, false); assert.equal(elements['pages-pictures'].hidden, true); assert.equal(elements['pages-before-field'].hidden, true); assert.equal(elements['pages-grid'].children.length, 5);
   organizer.close();
   organizer.open('move', { total: 5, thumbnail: async () => null, apply: async () => {}, label: () => '' });
-  assert.equal(elements['pages-heading'].textContent, 'Move Pages'); assert.equal(elements['pages-pick'].hidden, false); assert.equal(elements['pages-before-field'].hidden, false); assert.equal(elements['pages-pictures'].hidden, true); assert.equal(elements['pages-before'].attrs['aria-label'], 'The page the moved pages go in front of');
+  assert.equal(elements['pages-heading'].textContent, 'Move Pages'); assert.equal(elements['pages-pick'].hidden, false); assert.equal(elements['pages-before-field'].hidden, false); assert.equal(elements['pages-pictures'].hidden, true); assert.equal(elements['pages-before'].attrs['aria-label'], 'The Page the Moved Pages Go in Front Of');
   organizer.close();
 });
 
@@ -377,7 +377,7 @@ test('Insert Pages in the reader: pictures without a number (or with the same nu
   const told = []; const h = startInsertHarness({ ok: true, pictures: [picture('daw 4.png'), picture('cover.png')] });
   await h.run((title, text) => told.push([title, text]));
   assert.equal(h.opened.length, 0, 'no window'); assert.equal(h.toasts.length, 0); assert.equal(told.length, 1);
-  assert.equal(told[0][0], 'The order of the pictures is unclear'); assert.match(told[0][1], /It is unclear in which order the pictures should be placed in the book, because they are not numbered\..*“cover\.png”/);
+  assert.equal(told[0][0], 'The order of the pictures is unclear'); assert.match(told[0][1], /It is unclear in which order the pictures should be placed in the book, because they are not numbered\..*"cover\.png"/);
   const same = startInsertHarness({ ok: true, pictures: [picture('a 4.png'), picture('b 4.png')] }); const sameTold = []; await same.run((title, text) => sameTold.push(text)); assert.equal(same.opened.length, 0); assert.match(sameTold[0], /have the same number/);
   const quiet = startInsertHarness({ ok: true, pictures: [picture('x.png')] }); await quiet.run(); assert.equal(quiet.toasts.length, 1, 'without a message window it is a toast'); assert.match(quiet.toasts[0], /not numbered/);
 });
@@ -488,7 +488,7 @@ test('wired: the choice goes to the file window, the window says when a PDF is o
   assert.ok(reader.includes("+'&pages='+(change.kind==='insert'?change.total:change.order.length)+'&page='+landing"), 'the new book has the pages it has now');
   assert.ok(reader.includes("(change.kind==='insert'?'Inserted ':change.kind==='delete'?'Deleted ':'Moved ')"));
   assert.ok(src.includes("startPageEdit(kind,showMessage)") && src.includes("$('message-ok').focus();}else event.stopPropagation();},true);"), 'the message is the pop-up of the library, and no key reaches the book behind it');
-  assert.match(preload, /onPageEdit: callback =>[^\n]*kind === 'insert' \? 'insert'/); assert.ok(main.includes("title: 'Insert Pages: choose the pictures'"));
+  assert.match(preload, /onPageEdit: callback =>[^\n]*kind === 'insert' \? 'insert'/); assert.ok(main.includes("title: 'Insert Pages: Choose the Pictures'"));
   assert.ok(main.includes("convertService.cancel(); hidePageItems();") && main.includes("convertService.cancel(); hidePageItems(); });   // (no book is open in a page that is gone"), 'the menu of a PDF goes when the page is reloaded or gone');
   for (const id of ['pages-pages-field', 'pages-pictures', 'pages-pictures-list']) assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(html.includes('<ol id="pages-pictures-list" tabindex="-1"></ol>'), 'a list that scrolls is not a stop of the Tab key (it was a trap in the window)');

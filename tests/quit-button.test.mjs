@@ -11,11 +11,11 @@ const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'ut
 const html = read('../src/renderer/index.html'), css = withColors(read('../src/renderer/style.css')), reader = read('../src/renderer/reader.js'), preload = read('../src/preload/preload.cjs'), main = read('../src/main/main.cjs'), srcjs = read('../src/renderer/src.js'), readme = read('../README.md');
 
 test('the exit button sits directly right of the close-book button, with the same look (same class, same x)', () => {
-  const close = /<button class="reader-button" id="reader-close" title="Close reader">([^<]*)<\/button>(<button[^>]*>)([^<]*)<\/button>/.exec(html);
+  const close = /<button class="reader-button" id="reader-close" title="Close Reader">([^<]*)<\/button>(<button[^>]*>)([^<]*)<\/button>/.exec(html);
   assert.ok(close, 'the exit button follows the close button immediately');
   assert.match(close[2], /class="reader-button reader-quit" id="reader-quit"/, 'a reader-button like the other, with its own class on top');
   assert.equal(close[3], close[1], 'the same x glyph');
-  assert.match(close[2], /title="Exit Leaf"/); assert.match(close[2], /aria-label="Exit application"/);
+  assert.match(close[2], /title="Exit Leaf"/); assert.match(close[2], /aria-label="Exit Application"/);
 });
 
 test('its x is bold (a stroke) and red, and nothing else is changed (no size, padding or border of its own)', () => {
@@ -52,7 +52,7 @@ test('the button says what it does: Exit Leaf, or, with Minimize to Tray checked
   const start = srcjs.indexOf('function syncQuitButton(){'), end = srcjs.indexOf('\n', start); assert.ok(start > 0);
   const button = { title: '', attrs: {}, setAttribute(name, value) { this.attrs[name] = value; } }, state = { minimizeToTray: false };
   const sync = new Function('$', 'state', srcjs.slice(start, end) + '\nreturn syncQuitButton;')(id => id === 'reader-quit' ? button : null, state);
-  sync(); assert.equal(button.title, 'Exit Leaf'); assert.equal(button.attrs['aria-label'], 'Exit application');
+  sync(); assert.equal(button.title, 'Exit Leaf'); assert.equal(button.attrs['aria-label'], 'Exit Application');
   state.minimizeToTray = true; sync(); assert.match(button.title, /keeps running in the tray/); assert.match(button.attrs['aria-label'], /keeps running in the tray/);
   state.minimizeToTray = false; sync(); assert.equal(button.title, 'Exit Leaf', 'turning the setting off puts the plain words back');
   assert.ok(new Function('$', 'state', srcjs.slice(start, end) + '\nreturn syncQuitButton;')(() => null, state)() === undefined, 'no button, nothing to do');

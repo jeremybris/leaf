@@ -12,7 +12,7 @@ test('1.9.82: every format of the Convert tab has its description, with what it 
   for (const [id, label] of formats) {
     const text = formatHelpHtml(id, labels);
     assert.ok(text.includes('<strong>' + label.replace(/&/g, '&amp;') + '</strong>') || text.includes('<strong>'), id);
-    assert.ok(text.includes('What it can do') && text.includes('Compared with similar formats'), id + ' has both parts');
+    assert.ok(text.includes('What It Can Do') && text.includes('Compared With Similar Formats'), id + ' has both parts');
     assert.ok((text.match(/<li>/g) || []).length >= 5, id + ' says several things');
     assert.ok(!/<script|onerror|\$\{/.test(text), id);
   }

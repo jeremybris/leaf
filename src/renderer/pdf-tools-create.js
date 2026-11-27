@@ -18,16 +18,16 @@ export function wireCreate({ el, leaf, toast, ui }) {
   function drawBox(mode) {
     const box = el('pdft-files-' + mode); if (!box) return;
     const files = lists[mode], busy = ui.running(), bar = document.createElement('div'); bar.className = 'pdft-file-bar';
-    bar.append(button(mode === 'single' ? (files.length ? 'Choose another file…' : 'Choose the file…') : 'Add files…', 'Choose files on this computer', () => add(mode), busy));
-    if (files.length && mode !== 'single') bar.append(button('Clear the list', 'Take every file off the list', () => { leaf.pdfToolsForget?.(files.map(file => file.token)); lists[mode] = []; ui.draw(); }, busy));
+    bar.append(button(mode === 'single' ? (files.length ? 'Choose Another File…' : 'Choose the File…') : 'Add Files…', 'Choose Files on This Computer', () => add(mode), busy));
+    if (files.length && mode !== 'single') bar.append(button('Clear the List', 'Take Every File off the List', () => { leaf.pdfToolsForget?.(files.map(file => file.token)); lists[mode] = []; ui.draw(); }, busy));
     const rows = files.map((file, index) => {
       const row = document.createElement('div'); row.className = 'pdft-file'; row.setAttribute('role', 'listitem');
       const name = document.createElement('div'); name.className = 'pdft-file-name'; const strong = document.createElement('strong'); strong.textContent = file.name; strong.title = file.folder; const small = document.createElement('small'); small.textContent = (KIND_LABELS[file.kind] || '') + ' · ' + sizeText(file.size); name.append(strong, small);
       row.append(name);
       if (mode !== 'single') {
-        row.append(button('↑', 'Move up', () => { [files[index - 1], files[index]] = [files[index], files[index - 1]]; ui.draw(); }, busy || index === 0), button('↓', 'Move down', () => { [files[index + 1], files[index]] = [files[index], files[index + 1]]; ui.draw(); }, busy || index === files.length - 1));
+        row.append(button('↑', 'Move Up', () => { [files[index - 1], files[index]] = [files[index], files[index - 1]]; ui.draw(); }, busy || index === 0), button('↓', 'Move Down', () => { [files[index + 1], files[index]] = [files[index], files[index + 1]]; ui.draw(); }, busy || index === files.length - 1));
       }
-      row.append(button('✕', 'Take it off the list', () => { leaf.pdfToolsForget?.([file.token]); files.splice(index, 1); ui.draw(); }, busy));
+      row.append(button('×', 'Take It off the List', () => { leaf.pdfToolsForget?.([file.token]); files.splice(index, 1); ui.draw(); }, busy));
       return row;
     });
     const list = document.createElement('div'); list.className = 'pdft-file-list'; list.setAttribute('role', 'list'); list.setAttribute('aria-label', 'Files');

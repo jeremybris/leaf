@@ -61,7 +61,7 @@ test('the buttons and F11 still mean what they did: "auto" is only the double cl
 function readerPage({ leaf = true, pen = false } = {}) {
   const log = { requests: [], hidden: 0, shown: 0, turns: [] };
   const dollar = () => ({ getBoundingClientRect: () => ({ left: 0, width: 1000 }) });
-  const factory = new Function('$', 'navigatePage', 'pageTurnForClick', 'hideControls', 'showControls', 'toggleControls', 'setReaderFullscreen', 'penHasInput', 'pdfInk', 'window', `let pdfContinuous=null,lastPointerType='mouse';const isPdfAnnotatable=()=>false;
+  const factory = new Function('$', 'navigatePage', 'pageTurnForClick', 'hideControls', 'showControls', 'toggleControls', 'setReaderFullscreen', 'penHasInput', 'pdfInk', 'window', `let pdfContinuous=null,lastPointerType='mouse',touchLastAt=0;const isPdfAnnotatable=()=>false,touchSelect={phase:()=>'idle'};
 ${INTERACTIVE}
 ${CLICKS}
 ${SCREEN_X}
@@ -124,7 +124,7 @@ test('a finger\'s tap in the middle 60% hides the interface (the second tap of a
 test('a right click anywhere in the reader shows the interface, and a right click while it is shown hides it; it is the reader\'s (the menu is not wanted); a text box keeps its own', () => {
   const p = readerPage(); let prevented = 0; p.handleReaderContextMenu({ target: target(false), preventDefault: () => prevented++ }); assert.deepEqual([p.log.shown, prevented], [1, 1]);
   p.shown(true); p.handleReaderContextMenu({ target: target(false), preventDefault: () => prevented++ }); assert.deepEqual([p.log.shown, p.log.hidden, prevented], [1, 1, 2], 'shown: the right click hides it');
-  assert.ok(reader.includes("event.preventDefault();toggleControls();}"), 'the right click shows and hides');
+  assert.ok(reader.includes("event.preventDefault();if(touchSelect.phase()!=='idle'||Date.now()-touchLastAt<1200)return;toggleControls();}"), 'the right click shows and hides (1.9.62: but not the right click that a finger held on the page makes)');
   const box = readerPage(); let kept = 0; box.handleReaderContextMenu({ target: { closest: selector => selector.includes('input') ? {} : null }, preventDefault: () => kept++ }); assert.deepEqual([box.log.shown, kept], [0, 0], 'the search box and the page number box');
   const nothing = readerPage(); nothing.handleReaderContextMenu({ preventDefault() { prevented++; } }); assert.equal(nothing.log.shown, 1, 'an event with no target is still a right click');
 });
@@ -140,7 +140,7 @@ test('the old double click in the middle of two pages is gone, and so is the sen
 });
 test('Help > Controls says so: the middle 60%, and the edges that turn a page for every click', () => {
   const { SECTIONS } = createRequire(import.meta.url)('../src/main/controls.cjs');
-  const text = SECTIONS.find(section => /reading interface/i.test(section.heading)).items.find(item => item[0] === 'Double click')[1];
+  const text = SECTIONS.find(section => /reading interface/i.test(section.heading)).items.find(item => item[0] === 'Double Click')[1];
   assert.match(text, /Double click in the middle of the page — the middle 60% of the window, not the 20% at the left or right edge — to go fullscreen/);
   assert.match(text, /A double click at the left or right edge does not go fullscreen: at the edges every click turns a page, quick ones too/);
 });

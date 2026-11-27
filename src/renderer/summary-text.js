@@ -29,8 +29,8 @@ export function pagesLabel(first, last, labelFor = page => String(page)) { retur
 
 export function summaryTitle(kind, label) {
   if (/^the (pages|start) /.test(label || '')) return 'Summary of ' + label;   // (the pages before the first chapter; the start of a chapter)
-  if (kind === 'chapter') return 'Summary of the chapter' + (label ? ' “' + label + '”' : '');
-  if (kind === 'section') return 'Summary of the section' + (label ? ' “' + label + '”' : '');
+  if (kind === 'chapter') return 'Summary of the Chapter' + (label ? ' "' + label + '"' : '');
+  if (kind === 'section') return 'Summary of the Section' + (label ? ' "' + label + '"' : '');
   return 'Summary of ' + (label || 'this page');
 }
 

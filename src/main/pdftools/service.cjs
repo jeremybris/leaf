@@ -52,7 +52,7 @@ const TOOLS = {
     suffix: 'combined', rawless: true,
     async load(raw, options, helpers) {
       const list = Array.isArray(options.parts) ? options.parts : []; if (list.length > 200) throw new ServiceError('Too many PDFs (200 at most).');
-      const parts = []; for (const part of list) { if (!part || typeof part !== 'object') throw new ServiceError('A PDF of the list is not valid.'); const file = await helpers.readToken(part.token), loaded = await helpers.load(file.raw, file.name); const listing = stamp.repairPageTree(loaded.doc); if (listing.declared > 0 && listing.declared !== listing.listed) throw new ServiceError('“' + file.name + '”: The list of pages in this PDF is damaged (it says ' + listing.declared + ' pages, ' + listing.listed + ' can be read), so the pages you chose might not be the ones you see. Repair the PDF first.'); parts.push({ name: file.name, doc: loaded.doc, pages: String(part.pages || '') }); }
+      const parts = []; for (const part of list) { if (!part || typeof part !== 'object') throw new ServiceError('A PDF of the list is not valid.'); const file = await helpers.readToken(part.token), loaded = await helpers.load(file.raw, file.name); const listing = stamp.repairPageTree(loaded.doc); if (listing.declared > 0 && listing.declared !== listing.listed) throw new ServiceError('"' + file.name + '": The list of pages in this PDF is damaged (it says ' + listing.declared + ' pages, ' + listing.listed + ' can be read), so the pages you chose might not be the ones you see. Repair the PDF first.'); parts.push({ name: file.name, doc: loaded.doc, pages: String(part.pages || '') }); }
       const made = await pages.combineDocuments(parts); return { doc: made.parts[0].doc, made, notes: [] };
     },
     run: (doc, options, listing, loaded) => loaded.made, summary: result => 'Put ' + plural(result.files, 'PDF', 'PDFs') + ' together (' + plural(result.total, 'page', 'pages') + ')',
@@ -199,7 +199,7 @@ function createPdfToolsService({ log = () => {}, pdfLib = () => require('@cantoo
       const helpers = {
         sourceName: source.name,
         readToken: async other => { const found = sourceOf(other, true); return { raw: await fsp.readFile(found.path), name: found.name, path: found.path }; },   // (another file the person chose: a PDF to combine, a picture)
-        load: async (bytes, name) => { try { return await loadPlain(bytes); } catch (error) { if (error instanceof ServiceError) throw new ServiceError('“' + name + '”: ' + error.message, error.code); throw error; } },
+        load: async (bytes, name) => { try { return await loadPlain(bytes); } catch (error) { if (error instanceof ServiceError) throw new ServiceError('"' + name + '": ' + error.message, error.code); throw error; } },
       };
       const loaded = spec.load ? await spec.load(raw, opts, helpers) : await loadPlain(raw), doc = loaded.doc;
       const listing = stamp.repairPageTree(doc);

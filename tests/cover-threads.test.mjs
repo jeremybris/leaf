@@ -242,6 +242,6 @@ test('the window\'s own painting of a cover (a big book, a page the threads refu
 
 test('the loader\'s limit of two books being opened at a time is as it was (it protects the window\'s own loads from the flood of range requests), and the thread file can see where pdf.js keeps its worker', () => {
   assert.match(docsSource, /const MAX_LOADING = 2,/); assert.match(docsSource, /function grantSlot\(\) \{ if \(loading >= MAX_LOADING \|\| !waiting\.length\) return;/);
-  assert.match(docsSource, /export const pdfWorkerSrc = new URL\(pdfWorkerUrl, document\.baseURI\)\.href;/);
+  assert.match(fs.readFileSync(new URL('../src/renderer/pdf-urls.js', import.meta.url), 'utf8'), /export const pdfWorkerSrc = new URL\(pdfWorkerUrl, document\.baseURI\)\.href;/); assert.match(docsSource, /import \{ pdfWorkerUrl, pdfWasmUrl, pdfWorkerSrc \} from '\.\/pdf-urls\.js';/); assert.match(poolSource, /import \{ pdfWorkerSrc, pdfWasmUrl \} from '\.\/pdf-urls\.js';/, 'the cover threads take the addresses without bringing PDF.js into the window');
   assert.ok(!/__PDF_LOADING|__COVER_THREADS|__coverLab/.test(docsSource + coversSource + poolSource), 'no test hooks left in the program');
 });

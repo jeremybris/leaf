@@ -222,21 +222,21 @@ test('malformed answers from a host cannot add odd books: only well-formed ids a
 });
 
 // ---------------------------------------------------------------------------------------------------- the app and the page
-test('wired in the app: one window, the host books are only ever for this computer\'s own window, books never go to the host, only progress and marked up copies', () => {
+test('wired in the app: one window, the host books are only ever for this computer\'s own window, books never go to the host, only progress and marked-up copies', () => {
   assert.doesNotMatch(main, /openRemoteLibrary|remoteLibraries|new BrowserWindow\(\{[^}]*persist:remote-libraries/, 'no second window');
   assert.match(main, /hostConnectionModule = require\('\.\/host-connection\.cjs'\)/); assert.match(main, /books: local \? clientBooks\(true\)\.concat\(hostBooksShown\(\)\) : clientBooks\(false\), hostConnection: local \? hostConn\.publicState\(\) : undefined,/, 'another computer reading this library never gets the books of the host');
   assert.match(main, /hostConnection: hostConn\.persisted\(\), remoteFavorites:/); assert.match(main, /hostConn\.restore\(saved\.hostConnection\);/); assert.match(main, /hostConn\.start\(\); powerMonitor\.on\('resume', \(\) => hostConn\.nudge\(\)\)/);
   assert.match(main, /web\.get\('\/api\/remote\/ping'/); assert.match(main, /if \(!localRequest\(req\)\) return res\.sendStatus\(404\);\s*const clientId/, 'the proxy is for this computer\'s window only');
-  assert.match(main, /allowedWrite = \/\^\\\/api\\\/book\\\/\[a-f0-9\]\+\\\/\(\?:open\|progress\|layout\|text\|page-count\|annotations\|read-time\|annotated\|metadata\|favorite\|colorize\|colorize-page\)\$\/\.test\(req\.path\)/, 'a connected computer may send its reading (the page, layout, text font and size, annotations, time read, hearts, the paintbrush), pages to be coloured, and marked up copies to this library, nothing else');
+  assert.match(main, /allowedWrite = \/\^\\\/api\\\/book\\\/\[a-f0-9\]\+\\\/\(\?:open\|progress\|layout\|text\|page-count\|annotations\|read-time\|annotated\|metadata\|favorite\|colorize\|colorize-page\)\$\/\.test\(req\.path\)/, 'a connected computer may send its reading (the page, layout, text font and size, annotations, time read, hearts, the paintbrush), pages to be coloured, and marked-up copies to this library, nothing else');
   assert.match(main, /ipcMain\.handle\('leaf:connect-library', async \(_event, input, pin\)/); assert.match(main, /ipcMain\.handle\('leaf:disconnect-host'/); assert.match(preload, /disconnectHost: \(\) => ipcRenderer\.invoke\('leaf:disconnect-host'\)/);
   assert.match(main, /const annotatedReply = \(\) => \(\{ ok: true, name: path\.basename\(target\), \.\.\.\(localRequest\(req\) \? \{ library: libraryReply\(true\) \} : \{\}\) \}\);/, 'a computer that sends a copy is not told about the library');
-  assert.match(main, /function persist\(bump = true\) \{ if \(swapDepth\) \{ persistLater = persistLater \|\| \{ bump: false \}; if \(bump\) persistLater\.bump = true; return; \} if \(persistTimer\) \{ clearTimeout\(persistTimer\); persistTimer = null; \} if \(bump\) libraryRevision\+\+;/); assert.match(main, /function persistSoon\(delay = 1000\) \{ libraryRevision\+\+;/, 'a cover saved by the cover scan is still a change of the library, at once, though the file is written a moment later');
+  assert.match(main, /function persist\(bump = true\) \{ if \(swapDepth\) \{ persistLater = persistLater \|\| \{ bump: false \}; if \(bump\) persistLater\.bump = true; return; \} if \(persistTimer\) \{ clearTimeout\(persistTimer\); persistTimer = null; \} if \(bump\) libraryRevision\+\+;/); assert.match(main, /function persistSoon\(delay = 1000\) \{ libraryRevision\+\+;/, 'a cover saved by the Cover Scan is still a change of the library, at once, though the file is written a moment later');
   for (const route of ["web.post('/api/book/:id/open'", "web.put('/api/book/:id/layout'", "web.put('/api/book/:id/page-count'", "web.put('/api/book/:id/annotations'", "web.post('/api/book/:id/read-time'"]) assert.ok(/persist\(false\);|saveSoon\(\);/.test(main.split('\n').find(line => line.includes(route)) || ''), route + ' is not a change of the library (written at once, or a moment later by saveSoon, which does not change the revision either)');
   assert.ok(main.split('\n').find(line => line.includes("web.post('/api/book/:id/progress'"))?.includes('if (readState.isRead(b.progress) !== wasRead) persist(true); else saveSoon(1500);'), 'a reading position is not a change of the library, unless the book becomes read or unread (the check mark is shown on every computer)');
 });
 
 test('wired in the page: the connection form asks for a PIN, a connection replaces it with "Disconnect from host", the pencil is on host books too (1.9.40: their details go to the host), the books of the host are hidden when the connection goes', () => {
-  assert.match(html, /id="host-pin"/); assert.match(html, /id="host-disconnect"[^>]*>Disconnect from host</); assert.match(html, /id="host-library-tabs"/); assert.doesNotMatch(html, /id="recent-libraries"/);
+  assert.match(html, /id="host-pin"/); assert.match(html, /id="host-disconnect"[^>]*>Disconnect From Host</); assert.match(html, /id="host-library-tabs"/); assert.doesNotMatch(html, /id="recent-libraries"/);
   assert.ok(src.includes("$('host-connected').hidden=!saved;$('host-connect-form').hidden=saved;"), 'with a connection the form is not offered: one host at a time');
   assert.ok(src.includes("if((sharingStatus?.host||state.hostConnection)?.saved){error.textContent='Disconnect from the library this computer is connected to before connecting to another.';return;}"));
   assert.ok(src.includes("edit.hidden=!isLocalApp;") && src.includes("openFolder.hidden=!isLocalApp||!!book.remote||") && src.includes("remove.hidden=!isLocalApp||!!book.remote;"));
@@ -247,7 +247,7 @@ test('wired in the page: the connection form asks for a PIN, a connection replac
 });
 
 test('the README describes the single window and the connection rules', () => {
-  assert.match(readme, /- One window for a library on another computer\. /); assert.match(readme, /Disconnect from host/); assert.match(readme, /one library at a time/);
+  assert.match(readme, /- One window for a library on another computer\. /); assert.match(readme, /Disconnect From Host/); assert.match(readme, /one library at a time/);
 });
 
 // ---------------------------------------------------------------------------------------------------- after the review
@@ -312,7 +312,7 @@ test('wired after the review: list answers keep every book, the filter cache nev
   assert.doesNotMatch(main, /hostConn\.recheck\(\)/, 'nothing lets go of a library any more when the connection is chosen (1.9.23): any address may be used');
   assert.match(main, /candidate\.requestTimeout = 0;/); assert.match(main, /await fsp\.link\(temp, target\); break;/); assert.match(main, /const temp = target \+ '\.' \+ crypto\.randomBytes\(4\)\.toString\('hex'\) \+ '\.saving';/);
   assert.match(main, /res\.json\(\{ \.\.\.annotatedReply\(\), id: idFor\(target\) \}\);/);
-  assert.match(main, /if \(copyId\) \{ if \(remoteFavorites\.has\(hostId\)\) remoteFavorites\.add\(copyId\); userCollectionsModel\.copyMembership\(userCollections, clientId, 'h' \+ copyId\); persist\(false\); \}/);
+  assert.match(main, /const kept = await keepHostMarkedUpCopy\(clientId, req\.body, String\(req\.query\.ext \|\| ''\)\.toLowerCase\(\)\.replace\(\/\[\^a-z0-9\]\/g, ''\)\.slice\(0, 5\)\);/);
   assert.match(main, /function remoteWrote\(req\) \{ if \(localRequest\(req\)\) return;/); assert.match(main, /\{ revalidate: kind === 'cover' \}/);
   assert.ok(src.includes("const paletteFor = book => 'palette-' + ((parseInt(String(book.hostId || book.id).slice(0, 2), 16) || 0) % 6 + 1);"));
   assert.ok(src.includes("function requestPageCount(book,bulk=false,streamed=false){if(book.audio)return;if(bulk&&book.remote&&!streamed)return;") && src.includes(".catch(()=>{if(book.remote)pageCountRetryAt.set(book.id,Date.now()+600000);else pageCountFailed.add(book.id);"), 'a shared library\'s books are counted for a filter (streamed) and when they come into view, not for an order; a count that fails is tried again after ten minutes');

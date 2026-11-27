@@ -12,6 +12,8 @@ import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { cleanForSpeech, speakableChunks, orderLines, pagesInReadingOrder } from '../src/renderer/voice-text.js';
 const require = createRequire(import.meta.url);
+// Windows cannot start a shell script as a program (spawn ... ENOENT), and the stand-in engine of fakePiper() is one: there it is started through Node itself, with the arguments the service gives it. In place before piper.cjs takes spawn from the module.
+if (process.platform === 'win32') { const childProcess = require('node:child_process'), realSpawn = childProcess.spawn; childProcess.spawn = (file, args, options) => { const program = path.join(path.dirname(String(file)), 'fake-piper.js'); return path.basename(String(file)) === 'piper' && fs.existsSync(program) ? realSpawn(process.execPath, [program, ...args], options) : realSpawn(file, args, options); }; }
 const { createVoiceService, VOICES, RATES } = require('../src/main/voice/piper.cjs');
 const { extractTarGz } = require('../src/main/downloads.cjs');
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -138,7 +140,7 @@ test('the tar unpacker: files, folders and version links, nothing outside the fo
 
 test('wired: the speaker button (a person with sound waves) at the bottom left of the reader, reading the page in reading order and going on by itself', () => {
   const footer = html.slice(html.indexOf('<footer class="reader-footer">'), html.indexOf('</footer>'));
-  assert.match(footer, /^<footer class="reader-footer"><button class="reader-button reader-voice" id="reader-voice" type="button" title="Read this page aloud"/, 'the first thing in the footer');
+  assert.match(footer, /^<footer class="reader-footer"><button class="reader-button reader-voice" id="reader-voice" type="button" title="Read This Page Aloud"/, 'the first thing in the footer');
   assert.match(footer, /<circle cx="9" cy="7.2" r="3.2"/, 'a head'); assert.match(footer, /M3 20.2c0-3.6 2.7-6 6-6s6 2.4 6 6/, 'shoulders'); assert.match(footer, /M16.6 8.4a3.2 3.2 0 0 1 0 4.2M19 6a6.6 6.6 0 0 1 0 9M21.3 3.8a9.8 9.8 0 0 1 0 13.4/, 'three sound waves');
   assert.match(css, /\.reader-voice\{position:absolute;left:16px;top:50%/, 'at the left edge of the footer');
   assert.ok(reader.includes("$('reader-voice').onclick=toggleVoice;$('reader-voice').addEventListener('pointerdown',holdVoiceStart);for(const type of ['pointerup','pointerleave','pointercancel'])$('reader-voice').addEventListener(type,holdVoiceEnd);"), 'a click, and a hold');
@@ -161,11 +163,11 @@ test('wired: a click pauses and resumes (from the start of the sentence that was
   assert.ok(reader.includes("function stopVoice(quiet=false){const was=voiceOn;voiceOn=false;voicePaused=false;voicePlan=null;") && reader.includes("if(plan.kind==='page')voiceAdvance(run);else stopVoice();}"), 'a stop (the hold, a summary at its end) forgets the summary: the next click reads the page on screen');
   assert.ok(reader.includes("const VOICE_VIEW_SETTLE_MS=350,VOICE_END_WAIT_MS=2500,VOICE_HOLD_MS=3000,VOICE_TURN_PAUSE_MS=10000;") && reader.includes("voiceHoldTimer=setTimeout(()=>{voiceHoldTimer=0;voiceHeld=true;$('reader-voice').classList.remove('holding');stopVoice();toast('Reading aloud stopped.');},VOICE_HOLD_MS);"), 'a hold of three seconds stops and forgets the place');
   assert.ok(reader.includes("if(voicePaused||voicePlan?.kind==='summary')return;"), 'a page turned while paused, or by the summary itself, does not start the voice over');
-  assert.ok(reader.includes("button.title=button.ariaLabel=!voiceOn?'Read this page aloud':voicePaused?'Resume reading aloud (hold for 3 seconds to stop)':'Pause reading aloud (hold for 3 seconds to stop)';"), 'the button says what a click does');
+  assert.ok(reader.includes("button.title=button.ariaLabel=!voiceOn?'Read This Page Aloud':voicePaused?'Resume Reading Aloud (hold for 3 seconds to stop)':'Pause Reading Aloud (hold for 3 seconds to stop)';"), 'the button says what a click does');
   assert.match(css, /\.reader-voice\.paused\{/); assert.match(css, /\.reader-voice\.holding\{animation:voice-hold 3s linear forwards\}/);
   // The summary pop-up's speaker button: the same icon, at the bottom left of the pop-up; the pop-up closes and the summary is read.
   const actions = html.slice(html.indexOf('<div class="summary-actions">'), html.indexOf('id="summary-done"'));
-  assert.match(actions, /^<div class="summary-actions"><button type="button" class="reader-button reader-voice summary-voice" id="summary-voice" title="Read this summary aloud" aria-label="Read this summary aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.2" r="3.2"/, 'first among the buttons, with the speaker icon');
+  assert.match(actions, /^<div class="summary-actions"><button type="button" class="reader-button reader-voice summary-voice" id="summary-voice" title="Read This Summary Aloud" aria-label="Read This Summary Aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.2" r="3.2"/, 'first among the buttons, with the speaker icon');
   assert.match(actions, /M16.6 8.4a3.2 3.2 0 0 1 0 4.2M19 6a6.6 6.6 0 0 1 0 9M21.3 3.8a9.8 9.8 0 0 1 0 13.4/, 'the same three sound waves');
   assert.match(css, /\.summary-voice,\.summary-voice\.reader-voice\{position:relative;left:auto;top:auto;transform:none;margin-right:auto;/, 'at the left of Copy and Close');
   assert.ok(reader.includes("$('summary-voice').onclick=()=>{const summary=summaryCurrent;closeSummaryDialog(true);if(!summary?.text)return;stopVoice(true);void startVoice({summary});};"), 'the pop-up closes and the summary is read');
@@ -182,14 +184,14 @@ test('wired: Settings > Application has Download Voices, Cancel and Delete Voice
   assert.ok(application.indexOf('id="settings-model"') < application.indexOf('id="settings-voices"'), 'under the language model');
   assert.match(application, /<button type="button" class="btn small" id="voices-download">Download Voices<\/button>/);
   assert.match(application, /<button type="button" class="btn small secondary" id="voices-delete" hidden>Delete Voices<\/button>/);
-  assert.ok(application.includes('id="voices-cancel" hidden>Cancel download</button>') && application.includes('id="voice-select"') && application.includes('id="voice-rate"'));
+  assert.ok(application.includes('id="voices-cancel" hidden>Cancel Download</button>') && application.includes('id="voice-select"') && application.includes('id="voice-rate"'));
   assert.ok(src.includes("$('voices-download').onclick=downloadVoices;$('voices-cancel').onclick=cancelVoicesDownload;$('voices-delete').onclick=deleteVoices;$('colorizer-choose').onclick=chooseColorizerModel;$('colorizer-delete').onclick=deleteColorizerModel;$('voice-select').onchange=$('voice-rate').onchange=saveVoiceSettings;"));
   assert.ok(src.includes("function openLibrarySettings(){resetLibraryDraft();refreshModelStatus();refreshVoicesStatus();"));
-  assert.ok(src.includes("button.textContent='Click again to delete the voices'"), 'deleting asks twice');
+  assert.ok(src.includes("button.textContent='Click Again to Delete the Voices'"), 'deleting asks twice');
   for (const route of ["web.get('/api/voice/status'", "web.post('/api/voice/download'", "web.post('/api/voice/download/cancel'", "web.delete('/api/voice'", "web.put('/api/voice/settings'", "web.post('/api/voice/say'"]) { const at = main.indexOf(route); assert.ok(at > 0, route); assert.ok(/voiceOnly\(req, res\)/.test(main.slice(at, at + 200)), route + ' is for this computer only'); }
   assert.ok(main.includes("serverPort, voiceSettings, metadataSettings, startOnLogin, favoritesPerProfile: true, openedFiles") && main.includes("voiceSettings = normalizeVoiceSettings(saved.voiceSettings);"), 'the voice and speed are saved with the library and read back');
   assert.ok(main.includes("const voiceService = createVoiceService({ dir: path.join(app.getPath('userData'), 'voices')"));
   assert.ok(main.includes("voiceService.dispose().catch(() => {});"), 'the engine is let go when Leaf quits');
   assert.match(readme, /voice reader/i); assert.match(readme, /Download Voices/);
-  assert.match(pkg.version, /^1\.\d+\.\d+$/);
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 });

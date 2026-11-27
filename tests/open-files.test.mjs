@@ -48,7 +48,7 @@ test('started as "electron . <file>" the app folder after the program is not tak
   assert.deepEqual(pickFile([EXE, '--user-data-dir=C:\\Temp\\leaflab', '--remote-debugging-port=9399', '.', file], { supported, defaultApp: true, cwd: dir }), { file });
   assert.deepEqual(pickFile([EXE, '--inspect=9230', '.', file], { supported, defaultApp: true }), { file }, 'and the switches of the first start');
   assert.equal(pickFile([EXE, '--user-data-dir=C:\\x', '.'], { supported, defaultApp: true }), null, 'the app folder is not a bad file when it is the only argument');
-  const note = make('Notes2.txt'); assert.match(pickFile([EXE, '--user-data-dir=C:\\x', '.', note], { supported, defaultApp: true }).error, /cannot read “\.txt” files/, 'the problem told is the file\'s, not the app folder\'s');
+  const note = make('Notes2.txt'); assert.match(pickFile([EXE, '--user-data-dir=C:\\x', '.', note], { supported, defaultApp: true }).error, /cannot read "\.txt" files/, 'the problem told is the file\'s, not the app folder\'s');
 });
 
 test('switches (Chromium\'s and the sandbox\'s) are never taken for files; a plain start asks for nothing', () => {
@@ -82,17 +82,17 @@ test('every format Leaf reads is accepted, in any letter case', () => {
 
 test('a file Leaf cannot read, a missing file and a folder are explained, not opened', () => {
   const text = make('Notes.txt'), folder = path.join(dir, 'A folder.pdf'); fs.mkdirSync(folder, { recursive: true });
-  assert.match(pickFile([EXE, text], { supported }).error, /cannot read “\.txt” files.*PDF, EPUB/);
-  assert.match(pickFile([EXE, path.join(dir, 'Gone.epub')], { supported }).error, /could not find “Gone\.epub”.*moved or deleted/);
-  assert.match(pickFile([EXE, folder], { supported }).error, /“A folder\.pdf” is a folder/);
-  assert.match(pickFile([EXE, make('Noext')], { supported }).error, /cannot read a file like “Noext”/);
+  assert.match(pickFile([EXE, text], { supported }).error, /cannot read "\.txt" files.*PDF, EPUB/);
+  assert.match(pickFile([EXE, path.join(dir, 'Gone.epub')], { supported }).error, /could not find "Gone\.epub".*moved or deleted/);
+  assert.match(pickFile([EXE, folder], { supported }).error, /"A folder\.pdf" is a folder/);
+  assert.match(pickFile([EXE, make('Noext')], { supported }).error, /cannot read a file like "Noext"/);
 });
 
 test('with several arguments the first book Leaf can open wins; a bad one before it does not stop it', () => {
   const a = make('First.epub'), b = make('Second.pdf'), bad = make('Bad.txt');
   assert.deepEqual(pickFile([EXE, a, b], { supported }), { file: a });
   assert.deepEqual(pickFile([EXE, bad, b], { supported }), { file: b });
-  assert.match(pickFile([EXE, bad, path.join(dir, 'nothing.pdf')], { supported }).error, /cannot read “\.txt” files/, 'the first problem is the one told');
+  assert.match(pickFile([EXE, bad, path.join(dir, 'nothing.pdf')], { supported }).error, /cannot read "\.txt" files/, 'the first problem is the one told');
 });
 
 // ---------------------------------------------------------------------------------------------------- the book
@@ -160,7 +160,7 @@ test('only the last few books opened from outside are remembered', async () => {
 test('a file that has gone since Windows asked is explained', async () => {
   const h = bookHarness();
   const request = await h.buildOpenRequest({ file: path.resolve('D:\\Gone\\Missing.pdf') });
-  assert.match(request.error, /could not open “Missing\.pdf”\. It may have been moved or deleted/);
+  assert.match(request.error, /could not open "Missing\.pdf"\. It may have been moved or deleted/);
   assert.deepEqual(await h.buildOpenRequest({ error: 'Because.' }), { error: 'Because.' });
   const file = path.resolve('D:\\x\\ok.pdf'), ok = bookHarness({ files: { [file]: {} } });
   const good = await ok.buildOpenRequest({ file }); assert.equal(good.book.path, file); assert.equal(good.error, undefined);
@@ -262,7 +262,7 @@ test('a library window made by a second start (only a shared library\'s window w
 test('a second start naming something Leaf cannot open says why, and a relative path is read from the folder it was started in', async () => {
   const w = windowHarness(), s = secondInstance({ win: w.win }); s.release();
   const bad = make('Nope.txt'); await s.handle([EXE, bad], dir);
-  assert.match(s.log.sent[0][1].error, /cannot read “\.txt” files/);
+  assert.match(s.log.sent[0][1].error, /cannot read "\.txt" files/);
   const rel = make('Where\\Rel.cbz'); await s.handle([EXE, 'Rel.cbz'], path.dirname(rel));
   assert.deepEqual(s.log.requests.at(-1), { file: rel });
 });
@@ -311,8 +311,8 @@ test('a frame loading inside the page does not make the page forget the hand-ove
   // the window made by createWindow() uses it on the real event
   const listeners = {}, appWindows = new Set(), openRequests = { pending: [], ready: new WeakSet() };
   class FakeWindow { constructor() { this.webContents = { setWindowOpenHandler() {}, on: (name, fn) => { listeners[name] = fn; }, getURL: () => '' }; } loadURL() {} on() {} }
-  const create = new Function('BrowserWindow', 'path', '__dirname', 'watchMinimumSize', 'require', 'appWindows', 'openRequests', 'openFiles', 'shell', 'origin', 'pagesLoaded', 'setLastReading', 'convertService', 'hidePageItems', functionSource('createWindow') + '\nreturn createWindow;')(
-    FakeWindow, path, 'X:\\app\\src\\main', () => {}, () => ({ screen: {} }), appWindows, openRequests, require('../src/main/open-files.cjs'), { openExternal() {} }, 'http://127.0.0.1:1', new WeakSet(), () => {}, { cancel() {} }, () => {});
+  const create = new Function('BrowserWindow', 'path', '__dirname', 'watchMinimumSize', 'require', 'appWindows', 'openRequests', 'openFiles', 'shell', 'origin', 'pagesLoaded', 'setLastReading', 'convertService', 'hidePageItems', 'keepAwake', functionSource('createWindow') + '\nreturn createWindow;')(
+    FakeWindow, path, 'X:\\app\\src\\main', () => {}, () => ({ screen: {}, watch() {} }), appWindows, openRequests, require('../src/main/open-files.cjs'), { openExternal() {} }, 'http://127.0.0.1:1', new WeakSet(), () => {}, { cancel() {} }, () => {}, { reading() {}, hidden() {}, forget() {} });   // (require: './titlebar.cjs' is asked for watch (1.9.65), 'electron' for screen; keepAwake: 1.9.67)
   const win = create(); assert.ok(win instanceof FakeWindow, 'createWindow returns the window'); assert.equal(appWindows.has(win), true);
   openRequests.ready.add(win.webContents); listeners['did-start-navigation']({ isMainFrame: false, isSameDocument: false });
   assert.equal(openRequests.ready.has(win.webContents), true, 'a frame inside the page loaded: the page is still the one that asked');
@@ -344,7 +344,7 @@ test('the page opens the book Windows asked for, or shows why it cannot', () => 
   const log = [], handler = new Function('toast', 'closeControls', 'openReaderFromOutside', 'return (' + arrow + ');')(text => log.push(['toast', text]), () => log.push(['closeControls']), book => log.push(['open', book.id]));
   handler({ book: { id: 'b1' } }); handler({ book: { id: 'r1' }, resumed: true }); handler({ error: 'Leaf could not find “x.pdf”.' }); handler(undefined); handler({});
   assert.deepEqual(log, [['closeControls'], ['open', 'b1'], ['closeControls'], ['open', 'r1'], ['toast', 'Leaf could not find “x.pdf”.'], ['toast', 'Leaf could not open that file.'], ['toast', 'Leaf could not open that file.']]);
-  assert.match(srcjs, /import \{ openReader, openReaderFromOutside, requestCloseReader, rotateBook, getBookPageCount, prepareFindings \} from '\.\/reader\.js';/);
+  assert.match(srcjs, /const openReaderFromOutside=book=>withReader\(reader=>reader\.openReaderFromOutside\(book\)\);/);
 });
 
 function outsideHarness({ open, strokes }) {

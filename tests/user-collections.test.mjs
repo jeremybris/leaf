@@ -92,7 +92,7 @@ test('wired in the app: saved with the library, loaded safely, sent only to this
   assert.match(main, /userCollectionsModel = require\('\.\/user-collections\.cjs'\)/);
   assert.match(main, /splitCollections, userCollections, duplicates, filterCache, hostConnection: hostConn\.persisted\(\), remoteFavorites: \[\.\.\.remoteFavorites\], books: catalog,/); assert.match(main, /userCollections = userCollectionsModel\.sanitize\(saved\.userCollections\);/);
   assert.match(main, /splitCollections, userCollections: local \? userCollections : \[\], duplicates, filterCache \};/);
-  assert.match(main, /userCollectionsModel\.dropBook\(userCollections, book\.id\);/); assert.match(main, /userCollectionsModel\.syncFamilies\(userCollections, next\);/, 'a scan that links copies by name joins them to their original\u2019s collections'); assert.match(main, /userCollectionsModel\.copyMembership\(userCollections, copy\.id, original\.id\);[^\n]*userCollectionsModel\.dropBook\(userCollections, copy\.id\);/, 'Remove local copy hands the collections back'); assert.match(main, /if \(original\) \{ Object\.assign\(original, markedUp\.readingStateOf\(copy\)\); userCollectionsModel\.copyMembership\(userCollections, copy\.id, original\.id\); \}\s*userCollectionsModel\.dropBook\(userCollections, copy\.id\); catalog\.splice\(i, 1\)/, 'a copy deleted outside Leaf hands them back'); assert.match(main, /const joined = userCollectionsModel\.syncFamilies\(userCollections, catalog\);/); assert.match(main, /userCollectionsModel\.copyMembership\(userCollections, original\.id, copyId\);/);
+  assert.match(main, /userCollectionsModel\.dropBook\(userCollections, book\.id\);/); assert.match(main, /userCollectionsModel\.syncFamilies\(userCollections, next\);/, 'a scan that links copies by name joins them to their original\u2019s collections'); assert.match(main, /userCollectionsModel\.copyMembership\(userCollections, copy\.id, original\.id\);[^\n]*userCollectionsModel\.dropBook\(userCollections, copy\.id\);/, 'Remove Local Copy hands the collections back'); assert.match(main, /if \(original\) \{ Object\.assign\(original, markedUp\.readingStateOf\(copy\)\); userCollectionsModel\.copyMembership\(userCollections, copy\.id, original\.id\); \}\s*userCollectionsModel\.dropBook\(userCollections, copy\.id\); catalog\.splice\(i, 1\)/, 'a copy deleted outside Leaf hands them back'); assert.match(main, /const joined = userCollectionsModel\.syncFamilies\(userCollections, catalog\);/); assert.match(main, /userCollectionsModel\.copyMembership\(userCollections, original\.id, copyId\);/);
   assert.ok(main.indexOf("web.put('/api/collections/split'") < main.indexOf("web.put('/api/collections/:id'"), 'a route with a parameter must not catch /split');
 });
 
@@ -120,10 +120,10 @@ test('a collection\'s books are the ones that are in the library; views and ids'
 });
 
 // ---------------------------------------------------------------------------------------------------- the page
-test('wired: the menu item is right under "Open containing folder", with an arrow, and the submenu is the list and "Create New Collection" (and "View All Collections" above them when there are more than five)', () => {
-  assert.ok(src.includes('menu.append(openFolder,collectionItems.add,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,'), 'beneath Open containing folder, and Mark Book as Read right under Add to Collection');
+test('wired: the menu item is right under "Open Containing Folder", with an arrow, and the submenu is the list and "Create New Collection…" (and "View All Collections…" above them when there are more than five)', () => {
+  assert.ok(src.includes('menu.append(openFolder,collectionItems.add,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,'), 'beneath Open Containing Folder, and Mark Book as Read right under Add to Collection');
   assert.ok(src.includes("makeMenuSub('Add to Collection'") && src.includes("label.textContent=labelText;const arrow=document.createElement('span');arrow.className='book-menu-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='\u203A';"), 'a right arrow at the end');
-  assert.ok(src.includes("for(const collection of recentCollections(state.userCollections,MENU_COLLECTIONS))") && src.includes("create.textContent='Create New Collection';"));
+  assert.ok(src.includes("for(const collection of recentCollections(state.userCollections,MENU_COLLECTIONS))") && src.includes("create.textContent='Create New Collection…';"));
   assert.ok(src.includes("wrap.addEventListener('mouseenter'") && src.includes("parent.onclick=event=>{event.stopPropagation();open(false);};"), 'opens on hover and on click');
   assert.ok(src.includes('let left=menu.right+2;if(left+width>room-8)left=Math.max(8,menu.left-width-2);'), 'directly to the right of the menu, on the left only when there is no room');
   assert.ok(src.includes('add.wrap.hidden=!isLocalApp;remove.wrap.hidden=!(isLocalApp&&'), 'other computers cannot change the library');
@@ -164,7 +164,7 @@ test('the limits hold: 500 collections, 64-character ids, 100000 books in a coll
 const original = { id: 'o', path: 'D:\\B\\Dune.pdf', markedUpCopies: ['D:\\B\\Dune (with pen markings).pdf', 'D:\\B\\Dune (with pen markings 2).pdf'] };
 const copy1 = { id: 'c1', path: 'D:\\B\\Dune (with pen markings).pdf', markedUpFrom: original.path }, copy2 = { id: 'c2', path: 'D:\\B\\Dune (with pen markings 2).pdf', markedUpFrom: original.path }, other = { id: 'x', path: 'D:\\B\\Other.pdf' };
 
-test('a book and its marked up copies are one family; a book with no copy has none', () => {
+test('a book and its marked-up copies are one family; a book with no copy has none', () => {
   const map = model.families([original, copy1, copy2, other]);
   for (const id of ['o', 'c1', 'c2']) assert.deepEqual([...map.get(id)].sort(), ['c1', 'c2', 'o'], id); assert.equal(map.has('x'), false);
   assert.equal(model.families([{ id: 'a', path: 'p' }, { id: 'b', path: 'q' }]).size, 0); assert.equal(model.families([copy1]).size, 0, 'a copy whose original is not in the library has no family');
