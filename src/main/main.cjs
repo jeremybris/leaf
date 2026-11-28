@@ -114,6 +114,19 @@ function hostPlaced(book) {
   return { ...book, ...(folder !== book.folder ? { hostFolder: folder } : {}), ...(root.downloadedFrom && copyOfThisHost(root) ? { hostCopy: true } : {}) };
 }
 // A book as another computer sees it: no paths, only that it is a marked up copy, which book it stands for (the first of its line) and which copy stands in for it (the last).
+/* (2.0.4) The other face of a book that was colored whole (see /api/book/:id/color-twin): { plain } for the colored copy, { colored } for a book that has one, null otherwise. */
+function colorTwinOf(b) {
+  if (!b || !b.path) return null;
+  if (colourCopyName(b.path)) { const from = b.markedUpFrom ? catalog.find(other => other.path === b.markedUpFrom) : null; return from && fileMayExist(from.path) ? { plain: from } : null; }
+  const copy = (Array.isArray(b.markedUpCopies) ? b.markedUpCopies : []).map(file => catalog.find(other => other.path === file)).find(item => item && colourCopyName(item.path) && fileMayExist(item.path));
+  return copy ? { colored: copy } : null;
+}
+/* The page and the read mark of one face are the other face's too (both have the same pages), so that reading done in black and white is not lost when the colored copy, the one the library lists, is opened again. */
+function shareColorTwinState(b) {
+  const twin = colorTwinOf(b), other = twin && (twin.plain || twin.colored); if (!other || other === b || !b.progress) return null;
+  other.progress = { ...b.progress, scene: 0, locator: null }; other.status = b.status; if (b.lastOpenedAt) other.lastOpenedAt = b.lastOpenedAt;
+  return other;
+}
 function remoteBookShape(b) {
   const { markedUpCopies, markedUpFrom, downloadedFrom, downloaded, ...rest } = b, root = markedUpFrom ? markedUpRoot(b) : b, shown = markedUpStandIn(b);
   return { ...rest, markedUp: !!(markedUpFrom || downloadedFrom), ...(root !== b ? { standsFor: root.id } : {}), ...(shown !== b ? { shownAs: shown.id } : {}) };
@@ -418,7 +431,7 @@ const pdfToolsService = require('./lazy.cjs').lazy(() => require('./pdftools/ser
 // Another computer wrote reading progress here: this computer's own window is shown it a moment later (one message for a burst of page turns).
 let remoteWroteTimer = null;
 function remoteWrote(req) { if (localRequest(req)) return; clearTimeout(remoteWroteTimer); remoteWroteTimer = setTimeout(() => { try { notifyLibraryChanged(); } catch {} }, 700); }
-function applyProgress(b, body) { b.progress = readState.mergeProgress(b.progress, body, Date.now()); b.status = readState.readStatus(b.progress); }
+function applyProgress(b, body) { b.progress = readState.mergeProgress(b.progress, body, Date.now()); b.status = readState.readStatus(b.progress); try { shareColorTwinState(b); } catch {} }   /* (2.0.4: the other face of a book that was colored whole is at the same page) */
 // The time a book is marked as opened: now; or, when the computer that has a downloaded copy of it tells when the copy was opened (it may have been read while this computer was away), that time: never earlier than the book has, never more than ten minutes ahead.
 function openedAt(body, book) { const now = Date.now(), told = Number(body && body.at); return Number.isFinite(told) && told > 0 ? Math.max(Number(book.lastOpenedAt) || 0, Math.min(told, now + 10 * 60 * 1000)) : now; }
 function physicalFolderFor(display) { return folderLocations[String(display || '')] || null; }
@@ -1364,7 +1377,7 @@ async function startServer() {
   // Another computer that is connected to this one asks how the library is (cheap), to know when to fetch the list again.
   web.get('/api/remote/ping', (_req, res) => res.json({ ok: true, revision: libraryRevision, name: libraryDisplayName(), books: catalog.length, profileFavorites: true, lexicon: true }));   // (profileFavorites: this computer keeps a heart for each profile, and takes hearts from the computers connected to it)
   // What this computer's own window asks for about a book of the host it is connected to goes to that host (see host-connection.cjs); nothing else reaches it, and books never go the other way.
-  const hostBookPath = /^\/api\/book\/(h[a-f0-9]{8,64})(?:\/([a-z-]+))?$/, hostBookMethods = { file: ['GET', 'HEAD'], cover: ['GET', 'HEAD'], 'rar-pages': ['GET', 'HEAD'], 'rar-page': ['GET', 'HEAD'], 'zip-pages': ['GET', 'HEAD'], 'zip-page': ['GET', 'HEAD'], open: ['POST'], progress: ['POST'], layout: ['PUT'], text: ['PUT'], 'page-count': ['PUT'], annotations: ['PUT'], 'read-time': ['POST'], annotated: ['POST'], finding: ['GET'], 'colorize-page': ['POST'], 'colorized-page': ['GET', 'POST'], colorize: ['PUT'], 'audio-info': ['GET'], 'audio-track': ['GET', 'HEAD'] };
+  const hostBookPath = /^\/api\/book\/(h[a-f0-9]{8,64})(?:\/([a-z-]+))?$/, hostBookMethods = { file: ['GET', 'HEAD'], cover: ['GET', 'HEAD'], 'rar-pages': ['GET', 'HEAD'], 'rar-page': ['GET', 'HEAD'], 'zip-pages': ['GET', 'HEAD'], 'zip-page': ['GET', 'HEAD'], open: ['POST'], progress: ['POST'], layout: ['PUT'], text: ['PUT'], 'page-count': ['PUT'], annotations: ['PUT'], 'read-time': ['POST'], annotated: ['POST'], finding: ['GET'], 'colorize-page': ['POST'], 'colorized-page': ['GET', 'POST'], colorize: ['PUT'], 'audio-info': ['GET'], 'audio-track': ['GET', 'HEAD'], 'color-twin': ['GET'] };
   // ---- What the host works out for this computer (1.8.84). The findings about a host book (the panels and balloons of its pages, its contents page and chapters, a PDF's
   // page numbering, the text for searching, whether it is black and white) and the colouring of its pages are asked of the host, which keeps or works them out
   // (findings.cjs there, its model here), and what comes is kept in this computer's downloaded folder (Settings > Library says how much, and empties it). When the
@@ -1461,6 +1474,12 @@ async function startServer() {
         return res.json({ ok: await downloaded.putBlob(hostId, 'coloured', page, req.body, 'webp') });
       }
       if (kind === 'file' || kind === 'cover' || kind === 'rar-pages' || kind === 'rar-page' || kind === 'zip-pages' || kind === 'zip-page' || kind === 'audio-info' || kind === 'audio-track') return await hostConn.pipe(req, res, '/api/book/' + hostId + '/' + kind + (kind === 'cover' || kind === 'rar-page' || kind === 'zip-page' || kind === 'audio-track' ? query : ''), { revalidate: kind === 'cover' });
+      if (kind === 'color-twin' && req.method === 'GET') {   /* (2.0.4) the host says which book is the other face; that book is not in the host's list (a copy stands in for its original), so it is noted here for the reader to open */
+        const reply = await hostConn.bookCall('GET', '/api/book/' + hostId + '/color-twin');
+        if (reply.status !== 200 || !reply.json) return fail(404, reply.status === 404 && reply.json?.error ? reply.json.error : 'The host computer cannot show this book the other way (it needs Leaf 2.0.4 or newer).');
+        const face = book => (book && typeof book === 'object' && typeof book.id === 'string' ? hostConn.noteHidden(book) || undefined : undefined);
+        return res.json({ plain: face(reply.json.plain), colored: face(reply.json.colored) });
+      }
       if (kind === 'annotated') {   /* (2.0.1) the marked up copy is kept on this computer (keepHostMarkedUpCopy); it was sent to the host before */
         await new Promise((resolve, reject) => express.raw({ type: () => true, limit: '1100mb' })(req, res, error => error ? reject(error) : resolve()));
         const kept = await keepHostMarkedUpCopy(clientId, req.body, String(req.query.ext || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5));
@@ -2359,6 +2378,14 @@ async function startServer() {
     catch (error) { console.error('Could not append cover scan log:', error.message); res.status(500).json({ error: 'Could not write the cover scan log.' }); }
   });
   // The paintbrush of the reader: whether a black-and-white book is coloured (1.8.82) — kept with the book for the profile, and the side that chose last wins between a copy and the host.
+  /* (2.0.4) The two faces of a book that was colored whole: asked about the colored copy ("… (in colour).cbz") the answer names the book it was made from (plain); asked about a book that has
+     such a copy, it names the copy (colored). The reader's paintbrush switches between the two. 404 when the book has no other face. */
+  web.get('/api/book/:id/color-twin', (req, res) => {
+    const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404);
+    const twin = colorTwinOf(b); if (!twin) return res.status(404).json({ error: 'This book has no colored copy and is not one.' });
+    const shape = book => (book ? (localRequest(req) ? book : remoteBookShape(book)) : undefined);
+    res.json({ plain: shape(twin.plain), colored: shape(twin.colored) });
+  });
   web.put('/api/book/:id/colorize', (req, res) => {
     const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404);
     if (typeof req.body?.colorize !== 'boolean') return res.status(400).json({ error: 'The coloring is turned on (true) or off (false).' });

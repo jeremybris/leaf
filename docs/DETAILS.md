@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.3.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.4.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -318,6 +318,13 @@ Measured on the development build with a library of 7 books of its own and a sha
 
 - **The source is public, and updates come from it.** Leaf's source is at github.com/jeremybris/leaf, and the releases of that repository hold the installers. **Search for an Update** asks that repository now (`REPOSITORY` in `src/main/updater.cjs`); it asked github.com/jeremybris/leaf-releases, a page that held only the installers while the source was private. A Leaf older than 2.0.3 still asks the old page.
 - **License.** The source can be read and the official releases can be used; anything else (copying, changing, redistributing, building on it, commercial use) needs permission first, asked for in an issue of the repository. It is meant to become the Apache License 2.0 at a later date. The notice is in `LICENSE`; the parts made by others keep their own licenses (`THIRD-PARTY-NOTICES.md`).
+
+### 2.0.4
+
+- **The paintbrush shows for a book that was colored whole.** A book made by **Colorize Entire Book** is a copy ("… (in colour).cbz") that stands in for the book it was made from. Its pages are in color already, so the reader took it for a book in color and showed no paintbrush: there was no way to see the black-and-white pages again. The paintbrush now shows for such a copy, as on; a click opens the book it was made from, as it is (black and white, not colored page by page), at the page that was open, and a click there opens the colored copy again. It is the same for a book of a shared library (the host must run 2.0.4 or newer too: it is asked which book the copy was made from).
+  - `GET /api/book/:id/color-twin` (`colorTwinOf` in `src/main/main.cjs`) names the other face of a book: `{ plain }` for a colored copy, `{ colored }` for a book that has one. A host's list leaves the original out, so the client notes the book the host names (`noteHidden` in `src/main/host-connection.cjs`) and may open it.
+  - The page and the read mark are shared between the two faces (`shareColorTwinState`), so reading done in black and white is where the colored copy opens next time.
+  - The paintbrush does not switch while a switch is under way, while the book is still loading, or over pen markings and turned pages that were not saved (Leaf says so).
 
 ## License
 

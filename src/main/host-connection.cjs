@@ -49,7 +49,7 @@ function create(options = {}) {
     seal: value => 'plain:' + value, unseal: value => (String(value).startsWith('plain:') ? String(value).slice(6) : null), ...options,
   };
   const agents = { 'http:': new http.Agent({ keepAlive: true, maxSockets: 12 }), 'https:': new https.Agent({ keepAlive: true, maxSockets: 12 }) };
-  let hostHearts = null, saved = null, status = 'none', message = '', session = '', previewBooks = [], previewTimer = null, books = [], roots = [], byId = new Map(), hostName = '', revision = null, lastFull = 0, failures = 0, retries = 0, timer = null, running = false, busy = null, connecting = false, epoch = 0, previewLoading = null, keptDigest = '', attemptStarted = false;
+  let hostHearts = null, saved = null, status = 'none', message = '', session = '', previewBooks = [], previewTimer = null, books = [], roots = [], byId = new Map(), hostName = '', revision = null, lastFull = 0, failures = 0, retries = 0, timer = null, running = false, busy = null, connecting = false, epoch = 0, previewLoading = null, keptDigest = '', attemptStarted = false; const hidden = new Map();
 
   // ---- plain requests (the host's own API; the session cookie is added)
   function open(method, pathname, { headers = {}, timeout = REQUEST_TIMEOUT_MS, base = saved?.url } = {}) {
@@ -157,7 +157,7 @@ function create(options = {}) {
   function stopTimer() { if (timer) { o.clearTimer(timer); timer = null; } }
   function schedule(delay) { stopTimer(); if (running) timer = o.setTimer(() => { timer = null; tick(); }, delay); if (timer?.unref) timer.unref(); }
   function goOffline(error) {
-    session = ''; books = []; dropPreview(); roots = []; byId = new Map(); revision = null; keptDigest = ''; try { o.clearSnapshot(); } catch {}   /* (1.9.81: the last run ended without the host: the next start does not show its books, the list is kept again at the next connection) */
+    session = ''; books = []; dropPreview(); roots = []; byId = new Map(); revision = null; keptDigest = ''; try { o.clearSnapshot(); } catch {}   /* (the books noted by noteHidden are kept over a lost connection: a book that is open is asked for again when the host is back) (1.9.81: the last run ended without the host: the next start does not show its books, the list is kept again at the next connection) */
     if (error?.kind === 'rejected') { change('rejected', error.message); stopTimer(); return; }   // the PIN changed: asking again would only be refused; the person decides
     if (status === 'connected') retries = 0;   // the connection has just been lost: the first retry is soon
     change(error?.kind === 'blocked' ? 'blocked' : 'offline', error?.message || ''); schedule(RETRY_STEPS[Math.min(retries, RETRY_STEPS.length - 1)]); retries++;
@@ -222,7 +222,7 @@ function create(options = {}) {
       } finally { connecting = false; }
     },
     disconnect() {   // forgets the host, the PIN and its books
-      epoch++; stopTimer(); saved = null; session = ''; books = []; dropPreview(); roots = []; byId = new Map(); revision = null; failures = 0; busy = null; message = ''; keptDigest = ''; try { o.clearSnapshot(); } catch {}
+      epoch++; stopTimer(); saved = null; session = ''; books = []; dropPreview(); roots = []; byId = new Map(); hidden.clear(); revision = null; failures = 0; busy = null; message = ''; keptDigest = ''; try { o.clearSnapshot(); } catch {}
       status = 'none'; o.persist(); o.onChange();
       return api.publicState();
     },
@@ -230,7 +230,9 @@ function create(options = {}) {
     // The books the window shows: the host's list while connected; while the first connection of a start is still being made, the books of the last list (their covers come from the disk; nothing else of them works until it is made).
     shown() { return status === 'connected' ? books : status === 'connecting' ? previewBooks : []; },
     roots() { return status === 'connected' ? roots.slice() : []; },   // (the names of the host's library folders)
-    hasBook(id) { return status === 'connected' && typeof id === 'string' && byId.has(id); },
+    hasBook(id) { return status === 'connected' && typeof id === 'string' && (byId.has(id) || hidden.has(id)); },
+    // (2.0.4) A book of the host that its list leaves out (the book a colored copy was made from: the copy stands in for it), which the reader may open all the same once the host has named it.
+    noteHidden(hostBook) { if (status !== 'connected' || !hostBook || typeof hostBook.id !== 'string' || !ID.test(hostBook.id)) return null; const book = byId.get('h' + hostBook.id) || clientBook(hostBook); if (!byId.has(book.id)) { if (hidden.size >= 200) hidden.delete(hidden.keys().next().value); hidden.set(book.id, book); } return book; },
     hostIdOf(id) { return CLIENT_ID.test(String(id)) ? String(id).slice(1) : null; },
     // The host is not allowed any more (allowHost says so; since 1.9.23 only a Leaf started with LEAF_LOCAL_ONLY=1 refuses hosts outside the home network): it is let go (its books are hidden) and the saved connection waits until it is allowed again.
     async recheck() {

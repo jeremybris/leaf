@@ -115,7 +115,7 @@ test('the order by Progress counts a book that is read as all of it; "unread" at
 });
 
 test('wired: the app writes a position with the same rules everywhere, and the page names them', () => {
-  assert.ok(mainSource.includes("function applyProgress(b, body) { b.progress = readState.mergeProgress(b.progress, body, Date.now()); b.status = readState.readStatus(b.progress); }"), 'the route and the window\'s last words');
+  assert.ok(mainSource.includes("function applyProgress(b, body) { b.progress = readState.mergeProgress(b.progress, body, Date.now()); b.status = readState.readStatus(b.progress); try { shareColorTwinState(b); } catch {} }"), 'the route and the window\'s last words');
   assert.ok(mainSource.includes("readState = require('./read-state.cjs')"));
   assert.ok(src.includes("const reading = b => readStatus(b.progress);") && src.includes("import { readStatus, isRead } from './read-state.js';"), 'the lists and the cards use the one function');
   const clean = mainSource.slice(mainSource.indexOf('function cleanProgress(data) {'), mainSource.indexOf('// The reader\'s last words as its window closes'));
