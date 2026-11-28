@@ -2,6 +2,18 @@
 
 A book library and reader for Windows. Leaf scans the folders you choose, leaves your files where they are, and keeps its catalog, reading positions and notes on your own computer.
 
+## Screenshots
+
+The library:
+
+![The library's home page, with the recently opened books and the favorites](docs/screenshots/library-home.webp)
+
+A black-and-white comic in the reader, and the same pages with colorization on:
+
+![Two pages of a black-and-white comic in the reader](docs/screenshots/reader-black-and-white.webp)
+
+![The same two pages, colorized](docs/screenshots/reader-colorized.webp)
+
 ## Features
 
 - **Formats**: EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, comic archives (CBZ, CBR, CB7, CBT, ZIP, RAR, 7z), picture books and audiobooks (M4B, MP3, M4A, OPUS, OGG, FLAC).
