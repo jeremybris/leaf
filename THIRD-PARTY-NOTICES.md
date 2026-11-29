@@ -1,6 +1,7 @@
 # Third-party components
 
 - **Open English WordNet 2025** (<https://github.com/globalwordnet/english-wordnet>) is the source of the dictionary for the word-definition pop-up (included with Leaf in resources\dictionary, made by scripts/build-dictionary.cjs). It is derived from Princeton WordNet 3.0 (Princeton University, <https://wordnet.princeton.edu/license-and-commercial-use>) and extended by the Open English WordNet contributors; licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>), and the dictionary file made from it stays under that licence. Changes: Leaf condenses and reformats the data for its pop-up (single words only, the first meanings with one example and the synonyms of each, pronunciations, irregular forms) and leaves out the rest.
+- **ONNX Runtime for Android 1.20.0** runs the colorization model in the Android app. MIT License. <https://github.com/microsoft/onnxruntime>
 - **nodejs-mobile 18.20.4** is the Node.js runtime inside the Android app. MIT License (and the licenses of Node.js and its parts). <https://github.com/nodejs-mobile/nodejs-mobile>
 - **foliate-js 1.0.1** renders MOBI, KF8/AZW3, FB2, and EPUB-family books. MIT License. <https://github.com/johnfactotum/foliate-js>
 - **libarchive.js 2.0.2** reads ZIP, 7-Zip, RAR 4, and RAR 5 archives in a WebAssembly worker. MIT License. <https://github.com/nika-begiashvili/libarchivejs>

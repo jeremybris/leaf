@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
     private static final String TAG = "Leaf";
     private static boolean nodeStarted = false;   // Node can be started once in a process; the activity may be made again in the same process
     private static volatile String pageUrl = null;
+    private static NativeService nativeService = null;   // the colorization model and pictures, for Leaf's program (kept for the life of the process, like Node)
 
     private WebView web;
     private TextView status;
@@ -112,6 +113,7 @@ public class MainActivity extends Activity {
                 Os.setenv("LEAF_ANDROID_DATA", data.getAbsolutePath(), true);
                 Os.setenv("LEAF_ANDROID_CACHE", cache.getAbsolutePath(), true);
                 Os.setenv("LEAF_ANDROID_SHARED", shared.getAbsolutePath(), true);
+                try { nativeService = new NativeService(); Os.setenv("LEAF_ANDROID_NATIVE", nativeService.address(), true); } catch (Throwable error) { Log.w(TAG, "the native service could not start: colorization will not be there", error); }
                 Os.setenv("TMPDIR", cache.getAbsolutePath(), true);
                 Os.setenv("HOME", data.getAbsolutePath(), true);
                 new File(data, "leaf-url.txt").delete();

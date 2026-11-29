@@ -94,17 +94,17 @@ function createColorizer({ dir, cacheDir, nativeImage, builtinDirs = [], platfor
   async function remove() { unload(); for (const name of [MODEL_NAME, DENOISER_NAME]) await fsp.rm(chosenPath(name), { force: true }); error = null; return status(); }
 
   // The page decoded (a JPEG or PNG), as RGB in 0..1, planar.
-  function decode(buffer) {
-    const image = nativeImage.createFromBuffer(buffer);
+  async function decode(buffer) {
+    const image = await nativeImage.createFromBuffer(buffer);   // (2.0.4: at once on Windows; on Android the phone decodes the picture and this is a promise)
     if (image.isEmpty()) throw new Error('The page could not be decoded.');
     const { width, height } = image.getSize(), bgra = image.toBitmap(), n = width * height, rgb = new Float32Array(3 * n);
     for (let p = 0; p < n; p++) { rgb[p] = bgra[p * 4 + 2] / 255; rgb[n + p] = bgra[p * 4 + 1] / 255; rgb[2 * n + p] = bgra[p * 4] / 255; }
     return { width, height, rgb };
   }
   async function paint(buffer) {
-    const { width, height, rgb } = decode(buffer), result = await ask({ kind: 'paint', width, height, rgb }), n = width * height, pixels = Buffer.alloc(n * 4), out = result.rgb;
+    const { width, height, rgb } = await decode(buffer), result = await ask({ kind: 'paint', width, height, rgb }), n = width * height, pixels = Buffer.alloc(n * 4), out = result.rgb;
     for (let p = 0; p < n; p++) { pixels[p * 4] = out[p * 3 + 2]; pixels[p * 4 + 1] = out[p * 3 + 1]; pixels[p * 4 + 2] = out[p * 3]; pixels[p * 4 + 3] = 255; }
-    return nativeImage.createFromBitmap(pixels, { width, height }).toPNG();
+    return await nativeImage.createFromBitmap(pixels, { width, height }).toPNG();
   }
   // The page as the window shows it — the painting laid over the page, with the balloons and the cover's colours (a WebP) — kept beside the painting (1.8.87), so that a book opened again shows
   // its coloured pages at once, and nothing of a book's colouring is lost when it closes: the cache stays until Settings > Library empties it.

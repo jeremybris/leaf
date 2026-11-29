@@ -154,7 +154,9 @@ const powerMonitor = quiet(new EventEmitter(), 'powerMonitor'); powerMonitor.get
 const powerSaveBlocker = { start: () => 1, stop() {}, isStarted: () => false };
 class Tray extends EventEmitter { constructor() { super(); throw new Error('There is no tray on Android.'); } }
 const emptyImage = quiet({ isEmpty: () => true, toPNG: () => Buffer.alloc(0), toJPEG: () => Buffer.alloc(0), toDataURL: () => '', getSize: () => ({ width: 0, height: 0 }), resize() { return emptyImage; } }, 'image');
-const nativeImage = { createFromPath: () => emptyImage, createFromBuffer: () => emptyImage, createEmpty: () => emptyImage, createFromDataURL: () => emptyImage };
+// (decoding and encoding a picture is asked of the phone, for the colorizer: native-service.cjs; without the app around, there is none)
+const nativeService = require('./native-service.cjs');
+const nativeImage = { createFromPath: () => emptyImage, createFromBuffer: buffer => (nativeService.available() ? nativeService.nativeImage.createFromBuffer(buffer) : emptyImage), createFromBitmap: (pixels, size) => (nativeService.available() ? nativeService.nativeImage.createFromBitmap(pixels, size) : emptyImage), createEmpty: () => emptyImage, createFromDataURL: () => emptyImage };
 const clipboard = quiet({ readText: () => '', readHTML: () => '', readImage: () => emptyImage, writeText() {} }, 'clipboard');
 const session = quiet({ fromPartition: () => quiet({ webRequest: quiet({}, 'webRequest'), setPermissionRequestHandler() {}, protocol: quiet({}, 'protocol') }, 'session'), defaultSession: quiet({ webRequest: quiet({}, 'webRequest') }, 'session') }, 'session');
 const screen = quiet(Object.assign(new EventEmitter(), { getAllDisplays: () => [], getPrimaryDisplay: () => ({ id: 1, bounds: { x: 0, y: 0, width: 1080, height: 1920 }, workArea: { x: 0, y: 0, width: 1080, height: 1920 }, workAreaSize: { width: 1080, height: 1920 }, scaleFactor: 1 }), getDisplayMatching() { return this.getPrimaryDisplay(); }, getDisplayNearestPoint() { return this.getPrimaryDisplay(); }, dipToScreenRect: (_win, rect) => rect, screenToDipRect: (_win, rect) => rect }), 'screen');

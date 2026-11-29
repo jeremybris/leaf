@@ -4,7 +4,7 @@
 //   2. app/src/main/assets/leaf.zip   Leaf's own files as the app unpacks them: package.json, src/main, src/preload, android/node, dist/renderer
 //                             (run `npm run build` first), the packages the main program needs (and what they need), and the dictionary;
 //   3. app/src/main/res/mipmap/ic_launcher.png   the icon.
-// usage: node android/prepare.cjs --nodejs-mobile <folder of the unpacked nodejs-mobile android zip> --modules <a hoisted node_modules folder> [--dictionary <leaf-dictionary.dat>]
+// usage: node android/prepare.cjs --nodejs-mobile <folder of the unpacked nodejs-mobile android zip> --modules <a hoisted node_modules folder> [--dictionary <leaf-dictionary.dat>] [--models <folder with manga-colorizer.onnx>]
 const fs = require('node:fs'), path = require('node:path');
 const arg = name => { const at = process.argv.indexOf('--' + name); return at > 0 ? process.argv[at + 1] : ''; };
 const root = path.join(__dirname, '..'), app = path.join(__dirname, 'app');
@@ -46,6 +46,8 @@ addDir(path.join(__dirname, 'node'), 'android/node');
 addDir(path.join(root, 'dist', 'renderer'), 'dist/renderer');
 for (const name of [...wanted].sort()) addDir(fs.realpathSync(path.join(modules, ...name.split('/'))), 'node_modules/' + name, (full, dir) => (dir ? !/[\\/](test|tests|__tests__|docs|example|examples|\.github)$/i.test(full) : !/\.(md|markdown|map|tsbuildinfo|orig)$/i.test(full) && !/\.d\.ts$/i.test(full)));
 void SKIP;
+const models = arg('models');   // the colorization model (manga-colorizer.onnx, and manga-denoiser.onnx when there is one): Leaf looks in <app>/models
+if (models && fs.existsSync(path.join(models, 'manga-colorizer.onnx'))) { for (const name of ['manga-colorizer.onnx', 'manga-denoiser.onnx']) { const file = path.join(models, name); if (fs.existsSync(file)) { zip.addFile('models/' + name, fs.readFileSync(file)); files++; bytes += fs.statSync(file).size; } } console.log('models: included'); } else console.log('models: not given, colorization will ask for a model');
 if (dictionary && fs.existsSync(dictionary)) { zip.addFile('dictionary/leaf-dictionary.dat', fs.readFileSync(dictionary)); console.log('dictionary: included'); } else console.log('dictionary: not given, word definitions will not be in the app');
 const assets = path.join(app, 'src', 'main', 'assets'); fs.mkdirSync(assets, { recursive: true });
 zip.writeZip(path.join(assets, 'leaf.zip'));

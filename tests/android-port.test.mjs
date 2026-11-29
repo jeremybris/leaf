@@ -80,7 +80,7 @@ test('wired: the app answers only this phone, signs with a key that is not in th
   assert.ok(activity.includes('if ("127.0.0.1".equals(uri.getHost())) return false;') && activity.includes('openOutside(uri.toString());'), 'any other address opens in the phone\'s browser, not in Leaf\'s window');
   assert.ok(activity.includes('!file.getPath().startsWith(updates.getPath() + File.separator) || !file.getName().endsWith(".apk")'), 'only an .apk in the app\'s own updates folder is handed to Android');
   assert.ok(gradle.includes("System.getenv('LEAF_ANDROID_KEY_PROPERTIES')") && !/storePassword\s+['"]/.test(gradle), 'no key and no password in the build file');
-  assert.ok(prepare.includes("const NEEDED = ['express', 'adm-zip', '@cantoo/pdf-lib', 'music-metadata', 'node-unrar-js'];") && start.includes("if (request === 'onnxruntime-node' || request === 'node-llama-cpp' || request.startsWith('@node-llama-cpp/')) throw absent(request);"));
+  assert.ok(prepare.includes("const NEEDED = ['express', 'adm-zip', '@cantoo/pdf-lib', 'music-metadata', 'node-unrar-js'];") && start.includes("if (request === 'node-llama-cpp' || request.startsWith('@node-llama-cpp/')) throw absent(request);") && start.includes("if (request === 'onnxruntime-node') { if (!native.available()) throw absent(request); return native; }"));
   const ignore = read('../.gitignore'); for (const line of ['/android/app/libnode/', '/android/app/src/main/assets/leaf.zip', '/android/app/build/', '/android/local.properties', '*.jks', 'key.properties']) assert.ok(ignore.split(/\r?\n/).includes(line), line + ' is not in the repository');
 });
 
@@ -92,4 +92,33 @@ test('the app\'s own start-up script is never taken for a book to open: with it 
   assert.ok(start.includes('process.argv.splice(1);'), 'the arguments are taken away');
   assert.ok(start.indexOf('process.argv.splice(1);') < start.indexOf("require(path.join(__dirname, '..', '..', 'src', 'main', 'main.cjs'));"), 'before Leaf\'s program is loaded');
   assert.equal(openFiles.pickFile(asStarted.slice(0, 1), { defaultApp: undefined, cwd: '/', supported }), null, 'with them gone nothing is asked for, and the last book is reopened as usual');
+});
+
+test('colorization on Android: the phone runs the model and handles the pictures; Leaf’s own colorizer and its worker are used as they are', async () => {
+  const native = require('../android/node/native-service.cjs');
+  const before = process.env.LEAF_ANDROID_NATIVE; delete process.env.LEAF_ANDROID_NATIVE;
+  assert.equal(native.available(), false, 'without the app around there is no such service'); await assert.rejects(native.call('/decode'), /not available/);
+  // a stand-in for the app's service: the same little protocol
+  const http = require('node:http'), seen = [];
+  const server = http.createServer((req, res) => { const chunks = []; req.on('data', c => chunks.push(c)); req.on('end', () => { const body = Buffer.concat(chunks); seen.push([req.url, req.headers['x-leaf-token'], body.length]);
+    if (req.headers['x-leaf-token'] !== 'word') { res.statusCode = 403; return res.end('no'); }
+    if (req.url === '/decode') { const out = Buffer.alloc(8 + 8); out.writeInt32LE(2, 0); out.writeInt32LE(1, 4); out.set([10, 20, 30, 255, 40, 50, 60, 255], 8); return res.end(out); }
+    if (req.url.startsWith('/encode')) return res.end(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), body]));
+    if (req.url.startsWith('/load')) return res.end('7');
+    if (req.url.startsWith('/run')) { const n = body.readInt32LE(0), header = JSON.parse(body.toString('utf8', 4, 4 + n)), values = new Float32Array(body.buffer.slice(body.byteOffset + 4 + n, body.byteOffset + body.length)); const reply = Buffer.from(JSON.stringify({ outputs: [{ name: 'color', dims: header.inputs[0].dims }] })), len = Buffer.alloc(4); len.writeInt32LE(reply.length); const doubled = Float32Array.from(values, v => v * 2); return res.end(Buffer.concat([len, reply, Buffer.from(doubled.buffer)])); }
+    res.end('ok'); }); });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    process.env.LEAF_ANDROID_NATIVE = server.address().port + ':word'; assert.equal(native.available(), true);
+    const image = await native.nativeImage.createFromBuffer(Buffer.from('a picture')); assert.equal(image.isEmpty(), false); assert.deepEqual(image.getSize(), { width: 2, height: 1 }); assert.deepEqual([...image.toBitmap()], [10, 20, 30, 255, 40, 50, 60, 255], 'B, G, R, A as Electron gives them');
+    const png = await native.nativeImage.createFromBitmap(Buffer.from([1, 2, 3, 255]), { width: 1, height: 1 }).toPNG(); assert.deepEqual([...png], [0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 255]);
+    const session = await native.InferenceSession.create('/models/manga-colorizer.onnx'), out = await session.run({ sketch: new native.Tensor('float32', new Float32Array([0.5, 1, 1.5, 2]), [1, 1, 2, 2]) });
+    assert.deepEqual([...out.color.data], [1, 2, 3, 4]); assert.deepEqual(out.color.dims, [1, 1, 2, 2]); await session.release();
+    assert.deepEqual(seen.map(item => item[0].split('?')[0]), ['/decode', '/encode', '/load', '/run', '/release']); assert.ok(seen.every(item => item[1] === 'word'), 'every question carries the word only the app and Node know');
+  } finally { server.close(); if (before === undefined) delete process.env.LEAF_ANDROID_NATIVE; else process.env.LEAF_ANDROID_NATIVE = before; }
+  const colorizer = read('../src/main/colorizer.cjs'), service = read('../android/app/src/main/java/io/github/jeremybris/leaf/NativeService.java');
+  assert.ok(colorizer.includes('const image = await nativeImage.createFromBuffer(buffer);') && colorizer.includes('return await nativeImage.createFromBitmap(pixels, { width, height }).toPNG();'), 'the two picture steps may be promises');
+  assert.ok(service.includes('InetAddress.getByName("127.0.0.1")') && service.includes('!token.equals(word)'), 'the service listens on this phone only and wants the word');
+  assert.ok(read('../android/node/colorizer-thread.cjs').includes("require(workerData.leafColorizerScript);") && start().includes("fork: script => require('./colorizer-thread.cjs').forkInThread(script)"), 'Leaf’s own worker file runs in a thread');
+  function start() { return read('../android/node/main-android.cjs'); }
 });
