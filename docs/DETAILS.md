@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.7.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.8.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -358,6 +358,14 @@ Mostly for Android.
   - It is a layout of its own, kept by name (`READER_UI.compact` in `src/renderer/reader-compact.js`), so that Leaf for Windows can be given it later (`setReaderUi('compact')`; Windows uses `READER_UI.full`). The buttons are not made twice: the same ones are moved into the side menu and back.
   - **No fullscreen buttons on Android** (neither Fullscreen nor 2 Fullscreen): the app is always the whole screen.
   - `percentRead` in `src/renderer/read-state.js`; `.percent-badge` and `.book-card>.book-actions` in `src/renderer/style.css`; `alignCoverMenu` in `src/renderer/src.js`.
+
+### 2.0.8
+
+- **Nothing jumps when a zoom ends.** At the lift of the fingers the page drawn again took the place of the picture the fingers had left, and was not quite where and what that picture was.
+  - A comic drawn again was about 2% smaller: the scroll bars that came with the larger page took room. Where a finger does the scrolling (Leaf for Android, a touch screen) the viewer has no scroll bars now.
+  - While the fingers are down the picture is only ever where the page drawn again can be scrolled to (`previewPlace` in `src/renderer/reader.js`): in the middle when it fits, and never away from an edge of the viewer otherwise. It could be dragged past that, and came back with a jump.
+  - A zoom that ends at the size that is on the screen (a pinch that ended where it began, a zoom out at 100%, a zoom in at 300%) draws nothing again: drawing the same page again was a flicker.
+- **At 100% a page cannot be made smaller, and does not move.** The reading interface comes only for a pinch in that begins with the page already at 100%; a pinch that zoomed in and came back out in one movement stops at 100%, like any zoom out from a larger page.
 
 ### Leaf for Android
 

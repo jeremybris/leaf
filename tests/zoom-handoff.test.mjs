@@ -30,17 +30,34 @@ return {setZoom,pageBox,pageCentre,zoomFocusOf,previewOf,settleAfterRender,zoom:
 function shown(p, spread, x, y) { const was = p.previewOf(spread), own = spread.getBoundingClientRect(); return { x: own.left + was.x + was.scale * (x - own.left), y: own.top + was.y + was.scale * (y - own.top) }; }
 const near = (a, b, message) => assert.ok(Math.abs(a.x - b.x) < 0.05 && Math.abs(a.y - b.y) < 0.05, (message || '') + ' ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b));
 
-test('while the fingers are down, what is under the middle of them stays under it, at any size; it follows the fingers when they move', () => {
+test('while the fingers are down, what is under the middle of them stays under it wherever the page drawn again could be scrolled to; it follows the fingers when they move', () => {
   const spread = node('pdf-spread', [box(294, 4, 612, 792)]), p = page({ spreads: [spread] });
+  // at 150% the page (918 wide) still fits across the viewer (1200): it stays in the middle across, as the page drawn again will be; down, it is longer than the viewer and follows the fingers
   p.setZoom(150, false, 100, false, { x: 700, y: 600 });
-  assert.equal(spread.style.transformOrigin, '0 0'); assert.deepEqual(p.previewOf(spread), { x: -203, y: -298, scale: 1.5 });
-  near(shown(p, spread, 700, 600), { x: 700, y: 600 }, 'the place under the fingers has not moved');
-  p.setZoom(300, false, 100, false, { x: 700, y: 600 }); near(shown(p, spread, 700, 600), { x: 700, y: 600 }, 'nor at three times the size');
-  p.setZoom(220, false, 100, false, { x: 500, y: 300 }); near(shown(p, spread, 700, 600), { x: 500, y: 300 }, 'the fingers moved: the same place of the page is under them');
+  assert.equal(spread.style.transformOrigin, '0 0'); assert.deepEqual(p.previewOf(spread), { x: -153, y: -298, scale: 1.5 });
+  assert.equal(Math.round(shown(p, spread, 294, 4).x), 141, 'in the middle across: (1200 - 918) / 2'); assert.ok(Math.abs(shown(p, spread, 700, 600).y - 600) < 0.05, 'the place under the fingers has not moved down or up');
+  p.setZoom(300, false, 100, false, { x: 700, y: 600 }); near(shown(p, spread, 700, 600), { x: 700, y: 600 }, 'three times the size, larger than the viewer both ways: the place under the fingers is under them');
+  p.setZoom(220, false, 100, false, { x: 800, y: 400 }); near(shown(p, spread, 700, 600), { x: 800, y: 400 }, 'the fingers moved: the same place of the page is under them');
   assert.ok(p.classes.has('pinch-settling'), 'no scroll bars come and go under the fingers');
-  // top left corner of the page: the fingers on the corner keep the corner (it used to grow away from its middle)
+});
+
+test('the preview is never where the page drawn again could not be: no gap at an edge of the viewer, and at 100% the page does not move at all (the jump at the lift of the fingers)', () => {
+  // the fingers on the top left corner of the page, zooming to 200%: the corner cannot stay under them (the page would leave the right and the bottom of the viewer empty of nothing, but its corner inside it): it goes to the corner of the viewer
   const corner = node('pdf-spread', [box(294, 4, 612, 792)]), q = page({ spreads: [corner] });
-  q.setZoom(200, false, 100, false, { x: 294, y: 4 }); near(shown(q, corner, 294, 4), { x: 294, y: 4 });
+  q.setZoom(200, false, 100, false, { x: 294, y: 4 }); near(shown(q, corner, 294, 4), { x: 0, y: 0 }, 'the corner of the page at the corner of the viewer, as scrolled all the way');
+  // dragged far to the right while zoomed: the left edge of the page stops at the left edge of the viewer
+  q.setZoom(200, false, 100, false, { x: 1100, y: 700 }); near(shown(q, corner, 294, 4), { x: 0, y: 0 });
+  // dragged far to the left: the right edge of the page (1224 wide) stops at the right edge of the viewer
+  q.setZoom(200, false, 100, false, { x: -900, y: -900 }); near(shown(q, corner, 294, 4), { x: 1200 - 1224, y: 800 - 1584 });
+  // a page at 100%, the fingers pinching in (which cannot make it smaller) and moving about: it stays exactly where it is
+  const still = node('pdf-spread', [box(294, 4, 612, 792)]), s = page({ spreads: [still] });
+  for (const at of [{ x: 100, y: 100 }, { x: 900, y: 700 }, { x: 600, y: 20 }]) { s.setZoom(60, false, 100, false, at); assert.deepEqual(s.previewOf(still), { x: 0, y: 0, scale: 1 }, 'not moved'); assert.equal(s.zoom(), 100); }
+  // zooming out from 200% to 100% with the fingers in a corner: the page comes back to its own place, not to the corner
+  const back = node('pdf-spread', [box(294, 4, 612, 792)]), b = page({ spreads: [back] }); b.dataset.renderedZoom = '100';
+  b.setZoom(200, false, 100, false, { x: 600, y: 400 }); b.setZoom(100, false, 200, false, { x: 80, y: 60 }); assert.deepEqual(b.previewOf(back), { x: 0, y: 0, scale: 1 });
+  assert.ok(reader.includes('function previewPlace(move,start,size,from,room){if(size<=room+1)return from+(room-size)/2-start;const most=from-start,least=from+room-size-start;return Math.max(least,Math.min(most,move));}'));
+  const css = fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('body.is-android .viewer{scrollbar-width:none}body.is-android .viewer::-webkit-scrollbar{width:0;height:0}@media (pointer:coarse){.viewer{scrollbar-width:none}.viewer::-webkit-scrollbar{width:0;height:0}}'), 'no scroll bars where a finger scrolls: they made the page drawn again a little smaller than the picture the fingers had left');
 });
 
 test('a pinch is as fine as the fingers; the buttons, the wheel and the slider go in steps of ten', () => {
@@ -60,7 +77,7 @@ test('a second pinch begun while the preview of the first is still on the screen
   p.setZoom(200, false, 100, false, { x: 600, y: 400 }); p.setZoom(200, true, 0, true, { x: 600, y: 400 });
   assert.match(spread.style.transform, /^translate\(-?[\d.]+px, -?[\d.]+px\) scale\(2\)$/, 'the preview stays until the new page arrives');
   // the node's box as the screen shows it now (its layout box moved and scaled by the preview)
-  const was = p.previewOf(spread), laid = box(294, 4, 612, 792); spread.getBoundingClientRect = () => box(laid.left + was.x, laid.top + was.y, laid.width * was.scale, laid.height * was.scale);
+  const was = p.previewOf(spread), laid = box(294, 4, 612, 792); spread.getBoundingClientRect = () => box(laid.left + was.x, laid.top + was.y, laid.width * was.scale, laid.height * was.scale); spread.querySelectorAll = () => [{ getBoundingClientRect: spread.getBoundingClientRect }];
   const place = { x: 800, y: 500 }, onPage = { x: laid.left + (place.x - (laid.left + was.x)) / was.scale, y: laid.top + (place.y - (laid.top + was.y)) / was.scale };
   p.setZoom(250, false, 200, false, place); const now = p.previewOf(spread);
   near({ x: laid.left + now.x + now.scale * (onPage.x - laid.left), y: laid.top + now.y + now.scale * (onPage.y - laid.top) }, place, 'the place under the new fingers stays under them');
@@ -87,8 +104,8 @@ test('when the fingers are lifted the picture keeps its place and size until the
 });
 
 test('a comic spread is put where the fingers were too (it used to jump to its top left corner); the buttons keep the middle of the window, the wheel the pointer', () => {
-  const comic = node('comic-spread', [box(300, 0, 600, 800)]), c = page({ format: 'CBZ', spreads: [comic] });
-  c.setZoom(200, false, 100, false, { x: 750, y: 600 }); const was = c.previewOf(comic); comic.querySelectorAll = () => [{ getBoundingClientRect: () => box(300 + was.x, was.y, 1200, 1600) }];
+  const comic = node('comic-spread', [box(300, 0, 600, 800)], box(0, 0, 1200, 800)), c = page({ format: 'CBZ', spreads: [comic] });   // (a comic spread is as large as the viewer, its page in the middle of it)
+  c.setZoom(200, false, 100, false, { x: 750, y: 600 }); const was = c.previewOf(comic); comic.querySelectorAll = () => [{ getBoundingClientRect: () => box(was.x + 2 * 300, was.y, 1200, 1600) }];
   c.setZoom(200, true, 0, true, { x: 750, y: 600 });
   assert.match(comic.style.transform, /scale\(2\)$/); assert.ok(c.calls.some(call => call[0] === 'renderComicSpread')); assert.equal(c.dataset.renderedZoom, '100');
   const fresh = node('comic-spread', [box(0, 0, 1200, 1600)]); c.viewer.firstElementChild = fresh; c.calls.length = 0; c.settleAfterRender(true);
@@ -153,11 +170,32 @@ test('the scrolling document frees what is stranded, and its preview is scaled a
 
 test('wired: the fingers report many times a frame and the picture is moved once a frame; the lift hands over the last middle of the fingers; a closed book forgets it', () => {
   assert.ok(reader.includes('if(pinchStart&&gesturePointers.size>=2){if(!pinchFrame)pinchFrame=requestAnimationFrame(applyPinch);event.preventDefault();}'), 'one move a frame');
-  assert.ok(reader.includes('function applyPinch(){pinchFrame=0;if(!pinchStart||gesturePointers.size<2)return;') && reader.includes('pinchStart.focus=pointerMiddle();setZoom(pinchStart.zoom*distance/pinchStart.distance,false,pinchStart.zoom,false,pinchStart.focus);'));
+  assert.ok(reader.includes('function applyPinch(){pinchFrame=0;if(!pinchStart||gesturePointers.size<2)return;') && reader.includes('pinchStart.focus=pointerMiddle();setZoom(pinchStart.zoom*distance/pinchStart.distance,false,Math.max(pinchStart.zoom,pinchStart.peak||0),false,pinchStart.focus);pinchStart.peak=Math.max(pinchStart.peak||0,readerZoom);'));
   assert.ok(reader.includes('cancelAnimationFrame(pinchFrame);pinchFrame=0;zoomAnchor=null;zoomPoint=null;pinchStart={distance:pointerDistance(),zoom:readerZoom,focus:pointerMiddle()};'), 'a new pinch starts from what is on the screen');
   assert.ok(reader.includes('const focus=pinchStart.focus;pinchStart=null;setZoom(readerZoom,true,0,true,focus);lastSwipeAt=Date.now();'), 'the lift of a pinch');
   assert.ok(reader.includes('viewer.replaceChildren(spread);settleAfterRender(true);viewer.dataset.renderedZoom=String(readerZoom);schedulePdfPrefetch('), 'a PDF page');
   assert.match(reader, /readerZoom=100;zoomStoppedAt=0;zoomHandoff=null;panStart=null;/, 'closing a book');
   assert.ok(!/viewer\.replaceChildren\(spread\);viewer\.scrollTo\(0,0\)/.test(reader), 'no swap is left that puts the page at its corner without setting the viewer up first');
   assert.ok(fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8').includes('.viewer.pinch-settling{overflow:hidden}.viewer.pinch-settling>*{will-change:transform}'));
+});
+
+test('a zoom that ends at the size that is on the screen draws nothing again (2.0.8): the preview is taken off and the page is scrolled to where the preview had it', () => {
+  const spread = node('pdf-spread', [box(0, 0, 1836, 2376)]), p = page({ spreads: [spread], scroll: { width: 1836, height: 2376, client: [1200, 800] } }); p.dataset.renderedZoom = '300';
+  p.setZoom(300, true); p.calls.length = 0;   // (the page is at 300% now, as drawn)
+  p.setZoom(310, false, 300, false, { x: 600, y: 400 }); assert.equal(p.zoom(), 300, 'never over 300%'); p.setZoom(p.zoom(), true, 0, true, { x: 600, y: 400 });
+  assert.ok(!p.calls.some(call => call[0] === 'showPdfPage'), 'the same page is not drawn again'); assert.equal(spread.style.transform, '', 'the preview is off'); assert.ok(!p.classes.has('pinch-settling')); assert.equal(p.timers.length, 0, 'no safety timer: nothing is waited for');
+  assert.ok(p.calls.some(call => call[0] === 'scrollTo'), 'scrolled to where the fingers left it'); assert.equal(p.handoff(), null);
+  const calm = node('comic-spread', [box(300, 0, 600, 800)], box(0, 0, 1200, 800)), c = page({ format: 'CBZ', spreads: [calm] });
+  c.setZoom(80, false, 100, false, { x: 200, y: 200 }); c.setZoom(c.zoom(), true, 0, true, { x: 200, y: 200 }); assert.ok(!c.calls.some(call => call[0] === 'renderComicSpread'), 'a pinch in at 100% (which only brings the reading interface up) draws nothing again');
+  assert.ok(c.calls.some(call => call[0] === 'controls'), 'and the reading interface came: the page was already at its smallest');
+});
+
+test('the reading interface comes only when the page is already at its smallest: a pinch that zoomed in and came back out in one movement stops at 100%', () => {
+  assert.ok(reader.includes('setZoom(pinchStart.zoom*distance/pinchStart.distance,false,Math.max(pinchStart.zoom,pinchStart.peak||0),false,pinchStart.focus);pinchStart.peak=Math.max(pinchStart.peak||0,readerZoom);'));
+  const spread = node('pdf-spread', [box(294, 4, 612, 792)]), p = page({ spreads: [spread] });
+  // the fingers begin at 100%, spread to 140%, and close again past 100%: setZoom is told the largest size of the movement (140), so it only stops
+  p.setZoom(140, false, 100, false, { x: 600, y: 400 }); for (const wanted of [120, 100, 85, 60]) p.setZoom(wanted, false, 140, false, { x: 600, y: 400 });
+  assert.equal(p.zoom(), 100); assert.ok(!p.calls.some(call => call[0] === 'controls'), 'no reading interface: this movement was a zoom out');
+  p.setZoom(p.zoom(), true, 0, true, { x: 600, y: 400 });
+  p.setZoom(80, false, 100, false, { x: 600, y: 400 }); assert.ok(p.calls.some(call => call[0] === 'controls'), 'a new pinch in, at 100%: the reading interface');
 });

@@ -640,6 +640,10 @@ function zoomFocusOf(spread,point){const box=spread&&pageBox(spread);if(!box)ret
 function pageCentre(spread){return zoomFocusOf(spread,(box=>box?{x:box.left+box.width/2,y:box.top+box.height/2}:{x:0,y:0})(pageBox(spread)));}
 // The viewer scrolled so that the place of the page a zoom was about is where it was on the screen (never past the ends of the page).
 function scrollToFocus(spread,focus){const viewer=$('viewer'),box=spread&&pageBox(spread);if(!box||!focus)return;const area=viewer.getBoundingClientRect(),within=(value,most)=>Math.max(0,Math.min(most,Math.round(value)));viewer.scrollTo(within((viewer.scrollLeft||0)+box.left-area.left+focus.fx*box.width-focus.x,viewer.scrollWidth-viewer.clientWidth),within((viewer.scrollTop||0)+box.top-area.top+focus.fy*box.height-focus.y,viewer.scrollHeight-viewer.clientHeight));}
+// Where the preview may be, along one line (across or down): `move` is how far the fingers ask the picture to be moved, `start` where the page begins when it is not moved, `size` how long it is at the size asked for,
+// and the viewer runs from `from` for `room`. The preview is only ever where the page drawn again can be scrolled to (2.0.8): in the middle when it fits, and otherwise never away from an edge of the viewer, so nothing
+// is left to jump when the fingers are lifted - and at 100%, where the page fits, it does not move at all.
+function previewPlace(move,start,size,from,room){if(size<=room+1)return from+(room-size)/2-start;const most=from-start,least=from+room-size-start;return Math.max(least,Math.min(most,move));}
 // How a node is moved and scaled by the preview that is on it now.
 function previewOf(node){const found=/^(?:translate\((-?[\d.]+)px, ?(-?[\d.]+)px\) )?scale\(([\d.]+)\)$/.exec(node.style?.transform||'');return found?{x:Number(found[1])||0,y:Number(found[2])||0,scale:Number(found[3])||1}:{x:0,y:0,scale:1};}
 // A new picture is in place: the viewer is set up for it (panning on or off) before it is painted, not a frame later, and after a zoom the place that was zoomed is where it was on the screen, so the page does not jump to its corner.
@@ -659,14 +663,17 @@ function setZoom(value,commit=true,pinchFrom=0,fromPinch=false,focus=null){
     const scale=next/rendered;zoomPoint=point;
     if(pdfContinuous){const area=viewer.getBoundingClientRect();pdfContinuous.preview(scale,{x:point.x-area.left,y:point.y-area.top});}
     else{
-      if(!zoomAnchor)zoomAnchor=contents.map(node=>{const rect=node.getBoundingClientRect(),was=previewOf(node);return {node,left:rect.left-was.x,top:rect.top-was.y,px:(point.x-rect.left)/was.scale,py:(point.y-rect.top)/was.scale};});
-      for(const item of zoomAnchor){item.node.style.transformOrigin='0 0';item.node.style.transform='translate('+(point.x-item.left-scale*item.px).toFixed(2)+'px, '+(point.y-item.top-scale*item.py).toFixed(2)+'px) scale('+Number(scale.toFixed(4))+')';}
+      if(!zoomAnchor)zoomAnchor=contents.map(node=>{const rect=node.getBoundingClientRect(),was=previewOf(node),box=(node.matches('.comic-spread')?null:pageBox(node))||rect;return {node,left:rect.left-was.x,top:rect.top-was.y,px:(point.x-rect.left)/was.scale,py:(point.y-rect.top)/was.scale,ox:(box.left-rect.left)/was.scale,oy:(box.top-rect.top)/was.scale,w:box.width/was.scale,h:box.height/was.scale};});
+      const area=viewer.getBoundingClientRect();
+      for(const item of zoomAnchor){const x=previewPlace(point.x-item.left-scale*item.px,item.left+scale*item.ox,scale*item.w,area.left,area.width),y=previewPlace(point.y-item.top-scale*item.py,item.top+scale*item.oy,scale*item.h,area.top,area.height);item.node.style.transformOrigin='0 0';item.node.style.transform='translate('+x.toFixed(2)+'px, '+y.toFixed(2)+'px) scale('+Number(scale.toFixed(4))+')';}
       if(!epubView&&contents.length)viewer.classList.add('pinch-settling');
     }
     clearTimeout(zoomPreviewTimer);zoomPreviewTimer=0;return;}
   // Decided. A page or a comic spread is drawn again at its new size and then replaces the one on the screen: until it does, the picture that is there keeps the place and the size the preview gave it (putting it
   // back for that moment, and then replacing it, was a stutter and a flash). The new page then takes the place of the preview (see settleAfterRender). Anything that is not replaced is cleared at once.
   const redrawn=!pdfContinuous&&!isAnimation()&&(currentBook?.format==='PDF'||isVisualFormat(currentBook?.format)),handoff=!pdfContinuous&&contents[0]?zoomFocusOf(contents[0],point):null;zoomAnchor=null;zoomPoint=null;
+  // The size that is on the screen already (a pinch that ended where it began, a zoom out at 100%, a zoom in at 300%): nothing is drawn again (drawing the same page again was a flicker at the lift of the fingers); the preview is taken off and the page is scrolled to where the preview had it.
+  if(redrawn&&next===rendered){contents.forEach(node=>node.style.transform='');viewer.classList.remove('pinch-settling');clearTimeout(zoomPreviewTimer);zoomPreviewTimer=0;viewer.classList.toggle('zoomed',next>100);updateViewerPanMode();if(handoff&&contents[0])scrollToFocus(contents[0],handoff);return;}
   if(redrawn){zoomHandoff=handoff;clearTimeout(zoomPreviewTimer);zoomPreviewTimer=setTimeout(()=>{$('viewer').classList.remove('pinch-settling');for(const node of $('viewer').children)if(node.style?.transform)node.style.transform='';},4000);}
   else{contents.forEach(node=>node.style.transform='');viewer.classList.remove('pinch-settling');}
   viewer.classList.toggle('zoomed',next>100);if(!redrawn)viewer.dataset.renderedZoom=String(next);
@@ -1302,7 +1309,7 @@ function penHasInput(event){return pdfInk.isActive()&&event.pointerType!=='touch
 // A pinch: the two fingers' middle is the point the zoom is about, and their distance, against the distance they started at, is the zoom. The fingers report many times a frame: the picture is moved once a frame.
 let pinchFrame=0;
 function pointerMiddle(){const points=[...gesturePointers.values()];return points.length<2?null:{x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2};}
-function applyPinch(){pinchFrame=0;if(!pinchStart||gesturePointers.size<2)return;const distance=pointerDistance();if(!(distance>0&&pinchStart.distance>0))return;pinchStart.focus=pointerMiddle();setZoom(pinchStart.zoom*distance/pinchStart.distance,false,pinchStart.zoom,false,pinchStart.focus);}
+function applyPinch(){pinchFrame=0;if(!pinchStart||gesturePointers.size<2)return;const distance=pointerDistance();if(!(distance>0&&pinchStart.distance>0))return;pinchStart.focus=pointerMiddle();setZoom(pinchStart.zoom*distance/pinchStart.distance,false,Math.max(pinchStart.zoom,pinchStart.peak||0),false,pinchStart.focus);pinchStart.peak=Math.max(pinchStart.peak||0,readerZoom);   /* (2.0.8: a pinch that went in before it came back out stops at 100% like any zoom out from a larger page; the reading interface comes only for a pinch that began at 100% and never left it) */}
 function pointerDistance(){const points=[...gesturePointers.values()];if(points.length<2)return 0;return Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);}
 // ---- Selecting with a finger (1.9.62; touch-select.js has the timing). A finger held on the page for more than half a second selects the word under it, dragging takes the selection along, lifting the finger ends it and the
 // Copy / Annotate menu opens as after a mouse selection; a tap anywhere else in the book (not on a button, and an annotation opens as always) lets the selection go. It is off while the pen is on, so the two never meet.
