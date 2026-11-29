@@ -459,6 +459,11 @@ async function removeLocalCopy(book,{hasCopies,ownCopy,forget}){
     }
   }catch(error){toast(error?.message||'Could not remove the local copy.');}
 }
+// "Delete All Local Copies" in the menu of a collection (2.0.13, bulk-actions.js): what this window can remove. In the app, the copies downloaded from a shared library (main.cjs moves the files to the Recycle Bin); in a browser on another computer, the books kept there for offline reading.
+function deleteLocalCopiesBridge(){
+  if(isLocalApp){if(!window.leaf?.removeDownloadedCopies)return null;return{isCached:()=>false,confirm:askRemoveLocalCopy,remove:async ids=>{const result=await window.leaf.removeDownloadedCopies(ids);if(result?.library)window.dispatchEvent(new CustomEvent('leaf-library',{detail:result.library}));return result;}};}
+  return{isCached:id=>isBookCached(id),confirm:askRemoveLocalCopy,remove:async ids=>{let removed=0,failed=0;for(const id of ids){try{await removeCachedBook(id);removed++;}catch{failed++;}}render();return{removed,failed};}};
+}
 async function syncPendingProgress(){
   try{
     const pending=await getPendingProgress();let changed=false;
@@ -1761,7 +1766,7 @@ async function runFindingsWorker(){for(;;){let job=null;try{const response=await
 const hoverHold=createHoverHold();
 {const drawList=render;render=function(...args){const under=hoverHold.before();try{return drawList.apply(this,args);}finally{hoverHold.after(under);}};}
 $('collection-download-all').onclick=()=>bulkActions.downloadAll(()=>collectionPageBooks);$('collection-download-colored').onclick=()=>bulkActions.downloadAllColorized(()=>collectionPageBooks);
-const bulkActions=createBulkActions({document,$,state,request,toast,isLocalApp,isColourable,hasDownload:()=>Boolean(window.leaf?.downloadHostBook),loadState:()=>loadState(),closeBookMenus});
+const bulkActions=createBulkActions({document,$,state,request,toast,isLocalApp,isColourable,hasDownload:()=>Boolean(window.leaf?.downloadHostBook),localCopies:deleteLocalCopiesBridge(),loadState:()=>loadState(),closeBookMenus});
 if(!workerMode)bulkActions.init();
 const coverZoomStorageKey='leaf-cover-zoom-v1';
 let coverZoom=COVER_ZOOM_DEFAULT,coverZoomAt=0,coverZoomTouched=false,coverZoomSendTimer=0;

@@ -24,6 +24,8 @@ contextBridge.exposeInMainWorld('leaf', Object.freeze({
   openBookFolder: id => ipcRenderer.invoke('leaf:open-book-folder', String(id)),
   markedUpCopy: (id, open) => ipcRenderer.invoke('leaf:marked-up-copy', String(id), !!open),
   removeLocalCopy: id => ipcRenderer.invoke('leaf:remove-local-copy', String(id)),
+  // "Delete All Local Copies" of a collection (2.0.13): the downloaded copies among these books, to the Recycle Bin ({ ok, removed, failed, library }).
+  removeDownloadedCopies: ids => ipcRenderer.invoke('leaf:remove-downloaded-copies', (Array.isArray(ids) ? ids : []).map(String)),
   // "Download" on a book streamed from a shared library: saved in this computer's library as a marked up copy ({ ok, error?, folder?, library? }); the progress is told as it goes.
   downloadHostBook: id => ipcRenderer.invoke('leaf:download-host-book', String(id)),
   onDownloadProgress: callback => { const handler = (_event, progress) => callback(progress); ipcRenderer.on('leaf:download-progress', handler); return () => ipcRenderer.removeListener('leaf:download-progress', handler); },

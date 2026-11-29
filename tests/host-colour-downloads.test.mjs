@@ -201,7 +201,7 @@ const opened = (p, books) => { const menu = new El('div'), more = new El('button
 test('"Download All Colorized Books" is the second item of a collection\'s menu, between Download All Books and Colorize All Books, and shown only when the collection holds a book of the host that can be coloured', () => {
   const p = page(), menu = new El('div'), more = new El('button'); let books = [local(1), remote(2)];
   const items = p.actions.menuItems(menu, () => books, more);
-  assert.deepEqual(menu.children.map(item => item.textContent), ['Download All Books', 'Download All Colorized Books', 'Colorize All Books']); assert.equal(menu.children[1], items.downloadColoured);
+  assert.deepEqual(menu.children.map(item => item.textContent), ['Download All Books', 'Download All Colorized Books', 'Colorize All Books', 'Delete All Local Copies']); assert.equal(menu.children[1], items.downloadColoured);
   assert.equal(items.downloadColoured.hidden, true, 'hidden until the menu is opened'); assert.equal(items.downloadColoured.attrs.role, 'menuitem'); assert.ok(items.downloadColoured.classList.contains('book-menu-wrap'), 'its long name may take two lines');
   more.fire('click'); assert.equal(items.downloadColoured.hidden, false);
   books = [remote(3, 'EPUB'), local(4)]; more.fire('click'); assert.equal(items.downloadColoured.hidden, true, 'the only book of the host is an EPUB: nothing the host could colour'); assert.equal(items.download.hidden, false, 'it can still be downloaded'); assert.equal(items.colour.hidden, false, 'and the comic on this computer coloured here');

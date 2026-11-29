@@ -7,6 +7,13 @@ const isHostBook = book => Boolean(book && book.remote === true && /^h[a-f0-9]{8
 export function hostBooksOf(books) { const seen = new Set(), out = []; for (const book of Array.isArray(books) ? books : []) if (isHostBook(book) && !seen.has(book.id)) { seen.add(book.id); out.push(book); } return out; }
 // The books of the collection that are on the host and can be coloured (comics, pictures, PDFs): what "Download All Colorized Books" asks the host to colour (2.0.12).
 export function colourableHostBooksOf(books, isColourable) { return hostBooksOf(books).filter(book => { try { return isColourable(book) === true; } catch { return false; } }); }
+// The books of the collection that have a copy on this device (2.0.13, "Delete All Local Copies"): in the app, the books downloaded from a shared library (and the marked up copy that stands in for one);
+// in a browser on another computer, the books kept there for offline reading.
+export function localCopiesOf(books, { isLocalApp = true, isCached = () => false } = {}) { const seen = new Set(), out = []; for (const book of Array.isArray(books) ? books : []) { if (!book || !book.id || seen.has(book.id)) continue; let has = false; try { has = isLocalApp ? Boolean(book.downloadedFrom || book.hostCopy) : isCached(book.id) === true; } catch { has = false; } if (has) { seen.add(book.id); out.push(book); } } return out; }
+export function deleteCopiesQuestion(count, isLocalApp = true) { const many = count !== 1; return isLocalApp
+  ? 'This moves the ' + (many ? count + ' books' : 'book') + ' of this collection that you downloaded from a shared library to the Recycle Bin, with the marked-up ' + (many ? 'copies made from them' : 'copy made from it') + ' (the pen markings in a copy are lost). Only the files on this device are removed: ' + (many ? 'the books stay' : 'the book stays') + ' in the shared library, and nothing else of this collection is touched.'
+  : 'This removes the ' + (many ? count + ' books' : 'book') + ' of this collection kept on this device for offline reading (pen markings saved in a copy are lost). ' + (many ? 'The books stay' : 'The book stays') + ' in the shared library.'; }
+export function deleteCopiesAnswer(result) { const removed = Number(result && result.removed) || 0, failed = Number(result && result.failed) || 0; if (!removed && !failed) return 'There was no local copy to delete.'; return (removed ? 'Deleted the local ' + (removed === 1 ? 'copy of 1 book' : 'copies of ' + removed + ' books') + ' from this device.' : 'No local copy could be deleted.') + (failed ? ' ' + (failed === 1 ? '1 copy' : failed + ' copies') + ' could not be removed.' : ''); }
 export function colourableBooksOf(books, isColourable) { const seen = new Set(), out = []; for (const book of Array.isArray(books) ? books : []) if (book && book.id && isColourable(book) && !seen.has(book.id)) { seen.add(book.id); out.push(book); } return out; }
 
 const plural = (count, one, many) => count + ' ' + (count === 1 ? one : many);
@@ -73,7 +80,7 @@ export function favoriteStatusText(status) {
   return lines.join(' ');
 }
 
-export function createBulkActions({ document: doc = document, $, state, request, toast, isLocalApp, isColourable, hasDownload = () => false, loadState = () => {}, closeBookMenus = () => {}, setTimer = setInterval, pollMs = 2000 } = {}) {
+export function createBulkActions({ document: doc = document, $, state, request, toast, isLocalApp, isColourable, hasDownload = () => false, localCopies = null, loadState = () => {}, closeBookMenus = () => {}, setTimer = setInterval, pollMs = 2000 } = {}) {
   let lastDownload = null, lastBatch = null, wasDownloading = false, wasColouring = false;
   const connected = () => Boolean(state && state.hostConnection && state.hostConnection.saved && state.hostConnection.status === 'connected');
   const optionOf = (menu, label, handler) => { const option = doc.createElement('button'); option.type = 'button'; option.className = 'book-menu-item'; option.setAttribute('role', 'menuitem'); option.textContent = label; option.hidden = true; option.onclick = event => { event.stopPropagation(); closeBookMenus(); handler(); }; menu.appendChild(option); return option; };
@@ -130,6 +137,15 @@ export function createBulkActions({ document: doc = document, $, state, request,
       toast((status.host || 'The shared library') + ' is coloring ' + plural(status.added || books.length, 'book', 'books') + '; each colored copy is downloaded when it is done. A book in color already is downloaded as it is.');
     } catch (error) { toast(error.message || 'The books could not be colored and downloaded.'); }
   }
+  // "Delete All Local Copies" (2.0.13): the local copies of the books of this collection, on this device only. A question comes first.
+  const copiesOf = books => localCopies ? localCopiesOf(books, { isLocalApp, isCached: localCopies.isCached }) : [];
+  async function deleteLocalCopies(booksOf) {
+    const books = copiesOf(booksOf()); if (!books.length) { toast('No book of this collection has a local copy on this device.'); return; }
+    try {
+      if (!await localCopies.confirm(deleteCopiesQuestion(books.length, isLocalApp))) return;
+      toast(deleteCopiesAnswer(await localCopies.remove(books.map(book => book.id))));
+    } catch (error) { toast(error.message || 'The local copies could not be deleted.'); }
+  }
   async function colorizeAll(booksOf) {
     const books = colourableBooksOf(booksOf(), isColourable); if (!books.length) { toast('Only comics, pictures and PDFs can be colored.'); return; }
     const local = books.filter(book => !isHostBook(book)), remote = hostBooksOf(books);
@@ -141,16 +157,17 @@ export function createBulkActions({ document: doc = document, $, state, request,
   }
   // Called by a collection card as it is made: the two items, shown (or not) when the menu is opened, from the books the collection holds at that moment.
   function menuItems(menu, booksOf, more) {
-    const download = optionOf(menu, 'Download All Books', () => downloadAll(booksOf)), downloadColoured = optionOf(menu, 'Download All Colorized Books', () => downloadAllColorized(booksOf)), colour = optionOf(menu, 'Colorize All Books', () => colorizeAll(booksOf));
-    download.classList.add('book-menu-wrap'); downloadColoured.classList.add('book-menu-wrap'); colour.classList.add('book-menu-wrap');
+    const download = optionOf(menu, 'Download All Books', () => downloadAll(booksOf)), downloadColoured = optionOf(menu, 'Download All Colorized Books', () => downloadAllColorized(booksOf)), colour = optionOf(menu, 'Colorize All Books', () => colorizeAll(booksOf)), deleteCopies = optionOf(menu, 'Delete All Local Copies', () => deleteLocalCopies(booksOf));
+    deleteCopies.classList.add('book-menu-wrap'); deleteCopies.classList.add('book-menu-remove'); download.classList.add('book-menu-wrap'); downloadColoured.classList.add('book-menu-wrap'); colour.classList.add('book-menu-wrap');
     const refresh = () => {
       let books = []; try { books = booksOf() || []; } catch { books = []; }
       download.hidden = !(isLocalApp && hasDownload() && hostBooksOf(books).length > 0);   // (the computer that shares its library has no book to download)
       downloadColoured.hidden = !(isLocalApp && hasDownload() && colourableHostBooksOf(books, isColourable).length > 0);   // (2.0.12; not on the computer that shares its library: its books are its own)
       colour.hidden = !(isLocalApp && colourableBooksOf(books, isColourable).length > 0);
+      deleteCopies.hidden = !(copiesOf(books).length > 0);   // (2.0.13: only a collection with a copy on this device has it)
     };
     if (more && more.addEventListener) more.addEventListener('click', refresh, true);
-    return { download, downloadColoured, colour, refresh };
+    return { download, downloadColoured, colour, deleteCopies, refresh };
   }
 
   // ---- Settings > Library: the favorites
@@ -171,5 +188,5 @@ export function createBulkActions({ document: doc = document, $, state, request,
     setTimer(refreshDownloads, pollMs); setTimer(refreshColouring, 5000);
     refreshDownloads(); refreshColouring();
   }
-  return { init, menuItems, downloadAll, downloadAllColorized, colorizeAll, refreshDownloads, refreshColouring, cancelDownloads, showDownloads, paintFavoriteStatus, lastDownload: () => lastDownload, lastBatch: () => lastBatch };
+  return { init, menuItems, downloadAll, downloadAllColorized, colorizeAll, deleteLocalCopies, refreshDownloads, refreshColouring, cancelDownloads, showDownloads, paintFavoriteStatus, lastDownload: () => lastDownload, lastBatch: () => lastBatch };
 }

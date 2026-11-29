@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.12.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.13.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -399,6 +399,12 @@ Mostly for Android.
 ### Leaf for Android
 
 Leaf runs on Android as the same program: `src/main` runs inside the app in an embedded Node runtime (nodejs-mobile) and `src/renderer` is shown in a web view. `android/node/electron-shim.cjs` stands in for the `electron` module, and the bridge between the page and the program goes over Leaf's own local web server (`/__leaf/…`, answered to 127.0.0.1 only), with `src/preload/preload.cjs` served as it is. Rebuilt for a phone: the picker for a folder or for files (drawn by the page over the phone's storage), Back, fullscreen, reading aloud with the phone's voice, Remove (into Leaf's own Trash folder) and Search for an Update (the `.apk` of the release, checked against GitHub's SHA-256, installed by Android). Colorization is in the Android app with its model: the phone runs it (ONNX Runtime for Android, `NativeService.java`) and decodes and encodes the pictures, and Leaf's own colorizer and worker are used as they are (`colorizer.cjs` awaits the two picture steps, which answer at once on Windows). Summaries by the local language model work too (2.0.5): the phone runs the model with llama.cpp, built into the app (`llm-bridge.cpp`, `LlamaBridge.java`), and `android/node/llama-service.cjs` stands in for node-llama-cpp. Not on Android: printing, the menu bar, the tray. What it is made of and how to build it is in `android/README.md`; `tests/android-port.test.mjs` and `tests/android-summaries.test.mjs` cover the stand-ins.
+
+### 2.0.13
+
+- **Delete All Local Copies, in the ⋮ menu of a collection.** It removes, from this device only, the local copies of the books of that collection: the books downloaded from a shared library (each with the marked-up copies made from it) go to the Recycle Bin. A question comes first. The books stay in the shared library, books of other collections are not touched, and a book of this computer's own library is never removed. The item is there only when the collection has at least one local copy.
+  - In a browser on another computer, it removes the books of the collection kept there for offline reading.
+  - `removeDownloadedCopies` in `src/main/main.cjs`; `localCopiesOf` and `deleteLocalCopies` in `src/renderer/bulk-actions.js`; `tests/delete-local-copies.test.mjs`.
 
 ## License
 
