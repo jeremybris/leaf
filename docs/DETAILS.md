@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.9.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.10.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -374,6 +374,12 @@ Mostly for Android.
 - **The covers are rectangles**, the fanned covers of a collection too (they had rounded corners).
 - **Everything written about a book is above its cover**: its name, its pages (for a collection, the number of its books), and its tags, in three lines of a fixed height, so that the covers of a row stand in one line. Nothing is under the shelf.
 - **The buttons of the reading interface are a little larger on Android**: 36 px, from 28, in the top bar and in the Reading Tools side menu, with their icons, the page orientation, the search field and the page number to match (`body.is-android .reader …` in `src/renderer/style.css`).
+
+### 2.0.10
+
+- **What is written about a book is on its cover.** The name of a book is across the bottom of its cover, and its tags (Duplicate, Marked Up, the genres) across the top, each on a strip of the dark see-through colour the per cent badge has; a book with no tag has no strip at the top. The pages stay above the cover.
+- **The marks and buttons of a cover are just above its name**: the options button, the mark of a downloaded book, the check mark of a read one, the heart, and the line of the reading progress. **The pencil (Edit Details) is at the top right** of the cover, where it may lie over the per cent badge.
+  - `.shelf .book-card .book-title`, `.shelf .book-card>.book-tags` and the rules after them in `src/renderer/style.css` (`--title-strip` is the height of the strip of the name).
 
 ### Leaf for Android
 
