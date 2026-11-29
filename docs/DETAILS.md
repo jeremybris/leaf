@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.10.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.11.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -380,6 +380,11 @@ Mostly for Android.
 - **What is written about a book is on its cover.** The name of a book is across the bottom of its cover, and its tags (Duplicate, Marked Up, the genres) across the top, each on a strip of the dark see-through colour the per cent badge has; a book with no tag has no strip at the top. The pages stay above the cover.
 - **The marks and buttons of a cover are just above its name**: the options button, the mark of a downloaded book, the check mark of a read one, the heart, and the line of the reading progress. **The pencil (Edit Details) is at the top right** of the cover, where it may lie over the per cent badge.
   - `.shelf .book-card .book-title`, `.shelf .book-card>.book-tags` and the rules after them in `src/renderer/style.css` (`--title-strip` is the height of the strip of the name).
+
+### 2.0.11
+
+- **Go to Collection, in the ⋮ menu of a cover.** For a book that is in a collection Leaf made (its series, when the library has at least one other book of it), the menu has **Go to Collection**, right under Add to Collection: it opens that collection. A book that is in no such collection (it stands alone, or its collection was taken apart) does not have the item, and neither does a book on the page of its own collection.
+  - `autoCollectionOf` in `src/renderer/src.js`; `tests/go-to-collection.test.mjs`.
 
 ### Leaf for Android
 

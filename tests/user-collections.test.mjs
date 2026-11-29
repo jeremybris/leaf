@@ -121,7 +121,7 @@ test('a collection\'s books are the ones that are in the library; views and ids'
 
 // ---------------------------------------------------------------------------------------------------- the page
 test('wired: the menu item is right under "Open Containing Folder", with an arrow, and the submenu is the list and "Create New Collection…" (and "View All Collections…" above them when there are more than five)', () => {
-  assert.ok(src.includes('menu.append(openFolder,collectionItems.add,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,'), 'beneath Open Containing Folder, and Mark Book as Read right under Add to Collection');
+  assert.ok(src.includes('menu.append(openFolder,collectionItems.add,goCollection,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,'), 'beneath Open Containing Folder, and Mark Book as Read right under Add to Collection');
   assert.ok(src.includes("makeMenuSub('Add to Collection'") && src.includes("label.textContent=labelText;const arrow=document.createElement('span');arrow.className='book-menu-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='\u203A';"), 'a right arrow at the end');
   assert.ok(src.includes("for(const collection of recentCollections(state.userCollections,MENU_COLLECTIONS))") && src.includes("create.textContent='Create New Collection…';"));
   assert.ok(src.includes("wrap.addEventListener('mouseenter'") && src.includes("parent.onclick=event=>{event.stopPropagation();open(false);};"), 'opens on hover and on click');

@@ -213,8 +213,8 @@ test('Remove from: a failed request says why and reloads the library; other comp
   const remote = makePage({ local: false, collections: [c('a', 'A', 1, ['x'])] }).makeCollectionMenuItems(book('x')); remote.refresh(); assert.equal(remote.add.hidden, true); assert.equal(remote.remove.hidden, true);
 });
 test('wired: the book menu has Add to Collection, then Remove from, under Open Containing Folder; the menu refreshes them when it opens; the old "Remove from this collection" is gone', () => {
-  assert.ok(src.includes('menu.append(openFolder,collectionItems.add,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,'), 'Add to Collection, then Mark Book as Read, then Download (when it is shown), then Remove from');
-  assert.ok(src.includes("closeBookMenus();if(open)fillMenu();menu.hidden=!open;") && src.includes("menu.append(openFolder,collectionItems.add,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,removeLocal,regroup,remove);collectionItems.refresh();"), 'the menu is made, and the two rows refreshed, as it opens');
+  assert.ok(src.includes('menu.append(openFolder,collectionItems.add,goCollection,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,'), 'Add to Collection, then Mark Book as Read, then Download (when it is shown), then Remove from');
+  assert.ok(src.includes("closeBookMenus();if(open)fillMenu();menu.hidden=!open;") && src.includes("menu.append(openFolder,collectionItems.add,goCollection,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,removeLocal,regroup,remove);collectionItems.refresh();"), 'the menu is made, and the two rows refreshed, as it opens');
   assert.ok(!src.includes('Remove from this collection'), 'one way to take a book out'); assert.ok(src.includes("makeMenuSub('Add to Collection'") && src.includes("makeMenuSub('Remove From'"));
 });
 

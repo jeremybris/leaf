@@ -211,7 +211,7 @@ test('the menu, the tag, the dialog and the store are wired together', () => {
   const src = read('../src/renderer/src.js'), preload = read('../src/preload/preload.cjs'), store = read('../src/renderer/offline-store.js'), reader = read('../src/renderer/reader.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css');
   assert.match(src, /markedUpFolder\.textContent='Open Containing Folder for Marked-Up Copy'/);
   assert.match(src, /removeLocal\.textContent='Remove Local Copy'/);
-  assert.match(src, /menu\.append\(openFolder,collectionItems\.add,markRead,colourWhole,download,collectionItems\.remove,markedUpFolder,removeLocal,regroup,remove\)/, '"Remove Local Copy" is directly beneath the marked-up copy\'s folder item');
+  assert.match(src, /menu\.append\(openFolder,collectionItems\.add,goCollection,markRead,colourWhole,download,collectionItems\.remove,markedUpFolder,removeLocal,regroup,remove\)/, '"Remove Local Copy" is directly beneath the marked-up copy\'s folder item');
   assert.match(src, /markedUpFolder\.hidden=!localCopy/);
   assert.match(src, /openFolder\.hidden=!isLocalApp\|\|!!book\.remote\|\|\(ownCopy&&!hasCopies\)/, 'a copy\'s cover has the specific item instead of the ordinary one, which would open the same folder');
   assert.match(src, /localCopy=!!\(window\.leaf\?\.markedUpCopy&&window\.leaf\?\.removeLocalCopy&&\(hasCopies\|\|ownCopy\)\)/, 'nothing without the desktop bridge');

@@ -44,7 +44,7 @@ test('a book that cannot be marked says so, and nothing changes: the library doe
 });
 
 test('the menu: Mark Book as Read directly under Add to Collection, then Download, then Remove from; the item says what a click does, and works on the book as it is now', () => {
-  assert.ok(src.includes("menu.append(openFolder,collectionItems.add,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,removeLocal,regroup,remove);"));
+  assert.ok(src.includes("menu.append(openFolder,collectionItems.add,goCollection,markRead,colourWhole,download,collectionItems.remove,markedUpFolder,removeLocal,regroup,remove);"));
   assert.ok(src.includes("markRead.textContent=isRead(book)?'Mark Book as Unread':'Mark Book as Read';"), 'the words');
   assert.ok(src.includes("markRead.onclick=event=>{event.stopPropagation();closeBookMenus();const current=state.books.find(item=>item.id===book.id)||book;setBookRead(current,!isRead(current));};"), 'a click does the opposite of what the book is now (the card may be older than the library)');
   assert.ok(src.includes("markRead.type='button';markRead.className='book-menu-item';markRead.setAttribute('role','menuitem')"), 'an item of the menu like the others');
