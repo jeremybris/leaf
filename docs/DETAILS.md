@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.5.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.6.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -337,6 +337,14 @@ Mostly for Android.
   - The length of a text in tokens is estimated, on the high side, instead of asked of the phone for every count; when a part still turns out longer, the phone makes room for it.
 - **An update never runs the files of the build before it.** The app unpacks Leaf's files when it is new or was updated. It told an update by the time Android noted for it; it now also tells by the version and by the app's own file (its size and date), and an unpacking that was cut short is done again. With the files of an earlier build, the colorization model that is in the app was not found, and a start said "Leaf cannot read .cjs files".
 - **Colorization needs no setup on Android.** The model is in the app and is used from the first start: nothing to download or choose.
+
+### 2.0.6
+
+- **The zoom was rebuilt around the place that is zoomed.** A pinch zoomed in steps of ten per cent (a slow pinch stuttered from step to step), scaled the page about its middle whatever the fingers were on, and a comic, when it was drawn again at its new size, jumped to its top left corner.
+  - What is under the middle of the two fingers stays under it: while the fingers are down the picture is moved and scaled about that point (and follows the fingers when they move), and the page drawn again at the new size is scrolled so that the same place of the page is under the same place of the screen. This holds for a PDF, a comic, an EPUB and the scrolling PDF layout.
+  - A pinch is as fine as the fingers (tenths of a per cent), and the picture is moved once a frame however often the fingers report. The lift keeps the size the fingers left.
+  - Ctrl and the mouse wheel zoom about the pointer; the zoom buttons and the slider keep the middle of the window (they still go in steps of ten).
+  - `setZoom`, `zoomFocusOf`, `scrollToFocus` and `settleAfterRender` in `src/renderer/reader.js`; `preview` in `src/renderer/pdf-continuous.js`; `tests/zoom-handoff.test.mjs`.
 
 ### Leaf for Android
 

@@ -221,7 +221,7 @@ test('a pinch: from a zoomed-in page it stops at 100% for as long as the fingers
 });
 
 test('the pinch handler tells setZoom where the fingers started, and a book that opens or closes starts with no stop pending', () => {
-  assert.match(reader, /setZoom\(pinchStart\.zoom\*distance\/pinchStart\.distance,false,pinchStart\.zoom\)/);
+  assert.ok(reader.includes('setZoom(pinchStart.zoom*distance/pinchStart.distance,false,pinchStart.zoom,false,pinchStart.focus);'));
   assert.match(reader, /readerZoom=100;zoomStoppedAt=0;zoomHandoff=null;panStart=null;/, 'closing a book clears it');
   assert.match(reader, /readerZoom=100;zoomStoppedAt=0;(?:syncPenButton\(\);)?const prefs=textPreferences\(\);/, 'and so does opening one');
 });

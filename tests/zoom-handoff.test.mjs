@@ -1,5 +1,6 @@
 // Run with: node --test
-// A pinch: the picture the fingers scaled stays on the screen until the page drawn again at its new size replaces it, and the new page takes the place of the preview (the real functions of reader.js against stand-ins).
+// The zoom (rebuilt in 2.0.6): what is under the point of a zoom (the middle of the two fingers, the pointer, the middle of the window) stays under it, while the fingers are down and when the page drawn again
+// at its new size replaces the picture; and a pinch is as fine as the fingers, not in steps of ten (the real functions of reader.js against stand-ins).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,110 +8,156 @@ import fs from 'node:fs';
 const reader = fs.readFileSync(new URL('../src/renderer/reader.js', import.meta.url), 'utf8');
 function slice(from, to) { const start = reader.indexOf(from), end = reader.indexOf(to, start); assert.ok(start >= 0 && end > start, 'reader.js no longer contains: ' + from); return reader.slice(start, end); }
 
-const ZOOM = slice('const ZOOM_STOP_PAUSE_MS=', '\n}') + '\n}';
+const ZOOM = slice('const ZOOM_STOP_PAUSE_MS=', '\nfunction applyEpubZoom(');
 const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
 
-// A viewer with a spread in it: a node with a style, matches() and its pictures (page boxes).
-function node(kind, pictures) { return { kind, style: {}, matches: selector => selector.split(',').includes('.' + kind), querySelectorAll: () => pictures.map(rect => ({ getBoundingClientRect: () => rect })) }; }
+// A viewer with a spread in it: a node with a style, matches(), its own box (as laid out, before any preview) and its pictures (page boxes).
+function node(kind, pictures, own = pictures[0] || box(0, 0, 0, 0)) { return { kind, style: {}, matches: selector => selector.split(',').includes('.' + kind), getBoundingClientRect: () => own, querySelectorAll: () => pictures.map(rect => ({ getBoundingClientRect: () => rect })) }; }
 function page({ format = 'PDF', layout = 'single-height', continuous = false, spreads = [], area = box(0, 0, 1200, 800), scroll = { width: 3000, height: 3000, client: [1200, 800] } } = {}) {
   const classes = new Set(), dataset = { renderedZoom: '100' }, calls = [], timers = [];
-  const viewer = { children: spreads, firstElementChild: spreads[0] || null, dataset, classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), add: n => classes.add(n), remove: n => classes.delete(n), contains: n => classes.has(n) }, getBoundingClientRect: () => area, scrollTo: (x, y) => calls.push(['scrollTo', x, y]), scrollWidth: scroll.width, scrollHeight: scroll.height, clientWidth: scroll.client[0], clientHeight: scroll.client[1] };
+  const viewer = { children: spreads, firstElementChild: spreads[0] || null, dataset, scrollLeft: 0, scrollTop: 0, classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), add: n => classes.add(n), remove: n => classes.delete(n), contains: n => classes.has(n) }, getBoundingClientRect: () => area, scrollTo: (x, y) => calls.push(['scrollTo', x, y]), scrollWidth: scroll.width, scrollHeight: scroll.height, clientWidth: scroll.client[0], clientHeight: scroll.client[1] };
   const timer = { set: (fn, ms) => { timers.push([fn, ms]); return timers.length; }, clear: () => {} };
   const factory = new Function('$', 'document', 'updateZoomUi', 'requestAnimationFrame', 'updateViewerPanMode', 'showControls', 'showPdfPage', 'renderComicSpread', 'applyEpubZoom', 'isVisualFormat', 'setTimeout', 'clearTimeout', 'Date', 'pdfPage', 'continuousCalls',
-    `let readerLayout=${JSON.stringify(layout)},pdfContinuous=${continuous ? '{relayout(options){continuousCalls.push(["relayout",options]);},preview(scale){continuousCalls.push(["preview",scale]);}}' : 'null'},readerZoom=100,currentBook={format:${JSON.stringify(format)}};
+    `let readerLayout=${JSON.stringify(layout)},pdfContinuous=${continuous ? '{relayout(options){continuousCalls.push(["relayout",options]);},preview(scale,focus){continuousCalls.push(["preview",scale,focus]);}}' : 'null'},readerZoom=100,currentBook={format:${JSON.stringify(format)}};
 function isAnimation(){return readerLayout==='reading-mode'||readerLayout==='manga-reading-mode';}
 function isReflowableText(){return typeof textBook!=='undefined'&&textBook;}
 ${ZOOM}
-return {setZoom,pageCentre,settleAfterRender,zoom:()=>readerZoom,handoff:()=>zoomHandoff,setHandoff:value=>{zoomHandoff=value;}};`);
-  const api = factory(id => id === 'viewer' ? viewer : {}, {}, () => {}, fn => calls.push(['raf']), () => calls.push(['panMode']), () => {}, () => calls.push(['showPdfPage']), () => calls.push(['renderComicSpread']), () => calls.push(['applyEpubZoom']), f => ['CBZ', 'CBR'].includes(f), timer.set, timer.clear, { now: () => 5000 }, 1, calls);
+return {setZoom,pageBox,pageCentre,zoomFocusOf,previewOf,settleAfterRender,zoom:()=>readerZoom,handoff:()=>zoomHandoff,setHandoff:value=>{zoomHandoff=value;}};`);
+  const api = factory(id => id === 'viewer' ? viewer : {}, {}, () => {}, fn => calls.push(['raf']), () => calls.push(['panMode']), () => calls.push(['controls']), () => calls.push(['showPdfPage']), () => calls.push(['renderComicSpread']), () => calls.push(['applyEpubZoom']), f => ['CBZ', 'CBR'].includes(f), timer.set, timer.clear, { now: () => 5000 }, 1, calls);
   return { ...api, viewer, classes, dataset, calls, timers };
 }
+// Where a point of the node's own layout is on the screen under the preview that is on it.
+function shown(p, spread, x, y) { const was = p.previewOf(spread), own = spread.getBoundingClientRect(); return { x: own.left + was.x + was.scale * (x - own.left), y: own.top + was.y + was.scale * (y - own.top) }; }
+const near = (a, b, message) => assert.ok(Math.abs(a.x - b.x) < 0.05 && Math.abs(a.y - b.y) < 0.05, (message || '') + ' ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b));
 
-test('while the fingers are down the picture is scaled by what they have asked for, the page of an EPUB from its top left corner', () => {
+test('while the fingers are down, what is under the middle of them stays under it, at any size; it follows the fingers when they move', () => {
   const spread = node('pdf-spread', [box(294, 4, 612, 792)]), p = page({ spreads: [spread] });
-  p.setZoom(300, false, 100); assert.equal(spread.style.transform, 'scale(3)'); assert.equal(spread.style.transformOrigin, undefined, 'a PDF page is scaled about its middle');
-  const view = node('epub-view', []), e = page({ format: 'EPUB', spreads: [view] });
-  e.setZoom(200, false, 100); assert.equal(view.style.transform, 'scale(2)'); assert.equal(view.style.transformOrigin, 'top left', 'it is laid out from its top left corner when the zoom is set: the preview is scaled the same way, so it does not jump');
+  p.setZoom(150, false, 100, false, { x: 700, y: 600 });
+  assert.equal(spread.style.transformOrigin, '0 0'); assert.deepEqual(p.previewOf(spread), { x: -203, y: -298, scale: 1.5 });
+  near(shown(p, spread, 700, 600), { x: 700, y: 600 }, 'the place under the fingers has not moved');
+  p.setZoom(300, false, 100, false, { x: 700, y: 600 }); near(shown(p, spread, 700, 600), { x: 700, y: 600 }, 'nor at three times the size');
+  p.setZoom(220, false, 100, false, { x: 500, y: 300 }); near(shown(p, spread, 700, 600), { x: 500, y: 300 }, 'the fingers moved: the same place of the page is under them');
+  assert.ok(p.classes.has('pinch-settling'), 'no scroll bars come and go under the fingers');
+  // top left corner of the page: the fingers on the corner keep the corner (it used to grow away from its middle)
+  const corner = node('pdf-spread', [box(294, 4, 612, 792)]), q = page({ spreads: [corner] });
+  q.setZoom(200, false, 100, false, { x: 294, y: 4 }); near(shown(q, corner, 294, 4), { x: 294, y: 4 });
 });
 
-test('when the fingers are lifted a PDF page keeps the size the pinch gave it until the new page replaces it (it is not put back to its old size)', () => {
+test('a pinch is as fine as the fingers; the buttons, the wheel and the slider go in steps of ten', () => {
   const spread = node('pdf-spread', [box(294, 4, 612, 792)]), p = page({ spreads: [spread] });
-  p.setZoom(300, false, 100); p.setZoom(300, true, 0, true);
-  assert.equal(spread.style.transform, 'scale(3)', 'still scaled');
-  assert.ok(p.calls.some(call => call[0] === 'showPdfPage'), 'the new page is being drawn');
+  const sizes = []; for (const asked of [100.4, 101.26, 102.3, 103.94, 137.5]) { p.setZoom(asked, false, 100, false, { x: 600, y: 400 }); sizes.push(p.zoom()); }
+  assert.deepEqual(sizes, [100.4, 101.3, 102.3, 103.9, 137.5], 'in tenths of a per cent: steps of ten were the stutter of a slow pinch');
+  p.setZoom(p.zoom(), true, 0, true, { x: 600, y: 400 }); assert.equal(p.zoom(), 137.5, 'the lift keeps the size the fingers left: the picture does not snap to a step');
+  p.setZoom(p.zoom() + 10, true); assert.equal(p.zoom(), 150, 'a button from there goes to a step of ten');
+  p.setZoom(144, true); assert.equal(p.zoom(), 140); p.setZoom(999, true); assert.equal(p.zoom(), 300); p.setZoom(120, false, 300, false, { x: 1, y: 1 }); p.setZoom(40, false, 300, false, { x: 1, y: 1 }); assert.equal(p.zoom(), 100, 'never under 100%');
+  // a hair under 100% at the start of a pinch is not "zoom out at 100%": the interface comes only for a real pinch in
+  const calm = page({ spreads: [node('pdf-spread', [box(294, 4, 612, 792)])] });
+  calm.setZoom(98.7, false, 100, false, { x: 600, y: 400 }); assert.ok(!calm.calls.some(call => call[0] === 'controls')); calm.setZoom(93, false, 100, false, { x: 600, y: 400 }); assert.ok(calm.calls.some(call => call[0] === 'controls'));
+});
+
+test('a second pinch begun while the preview of the first is still on the screen starts from where the picture is', () => {
+  const spread = node('pdf-spread', [box(294, 4, 612, 792)]), p = page({ spreads: [spread] });
+  p.setZoom(200, false, 100, false, { x: 600, y: 400 }); p.setZoom(200, true, 0, true, { x: 600, y: 400 });
+  assert.match(spread.style.transform, /^translate\(-?[\d.]+px, -?[\d.]+px\) scale\(2\)$/, 'the preview stays until the new page arrives');
+  // the node's box as the screen shows it now (its layout box moved and scaled by the preview)
+  const was = p.previewOf(spread), laid = box(294, 4, 612, 792); spread.getBoundingClientRect = () => box(laid.left + was.x, laid.top + was.y, laid.width * was.scale, laid.height * was.scale);
+  const place = { x: 800, y: 500 }, onPage = { x: laid.left + (place.x - (laid.left + was.x)) / was.scale, y: laid.top + (place.y - (laid.top + was.y)) / was.scale };
+  p.setZoom(250, false, 200, false, place); const now = p.previewOf(spread);
+  near({ x: laid.left + now.x + now.scale * (onPage.x - laid.left), y: laid.top + now.y + now.scale * (onPage.y - laid.top) }, place, 'the place under the new fingers stays under them');
+  assert.equal(now.scale, 2.5, 'against the picture that is drawn (100%), not against the preview');
+});
+
+test('when the fingers are lifted the picture keeps its place and size until the new page replaces it, and the new page is put where the picture was', () => {
+  const spread = node('pdf-spread', [box(294, 4, 612, 792)]), p = page({ spreads: [spread] });
+  p.setZoom(300, false, 100, false, { x: 700, y: 600 });
+  // what the screen shows at the lift: the page three times as large, the place under the fingers still at (700, 600)
+  const was = p.previewOf(spread), preview = box(294 + was.x, 4 + was.y, 612 * 3, 792 * 3); spread.querySelectorAll = () => [{ getBoundingClientRect: () => preview }];
+  p.setZoom(300, true, 0, true, { x: 700, y: 600 });
+  assert.match(spread.style.transform, /scale\(3\)$/, 'still scaled'); assert.ok(p.calls.some(call => call[0] === 'showPdfPage'), 'the new page is being drawn');
   assert.equal(p.dataset.renderedZoom, '100', 'the picture on the screen is still the one drawn for 100% (the new page says 300% when it arrives)');
+  const handoff = p.handoff(); assert.deepEqual([handoff.x, handoff.y, handoff.at], [700, 600, 5000]); assert.ok(Math.abs(handoff.fx - (700 - 294) / 612) < 1e-6 && Math.abs(handoff.fy - (600 - 4) / 792) < 1e-6, 'the place of the page: as fractions of its box');
   assert.equal(p.timers.length, 1); assert.equal(p.timers[0][1], 4000);
-  p.timers[0][0](); assert.equal(spread.style.transform, '', 'if no new page ever arrives, the preview is not left on the screen for good');
-});
-
-test('a comic spread keeps its preview too; an EPUB, a scrolling document and a panel are not replaced and are cleared at once', () => {
-  const comic = node('comic-spread', []), c = page({ format: 'CBZ', spreads: [comic] });
-  c.setZoom(200, false, 100); c.setZoom(200, true, 0, true);
-  assert.equal(comic.style.transform, 'scale(2)'); assert.ok(c.calls.some(call => call[0] === 'renderComicSpread')); assert.equal(c.dataset.renderedZoom, '100');
-  assert.equal(c.handoff(), null, 'a comic spread is scaled from its top left corner, like its new page: no handoff is needed');
-  const view = node('epub-view', []), e = page({ format: 'EPUB', spreads: [view] });
-  e.setZoom(200, false, 100); e.setZoom(200, true, 0, true);
-  assert.equal(view.style.transform, '', 'cleared at once (applyEpubZoom sets the final scale in the same moment)'); assert.ok(e.calls.some(call => call[0] === 'applyEpubZoom')); assert.equal(e.dataset.renderedZoom, '200');
-  const strip = node('pdf-spread', [box(0, 0, 100, 100)]), s = page({ continuous: true, spreads: [strip] });
-  s.setZoom(200, false, 100); s.setZoom(200, true, 0, true); assert.equal(strip.style.transform, '', 'a scrolling document lays itself out again at once'); assert.equal(s.dataset.renderedZoom, '200');
-  assert.deepEqual(s.calls.filter(call => call[0] === 'preview' || call[0] === 'relayout'), [['preview', 2], ['relayout', { keepCenter: true }]], 'it shows the pinch live (scaled about the middle of the screen) and lays itself out again with the middle where it was');
-  s.setZoom(150, true); assert.deepEqual(s.calls.filter(call => call[0] === 'relayout').at(-1), ['relayout', { keepCenter: false }], 'a zoom that is not a pinch keeps the page at the top of the screen, as before');
-  const panel = node('pdf-spread', [box(0, 0, 100, 100)]), r = page({ layout: 'reading-mode', spreads: [panel] });
-  r.setZoom(200, false, 100); r.setZoom(200, true, 0, true); assert.equal(panel.style.transform, '', 'a panel view draws itself at once'); assert.equal(r.dataset.renderedZoom, '200');
-});
-
-test('the middle of the page is where it was on the screen: noted at the lift of a pinch, set when the new page arrives', () => {
-  // the preview: a 612 x 792 page, scaled 3 times about its middle, is 1836 x 2376 with its middle in the middle of the window
-  const preview = node('pdf-spread', [box(-324, -796, 1836, 2376)]), p = page({ spreads: [preview] });
-  p.setZoom(300, false, 100); p.setZoom(300, true, 0, true);
-  assert.deepEqual(p.handoff(), { x: 594, y: 392, at: 5000 }, 'the middle of the preview');
-  // the new page, drawn at 300%, begins at the corner of the viewer: its middle is at (918, 1188)
+  // the new page, drawn at 300%, begins at the corner of the viewer
   const fresh = node('pdf-spread', [box(0, 0, 1836, 2376)]); p.viewer.firstElementChild = fresh; p.calls.length = 0;
   p.settleAfterRender(true);
-  assert.deepEqual(p.calls.filter(call => call[0] === 'scrollTo'), [['scrollTo', 0, 0], ['scrollTo', 324, 796]], 'scrolled by 918 - 594 and 1188 - 392: the middle is under the same place as before');
-  assert.ok(p.calls.some(call => call[0] === 'panMode'), 'panning is switched on before the picture is painted, not a frame later');
-  assert.equal(p.handoff(), null, 'used once');
+  assert.deepEqual(p.calls.filter(call => call[0] === 'scrollTo'), [['scrollTo', 0, 0], ['scrollTo', Math.round((700 - 294) / 612 * 1836 - 700), Math.round((600 - 4) / 792 * 2376 - 600)]], 'scrolled so that the same place of the page is under (700, 600)');
+  assert.ok(p.calls.some(call => call[0] === 'panMode'), 'panning is switched on before the picture is painted, not a frame later'); assert.equal(p.handoff(), null, 'used once');
+  const lost = page({ spreads: [node('pdf-spread', [box(294, 4, 612, 792)])] }); lost.setZoom(200, false, 100, false, { x: 600, y: 400 }); lost.setZoom(200, true, 0, true, { x: 600, y: 400 });
+  lost.timers[0][0](); assert.equal(lost.viewer.children[0].style.transform, '', 'if no new page ever arrives, the preview is not left on the screen for good');
+});
+
+test('a comic spread is put where the fingers were too (it used to jump to its top left corner); the buttons keep the middle of the window, the wheel the pointer', () => {
+  const comic = node('comic-spread', [box(300, 0, 600, 800)]), c = page({ format: 'CBZ', spreads: [comic] });
+  c.setZoom(200, false, 100, false, { x: 750, y: 600 }); const was = c.previewOf(comic); comic.querySelectorAll = () => [{ getBoundingClientRect: () => box(300 + was.x, was.y, 1200, 1600) }];
+  c.setZoom(200, true, 0, true, { x: 750, y: 600 });
+  assert.match(comic.style.transform, /scale\(2\)$/); assert.ok(c.calls.some(call => call[0] === 'renderComicSpread')); assert.equal(c.dataset.renderedZoom, '100');
+  const fresh = node('comic-spread', [box(0, 0, 1200, 1600)]); c.viewer.firstElementChild = fresh; c.calls.length = 0; c.settleAfterRender(true);
+  assert.deepEqual(c.calls.filter(call => call[0] === 'scrollTo').at(-1), ['scrollTo', 150, 600], 'three quarters across and three quarters down the page is under (750, 600) again');
+  assert.ok(reader.includes('viewer.replaceChildren(spread);settleAfterRender(true);viewer.dataset.renderedZoom=String(readerZoom);save(pages[pages.length-1]/comicPages.length'), 'the comic spread asks for it');
+  // a button: no point given, so the middle of the window (600, 400) is kept
+  const b = page({ spreads: [node('pdf-spread', [box(294, 4, 612, 792)])] }); b.setZoom(200, true);
+  assert.deepEqual([b.handoff().x, b.handoff().y], [600, 400]); assert.ok(Math.abs(b.handoff().fx - 0.5) < 1e-6 && Math.abs(b.handoff().fy - 0.5) < 1e-6);
+  assert.ok(reader.includes('setZoom(readerZoom+(event.deltaY<0?10:-10),true,0,false,{x:event.clientX,y:event.clientY});'), 'Ctrl and the wheel zoom about the pointer');
+});
+
+test('an EPUB, a scrolling document and a panel are not replaced: their preview is cleared at once, and they are put where the fingers were', () => {
+  const view = node('epub-view', [], box(100, 0, 1000, 800)), e = page({ format: 'EPUB', spreads: [view] });
+  e.setZoom(200, false, 100, false, { x: 600, y: 400 }); assert.deepEqual(e.previewOf(view), { x: -500, y: -400, scale: 2 }); assert.ok(!e.classes.has('pinch-settling'));
+  e.setZoom(200, true, 0, true, { x: 600, y: 400 });
+  assert.equal(view.style.transform, '', 'cleared at once (applyEpubZoom sets the final scale in the same moment)'); assert.ok(e.calls.some(call => call[0] === 'applyEpubZoom')); assert.equal(e.dataset.renderedZoom, '200');
+  assert.deepEqual(e.calls.filter(call => call[0] === 'scrollTo').at(-1), ['scrollTo', 0, 0], 'scrolled to the place (the stand-in view has not grown: the middle of it is already under the fingers)');
+  const strip = node('pdf-spread', [box(0, 0, 100, 100)]), s = page({ continuous: true, spreads: [strip] });
+  s.setZoom(200, false, 100, false, { x: 300, y: 500 }); s.setZoom(200, true, 0, true, { x: 300, y: 500 }); assert.equal(strip.style.transform, '', 'a scrolling document scales itself'); assert.equal(s.dataset.renderedZoom, '200');
+  assert.deepEqual(s.calls.filter(call => call[0] === 'preview' || call[0] === 'relayout'), [['preview', 2, { x: 300, y: 500 }], ['relayout', { keepCenter: true }]], 'it shows the pinch live about the fingers and lays itself out again with that place where it was');
+  s.setZoom(150, true); assert.deepEqual(s.calls.filter(call => call[0] === 'relayout').at(-1), ['relayout', { keepCenter: false }], 'a zoom that is not a pinch keeps the page at the top of the screen, as before');
+  const panel = node('pdf-spread', [box(0, 0, 100, 100)]), r = page({ layout: 'reading-mode', spreads: [panel] });
+  r.setZoom(200, false, 100, false, { x: 50, y: 50 }); r.setZoom(200, true, 0, true, { x: 50, y: 50 }); assert.equal(panel.style.transform, '', 'a panel view draws itself at once'); assert.equal(r.dataset.renderedZoom, '200');
 });
 
 test('the new page is not scrolled further than the page goes, and a stale or missing handoff is left alone', () => {
   const fresh = node('pdf-spread', [box(0, 0, 1836, 2376)]), p = page({ spreads: [fresh], scroll: { width: 1836, height: 2376, client: [1200, 800] } });
-  p.setHandoff({ x: -2000, y: -2000, at: 5000 }); p.settleAfterRender(true);
+  p.setHandoff({ x: -2000, y: -2000, fx: 0.5, fy: 0.5, at: 5000 }); p.settleAfterRender(true);
   assert.deepEqual(p.calls.filter(call => call[0] === 'scrollTo').at(-1), ['scrollTo', 636, 1576], 'clamped to the end of the page: 1836 - 1200 and 2376 - 800');
-  const beginning = page({ spreads: [fresh] }); beginning.setHandoff({ x: 5000, y: 5000, at: 5000 }); beginning.settleAfterRender(true);
+  const beginning = page({ spreads: [fresh] }); beginning.setHandoff({ x: 5000, y: 5000, fx: 0.5, fy: 0.5, at: 5000 }); beginning.settleAfterRender(true);
   assert.deepEqual(beginning.calls.filter(call => call[0] === 'scrollTo').at(-1), ['scrollTo', 0, 0], 'and not before the beginning of it');
-  const q = page({ spreads: [fresh] }); q.setHandoff({ x: 600, y: 400, at: 5000 - 4001 }); q.settleAfterRender(true);
+  const q = page({ spreads: [fresh] }); q.setHandoff({ x: 600, y: 400, fx: 0.5, fy: 0.5, at: 5000 - 4001 }); q.settleAfterRender(true);
   assert.deepEqual(q.calls.filter(call => call[0] === 'scrollTo'), [['scrollTo', 0, 0]], 'a handoff older than four seconds belongs to something else');
-  const none = page({ spreads: [fresh] }); none.settleAfterRender(true); assert.deepEqual(none.calls.filter(call => call[0] === 'scrollTo'), [['scrollTo', 0, 0]], 'no pinch: the page starts at its corner, as always');
-  const comic = page({ spreads: [fresh] }); comic.setHandoff({ x: 600, y: 400, at: 5000 }); comic.settleAfterRender(false);
-  assert.deepEqual(comic.calls.filter(call => call[0] === 'scrollTo'), [['scrollTo', 0, 0]], 'a comic spread does not use it'); assert.equal(comic.handoff(), null, 'but it is gone');
-  const nothing = node('pdf-spread', []); const empty = page({ spreads: [nothing] }); empty.setHandoff({ x: 1, y: 1, at: 5000 }); assert.doesNotThrow(() => empty.settleAfterRender(true));
-  assert.equal(page({ spreads: [nothing] }).pageCentre(nothing), null, 'a spread with no picture has no middle');
+  const none = page({ spreads: [fresh] }); none.settleAfterRender(true); assert.deepEqual(none.calls.filter(call => call[0] === 'scrollTo'), [['scrollTo', 0, 0]], 'no zoom: the page starts at its corner, as always');
+  const turned = page({ spreads: [fresh] }); turned.setHandoff({ x: 600, y: 400, fx: 0.5, fy: 0.5, at: 5000 }); turned.settleAfterRender(false);
+  assert.deepEqual(turned.calls.filter(call => call[0] === 'scrollTo'), [['scrollTo', 0, 0]], 'a caller that does not use it'); assert.equal(turned.handoff(), null, 'but it is gone');
+  const nothing = node('pdf-spread', []); const empty = page({ spreads: [nothing] }); empty.setHandoff({ x: 1, y: 1, fx: 0.5, fy: 0.5, at: 5000 }); assert.doesNotThrow(() => empty.settleAfterRender(true));
+  assert.equal(page({ spreads: [nothing] }).pageBox(nothing), null, 'a spread with no picture has no box');
 });
 
-test('a spread of two pages: the middle is the middle of both', () => {
-  const two = node('pdf-spread', [box(100, 50, 400, 700), box(500, 50, 400, 700)]);
-  assert.deepEqual(page({ spreads: [two] }).pageCentre(two), { x: 500, y: 400, at: 5000 });
+test('a spread of two pages: its box is the box of both, and its middle the middle of both', () => {
+  const two = node('pdf-spread', [box(100, 50, 400, 700), box(500, 50, 400, 700)]), p = page({ spreads: [two] });
+  assert.deepEqual(p.pageBox(two), { left: 100, top: 50, width: 800, height: 700 });
+  const middle = p.pageCentre(two); assert.deepEqual([middle.x, middle.y, middle.fx, middle.fy], [500, 400, 0.5, 0.5]);
 });
 
-test('the safety timer of the preview is stopped when the page arrives, when the next pinch begins and when a book is closed', () => {
+test('the safety timer of the preview is stopped when the page arrives, when the next pinch moves and when a book is closed', () => {
   assert.ok(reader.includes('function settleAfterRender(usesHandoff){const viewer=$(\'viewer\'),handoff=zoomHandoff;zoomHandoff=null;clearTimeout(zoomPreviewTimer);zoomPreviewTimer=0;'), 'the page arrived');
   assert.ok(reader.includes('clearTimeout(zoomPreviewTimer);zoomPreviewTimer=0;return;}'), 'a pinch moves again');
   assert.ok(reader.includes('resetReaderSearch();clearTimeout(saveTimer);clearTimeout(zoomPreviewTimer);zoomPreviewTimer=0;'), 'the book is closed');
 });
 
-test('the scrolling document frees what is stranded: a ghost under a newer tile goes at once, a page with a ghost is looked at by the release loop, a previewed zoom is laid out around its preview', () => {
+test('the scrolling document frees what is stranded, and its preview is scaled about the fingers and follows them', () => {
   const continuous = fs.readFileSync(new URL('../src/renderer/pdf-continuous.js', import.meta.url), 'utf8');
   assert.ok(continuous.includes('function dropCoveredGhosts(page, from, to) {'), 'covered ghosts');
   assert.ok(continuous.includes('if (page.ghost) active.add(page.n);'), 'a page with a ghost is in the set update() releases from');
   assert.ok(continuous.includes("if (page.ghost) { dropCoveredGhosts(page, tile.top / page.h, (tile.top + tile.height) / page.h); if (!page.ghost.children.length || page.tiles.every(other => other.state === 'done')) removeGhost(page); }"), 'a tile that is drawn covers what is under it');
   assert.ok(continuous.includes('if (keepCenter || previewAnchor) {'), 'the slider, which is previewed too, lands where its preview was');
   assert.ok(continuous.includes('page.ghost.children.length > 12'), 'and never more than a dozen ghosts on a page');
+  assert.ok(continuous.includes('preview: (scale, focus = null) => {') && continuous.includes('previewAnchor.screenX = at.x; previewAnchor.screenY = at.y;') && continuous.includes("container.style.transform = 'translate(' + (at.x - previewAnchor.startX).toFixed(2) + 'px, ' + (at.y - previewAnchor.startY).toFixed(2) + 'px) scale(' + scale + ')';"));
 });
 
-test('wired: the swap of a PDF page and of a comic spread use it, a pinch\'s lift asks for it, and a closed book forgets it', () => {
+test('wired: the fingers report many times a frame and the picture is moved once a frame; the lift hands over the last middle of the fingers; a closed book forgets it', () => {
+  assert.ok(reader.includes('if(pinchStart&&gesturePointers.size>=2){if(!pinchFrame)pinchFrame=requestAnimationFrame(applyPinch);event.preventDefault();}'), 'one move a frame');
+  assert.ok(reader.includes('function applyPinch(){pinchFrame=0;if(!pinchStart||gesturePointers.size<2)return;') && reader.includes('pinchStart.focus=pointerMiddle();setZoom(pinchStart.zoom*distance/pinchStart.distance,false,pinchStart.zoom,false,pinchStart.focus);'));
+  assert.ok(reader.includes('cancelAnimationFrame(pinchFrame);pinchFrame=0;zoomAnchor=null;zoomPoint=null;pinchStart={distance:pointerDistance(),zoom:readerZoom,focus:pointerMiddle()};'), 'a new pinch starts from what is on the screen');
+  assert.ok(reader.includes('const focus=pinchStart.focus;pinchStart=null;setZoom(readerZoom,true,0,true,focus);lastSwipeAt=Date.now();'), 'the lift of a pinch');
   assert.ok(reader.includes('viewer.replaceChildren(spread);settleAfterRender(true);viewer.dataset.renderedZoom=String(readerZoom);schedulePdfPrefetch('), 'a PDF page');
-  assert.ok(reader.includes('viewer.replaceChildren(spread);settleAfterRender(false);viewer.dataset.renderedZoom=String(readerZoom);save(pages[pages.length-1]/comicPages.length'), 'a comic spread');
-  assert.ok(reader.includes('pinchStart=null;setZoom(readerZoom,true,0,true);lastSwipeAt=Date.now();'), 'the lift of a pinch');
   assert.match(reader, /readerZoom=100;zoomStoppedAt=0;zoomHandoff=null;panStart=null;/, 'closing a book');
   assert.ok(!/viewer\.replaceChildren\(spread\);viewer\.scrollTo\(0,0\)/.test(reader), 'no swap is left that puts the page at its corner without setting the viewer up first');
+  assert.ok(fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8').includes('.viewer.pinch-settling{overflow:hidden}.viewer.pinch-settling>*{will-change:transform}'));
 });

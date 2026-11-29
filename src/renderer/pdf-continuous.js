@@ -261,12 +261,14 @@ export function createContinuousViewer({ viewer, doc, sizes, getZoom, isStale, o
       previewAnchor = null;
       relayoutSoft(anchor);
     },
-    // While the fingers of a pinch are down the pages are shown scaled about the middle of the screen.
-    preview: scale => {
+    // While the fingers of a pinch are down the pages are shown scaled about the point between them (focus: { x, y } in the viewer; none: the middle of the screen), and follow that point when the fingers move.
+    preview: (scale, focus = null) => {
       if (destroyed || !container) return;
-      if (!container.style.transform) previewAnchor = anchorAtMiddle();
+      const at = focus || { x: viewer.clientWidth / 2, y: viewer.clientHeight / 2 };
+      if (!container.style.transform) { previewAnchor = { x: viewer.scrollLeft + at.x - container.offsetLeft, y: viewer.scrollTop + at.y - container.offsetTop, screenX: at.x, screenY: at.y, startX: at.x, startY: at.y }; }
+      previewAnchor.screenX = at.x; previewAnchor.screenY = at.y;
       container.style.transformOrigin = previewAnchor.x + 'px ' + previewAnchor.y + 'px';
-      container.style.transform = 'scale(' + scale + ')';
+      container.style.transform = 'translate(' + (at.x - previewAnchor.startX).toFixed(2) + 'px, ' + (at.y - previewAnchor.startY).toFixed(2) + 'px) scale(' + scale + ')';
     },
     scrollBy: dy => viewer.scrollBy(0, dy),
     destroy() {
