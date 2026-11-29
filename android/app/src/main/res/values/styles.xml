@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="leaf_background">#10151B</color>
+    <style name="LeafTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/leaf_background</item>
+        <item name="android:statusBarColor">@color/leaf_background</item>
+        <item name="android:navigationBarColor">@color/leaf_background</item>
+        <item name="android:colorAccent">#B9E4C9</item>
+    </style>
+</resources>

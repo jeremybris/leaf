@@ -1,0 +1,45 @@
+# Leaf Book Library for Android
+
+The Android app is the same Leaf: the program that runs under Electron on Windows (`src/main`) runs inside the app in an embedded Node runtime ([nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile)), and the same page (`src/renderer`) is shown in a web view. Nothing of Leaf was rewritten; the parts that are Windows' own were rebuilt for a phone or left out.
+
+## How it fits together
+
+| Part | File |
+|---|---|
+| The app: web view, native hooks, unpacking Leaf's files, starting Node | `app/src/main/java/io/github/jeremybris/leaf/MainActivity.java` |
+| Starts the Node runtime (JNI) | `app/src/main/cpp/native-lib.cpp` |
+| Where Node starts; swaps in the stand-ins below | `node/main-android.cjs` |
+| Stand-in for the `electron` module, and the bridge between page and program | `node/electron-shim.cjs` |
+| The page's side of the bridge, the file and folder picker, Back, reading aloud | `node/page-bridge.js` |
+| What the embedded Node lacks (it has no Unicode library) | `node/polyfills.cjs` |
+| Search for an Update, for an `.apk` | `node/updater-android.cjs` |
+| Makes the bundle of Leaf's files and copies the runtime in | `prepare.cjs` |
+
+Electron's bridge between page and program does not exist here, so it goes over Leaf's own local web server (answered to `127.0.0.1` only): `POST /__leaf/invoke` and `/__leaf/send` from the page, server-sent events on `/__leaf/events` to the page. `src/preload/preload.cjs` is served as it is, wrapped so that its `require('electron')` is the page's side of that bridge: the page gets the same `window.leaf` as on Windows.
+
+## What is different from Windows
+
+- **Choosing a folder or files**: Leaf draws its own picker over the phone's storage. Android asks once for "All files access", because Leaf reads your books where they are.
+- **Back** closes what is open (a menu, a dialog, the reader); with nothing open, Leaf goes to the background.
+- **Fullscreen** hides the phone's bars. There is no window to place, no tray, no start with the phone, no two-monitor fullscreen.
+- **Reading aloud** uses the phone's own voice. The downloadable voices are a Windows program and are not offered.
+- **Updates**: Search for an Update downloads the `.apk` of the newest release, checks it against the size and SHA-256 that GitHub lists, and asks Android to install it.
+- **Remove** moves a file into Leaf's own Trash folder (Android has no Recycle Bin).
+- **Not available**: colorization of black-and-white comics and summaries with a local language model (their native libraries have no Android build here), printing, the menu bar (File, Edit, View, Window, Help) and what is reachable only from it, and opening a folder in a file manager.
+- **Not tried on Android**: PDF Tools, Convert, sharing a library from the phone, and work that Windows does in a hidden second window (finding panels and contents of comics in the background).
+
+## Build
+
+Needs JDK 17, the Android SDK (platform 35, build-tools, NDK 26.3, CMake 3.22) and the nodejs-mobile Android zip, unpacked.
+
+```
+npm install
+npm run build
+node android/prepare.cjs --nodejs-mobile <unpacked nodejs-mobile folder> --modules node_modules --dictionary <leaf-dictionary.dat>
+cd android
+gradle assembleRelease
+```
+
+The APK is `android/app/build/outputs/apk/release/app-release.apk`. On Windows, build from a short path (the NDK build fails under long paths).
+
+To sign with your own key, point `LEAF_ANDROID_KEY_PROPERTIES` at a file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; without it the debug key is used. The key is never in the repository. Every update of an installed app must be signed with the same key.

@@ -5,3 +5,15 @@
 /dictionary/
 /src/renderer/public/tesseract/
 *.orig
+
+# Android build (android/README.md): fetched or generated, never in the repository
+/android/app/libnode/
+/android/app/src/main/assets/leaf.zip
+/android/app/build/
+/android/app/.cxx/
+/android/build/
+/android/.gradle/
+/android/local.properties
+*.jks
+*.keystore
+key.properties

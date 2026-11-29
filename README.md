@@ -1,6 +1,6 @@
 # Leaf Book Library
 
-A book library and reader for Windows. Leaf scans the folders you choose, leaves your files where they are, and keeps its catalog, reading positions and notes on your own computer.
+A book library and reader for Windows and Android. Leaf scans the folders you choose, leaves your files where they are, and keeps its catalog, reading positions and notes on your own computer.
 
 ## Screenshots
 
@@ -29,6 +29,10 @@ A black-and-white comic in the reader, and the same pages with colorization on:
 
 Download the latest installer or the portable zip from [Releases](https://github.com/jeremybris/leaf/releases). The installer is unsigned, so Windows SmartScreen asks once. **Settings > Application > Search for an Update** finds later versions.
 
+### Android
+
+Download the `.apk` from the same [Releases](https://github.com/jeremybris/leaf/releases) page and open it on the phone (Android 8 or newer; Android asks you to allow installing from that source). Leaf asks once for access to the phone's files, because it reads your books where they are. The Android app is the same Leaf with the Windows-only parts rebuilt or left out: see [android/README.md](android/README.md).
+
 ## Build from Source
 
 Requires Node.js 20.19 or newer.
@@ -39,7 +43,7 @@ npm run build
 npm run desktop
 ```
 
-`npm run dist` makes the Windows installer in `release/`. `npm test` runs the tests.
+`npm run dist` makes the Windows installer in `release/`. `npm test` runs the tests. The Android app is built from `android/` (see [android/README.md](android/README.md)).
 
 ## More
 
@@ -47,7 +51,7 @@ How each feature works, and the history of changes, is in [docs/DETAILS.md](docs
 
 ## Credits
 
-Leaf is built with Electron, PDF.js, epub.js, foliate-js, libarchive.js, node-unrar-js, pdf-lib, Tesseract.js, music-metadata, ONNX Runtime and node-llama-cpp. The dictionary comes from Open English WordNet, and the bundled fonts are under the SIL Open Font License. Full notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Leaf is built with Electron, nodejs-mobile (on Android), PDF.js, epub.js, foliate-js, libarchive.js, node-unrar-js, pdf-lib, Tesseract.js, music-metadata, ONNX Runtime and node-llama-cpp. The dictionary comes from Open English WordNet, and the bundled fonts are under the SIL Open Font License. Full notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## License
 

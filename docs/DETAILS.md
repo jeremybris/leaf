@@ -326,6 +326,10 @@ Measured on the development build with a library of 7 books of its own and a sha
   - The page and the read mark are shared between the two faces (`shareColorTwinState`), so reading done in black and white is where the colored copy opens next time.
   - The paintbrush does not switch while a switch is under way, while the book is still loading, or over pen markings and turned pages that were not saved (Leaf says so).
 
+### Leaf for Android
+
+Leaf runs on Android as the same program: `src/main` runs inside the app in an embedded Node runtime (nodejs-mobile) and `src/renderer` is shown in a web view. `android/node/electron-shim.cjs` stands in for the `electron` module, and the bridge between the page and the program goes over Leaf's own local web server (`/__leaf/…`, answered to 127.0.0.1 only), with `src/preload/preload.cjs` served as it is. Rebuilt for a phone: the picker for a folder or for files (drawn by the page over the phone's storage), Back, fullscreen, reading aloud with the phone's voice, Remove (into Leaf's own Trash folder) and Search for an Update (the `.apk` of the release, checked against GitHub's SHA-256, installed by Android). Not on Android: colorization, summaries with a local language model, printing, the menu bar, the tray. What it is made of and how to build it is in `android/README.md`; `tests/android-port.test.mjs` covers the stand-ins.
+
 ## License
 
 Copyright (c) 2026 jeremybris. All rights reserved; permission is required for anything beyond reading the source and running the official releases. See [LICENSE](LICENSE). Leaf is intended to be published under the Apache License 2.0 at a later date.
