@@ -5,6 +5,13 @@
 const Module = require('node:module'), path = require('node:path'), fs = require('node:fs');
 const shim = require('./electron-shim.cjs');
 process.env.LEAF_ANDROID = '1';
+// On Windows a file named on the command line is a book to open (a double click in File Explorer). Here the command line is the app's own:
+// the script Node was started with, and the one it loads first. Leaf's program must not see them: it took this very file for a book
+// ("Leaf cannot read .cjs files") and, having been "asked" for a book, did not go back to the one that was being read.
+process.argv.splice(1);
+// Colorization is not in the Android app, so a new library starts with "Automatically Color Black-and-White Books" off: with it on, every
+// black-and-white comic opened with the message that the model is not installed. (A library that is there already keeps what it says.)
+try { const first = path.join(shim.dataDir, 'library.json'); if (!fs.existsSync(first)) fs.writeFileSync(first, JSON.stringify({ autoColorize: false })); } catch {}
 if (process.env.LEAF_DICTIONARY_BUNDLE === undefined) process.env.LEAF_DICTIONARY_BUNDLE = path.join(__dirname, '..', '..', 'dictionary', 'leaf-dictionary.dat');
 try { fs.rmSync(path.join(shim.dataDir, 'leaf-url.txt'), { force: true }); } catch {}
 

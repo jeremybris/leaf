@@ -83,3 +83,13 @@ test('wired: the app answers only this phone, signs with a key that is not in th
   assert.ok(prepare.includes("const NEEDED = ['express', 'adm-zip', '@cantoo/pdf-lib', 'music-metadata', 'node-unrar-js'];") && start.includes("if (request === 'onnxruntime-node' || request === 'node-llama-cpp' || request.startsWith('@node-llama-cpp/')) throw absent(request);"));
   const ignore = read('../.gitignore'); for (const line of ['/android/app/libnode/', '/android/app/src/main/assets/leaf.zip', '/android/app/build/', '/android/local.properties', '*.jks', 'key.properties']) assert.ok(ignore.split(/\r?\n/).includes(line), line + ' is not in the repository');
 });
+
+test('the app\'s own start-up script is never taken for a book to open: with it on the command line Leaf said "cannot read .cjs files" and did not reopen the book that was being read', () => {
+  const openFiles = require('../src/main/open-files.cjs'), supported = new Set(['.pdf', '.epub', '.cbz']);
+  const asStarted = ['node', '--max-old-space-size=1024', '-r', require.resolve('../android/node/polyfills.cjs'), require.resolve('../android/node/main-android.cjs')];   // (files that are there: a name that is not is not taken for a book)
+  assert.match(openFiles.pickFile(asStarted, { defaultApp: undefined, cwd: '/', supported })?.error || '', /cannot read ".cjs" files/, 'what went wrong');
+  const start = read('../android/node/main-android.cjs');
+  assert.ok(start.includes('process.argv.splice(1);'), 'the arguments are taken away');
+  assert.ok(start.indexOf('process.argv.splice(1);') < start.indexOf("require(path.join(__dirname, '..', '..', 'src', 'main', 'main.cjs'));"), 'before Leaf\'s program is loaded');
+  assert.equal(openFiles.pickFile(asStarted.slice(0, 1), { defaultApp: undefined, cwd: '/', supported }), null, 'with them gone nothing is asked for, and the last book is reopened as usual');
+});
