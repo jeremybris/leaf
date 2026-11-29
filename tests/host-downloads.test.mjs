@@ -45,7 +45,7 @@ test('the books asked for are downloaded one at a time, in the order asked, quie
 test('the book in hand is what the bar shows (its title and how much came); a book already downloaded is counted and left; a book that failed does not stop the others', async () => {
   const w = world(); w.list(1, 2, 3); w.state.gates.set(idOf(1), {}); w.state.results.set(idOf(2), { ok: true, already: true, id: 'x' }); w.state.results.set(idOf(3), { ok: false, error: 'The host did not send the book (500).' });
   const dl = w.make(); dl.start([idOf(1), idOf(2), idOf(3)]); await w.flush();
-  assert.deepEqual(dl.status().current, { id: idOf(1), title: 'Title ' + idOf(1), received: 0, total: 0, stage: 'downloading' }); assert.equal(dl.status().waiting, 3); assert.equal(dl.status().running, true);
+  assert.deepEqual(dl.status().current, { id: idOf(1), title: 'Title ' + idOf(1), received: 0, total: 0, stage: 'downloading', hostColour: false }); assert.equal(dl.status().waiting, 3); assert.equal(dl.status().running, true);
   w.state.gates.get(idOf(1)).report(30, 90); assert.deepEqual([dl.status().current.received, dl.status().current.total], [30, 90]);
   w.state.gates.get(idOf(1)).release(); await w.flush();
   const status = dl.status(); assert.deepEqual([status.total, status.done, status.failed, status.finished, status.running], [3, 2, 1, true, false], 'one downloaded, one there already (both are done), one failed'); assert.equal(status.failures[0].id, idOf(3)); assert.match(status.failures[0].error, /500/);

@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.11.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.12.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -385,6 +385,16 @@ Mostly for Android.
 
 - **Go to Collection, in the ⋮ menu of a cover.** For a book that is in a collection Leaf made (its series, when the library has at least one other book of it), the menu has **Go to Collection**, right under Add to Collection: it opens that collection. A book that is in no such collection (it stands alone, or its collection was taken apart) does not have the item, and neither does a book on the page of its own collection.
   - `autoCollectionOf` in `src/renderer/src.js`; `tests/go-to-collection.test.mjs`.
+
+### 2.0.12
+
+- **Download All Colorized Books.** On a computer connected to a shared library, the ⋮ menu of a collection has **Download All Colorized Books**: the computer that shares the library (the host) colors each book of the collection, as a copy beside the book, and this computer downloads the colored copies. The coloring is done on the host only. A book that is in color already is downloaded as it is; a book that cannot be colored (not a comic, a picture or a PDF) is left. The host needs Leaf 2.0.12 or newer.
+  - The bar at the foot of the window shows the whole of it: which book the host is coloring and how many of its pages are done, then its download, and how many books of the collection are done. Cancel stops it; the books already downloaded are kept (the host finishes the book it is coloring).
+  - `hostColour` in `src/main/host-downloads.cjs` (the line of downloads has the host color a book first: `prepare`), `hostColouredCopy` in `src/main/main.cjs` (asks the host, waits, finds the copy in the host's list), and the host's `POST`/`GET /api/book/:id/colorize-book`, which a connected computer may now ask (it is told how the coloring goes and the name of the copy, never a path of the host's disk).
+- **Two round buttons beside Back on the page of a collection**: Download All Books and Download All Colorized Books (an arrow into a tray, in a circle; the one for the colored books is in the accent color).
+- **Shelves, in Settings > Customization.** A check box at the top of the tab: checked (the default), the covers of the books stand on shelves, as since 2.0.9 - a shelf under every row, square covers that throw a shadow, the name of a book across the bottom of its cover and its tags across the top. Cleared, the covers look as they did before the shelves: rounded, with the name, the pages and the tags of a book under them. Only the look of the covers changes (the per cent badge, the place of the buttons, the fanned collections and the menus are the same either way), at once, and the choice is kept on this computer.
+  - `src/renderer/shelves.js` keeps the choice and says it with the class `shelves-on` on `<body>`; every rule of the shelves in `src/renderer/style.css` is inside `body.shelves-on { ... }`; `tests/shelves-toggle.test.mjs`.
+- **None of this is shown on the computer that shares the library**: its books are its own. The buttons and the menu items are there only for a collection that has books of the host left to download.
 
 ### Leaf for Android
 

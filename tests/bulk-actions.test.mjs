@@ -60,15 +60,15 @@ function page(options = {}) {
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
-test('the two items of a collection\'s menu: made once, hidden until the menu is opened, then shown by what the collection holds at that moment; Download All Books never on the computer that shares its library', () => {
+test('the three items of a collection\'s menu: made once, hidden until the menu is opened, then shown by what the collection holds at that moment; Download All Books and Download All Colorized Books never on the computer that shares its library', () => {
   const p = page(), menu = new El('div'), more = new El('button'); let books = [local(1)];
-  const { download, colour } = p.actions.menuItems(menu, () => books, more);
-  assert.deepEqual(menu.children.map(item => item.textContent), ['Download All Books', 'Colorize All Books']); assert.ok(download.hidden && colour.hidden, 'hidden until the menu opens');
-  more.fire('click'); assert.equal(download.hidden, true, 'no book of the host in it: nothing to download'); assert.equal(colour.hidden, false);
-  books = [local(1), remote(2)]; more.fire('click'); assert.equal(download.hidden, false); assert.equal(colour.hidden, false);
-  books = [remote(3, 'EPUB'), local(4, 'EPUB')]; more.fire('click'); assert.equal(colour.hidden, true, 'only EPUBs: nothing to colour'); assert.equal(download.hidden, false);
-  const off = page({ download: false }), menu2 = new El('div'), more2 = new El('button'), items = off.actions.menuItems(menu2, () => [remote(5)], more2); more2.fire('click'); assert.equal(items.download.hidden, true, 'a window that cannot download (a browser)');
-  const browser = page({ local: false }), menu3 = new El('div'), more3 = new El('button'), items3 = browser.actions.menuItems(menu3, () => [remote(5), local(6)], more3); more3.fire('click'); assert.ok(items3.download.hidden && items3.colour.hidden, 'a browser on another computer has neither');
+  const { download, downloadColoured, colour } = p.actions.menuItems(menu, () => books, more);
+  assert.deepEqual(menu.children.map(item => item.textContent), ['Download All Books', 'Download All Colorized Books', 'Colorize All Books']); assert.ok(download.hidden && downloadColoured.hidden && colour.hidden, 'hidden until the menu opens');
+  more.fire('click'); assert.equal(download.hidden, true, 'no book of the host in it: nothing to download'); assert.equal(downloadColoured.hidden, true, 'nor to have coloured by the host'); assert.equal(colour.hidden, false);
+  books = [local(1), remote(2)]; more.fire('click'); assert.equal(download.hidden, false); assert.equal(downloadColoured.hidden, false, 'a comic of the host: it can be coloured there and downloaded'); assert.equal(colour.hidden, false);
+  books = [remote(3, 'EPUB'), local(4, 'EPUB')]; more.fire('click'); assert.equal(colour.hidden, true, 'only EPUBs: nothing to colour'); assert.equal(downloadColoured.hidden, true, 'an EPUB of the host cannot be coloured'); assert.equal(download.hidden, false);
+  const off = page({ download: false }), menu2 = new El('div'), more2 = new El('button'), items = off.actions.menuItems(menu2, () => [remote(5)], more2); more2.fire('click'); assert.ok(items.download.hidden && items.downloadColoured.hidden, 'a window that cannot download (a browser)');
+  const browser = page({ local: false }), menu3 = new El('div'), more3 = new El('button'), items3 = browser.actions.menuItems(menu3, () => [remote(5), local(6)], more3); more3.fire('click'); assert.ok(items3.download.hidden && items3.downloadColoured.hidden && items3.colour.hidden, 'a browser on another computer has none of them');
   download.onclick({ stopPropagation() {} }); assert.equal(p.log.closed, 1, 'the menu closes');
 });
 
@@ -115,11 +115,11 @@ test('the books given to be coloured are told as one when they are all done; the
   const off = page({ local: false }); off.actions.init(); assert.equal(off.timers.length, 0, 'a browser on another computer does nothing here');
 });
 
-test('wired: the markup of the bar (third, after the cover bar, Cancel last), the Settings block, the two items in the two card menus, the module started once outside the worker window, the rail keeps clear of three bars, the rules of the stack', () => {
+test('wired: the markup of the bar (third, after the cover bar, Cancel last), the Settings block, the items in the two card menus, the module started once outside the worker window, the rail keeps clear of three bars, the rules of the stack', () => {
   assert.ok(html.indexOf('id="metadata-progress-panel"') < html.indexOf('id="cover-progress-panel"') && html.indexOf('id="cover-progress-panel"') < html.indexOf('id="download-progress-panel"'), 'the order of the three panels is what the stack rules count on');
   assert.ok(html.includes('<button class="cover-progress-log progress-cancel" id="download-cancel" type="button" title="Cancel Downloading Books: the books already downloaded are kept" aria-label="Cancel Downloading Books">Cancel</button></div>'), 'Cancel is the last of the panel');
   assert.ok(html.includes('id="favorite-work-enabled"') && html.includes('id="favorite-work-status" role="status"') && html.includes('id="favorite-work-earlier"') && html.includes('id="favorite-work-recheck"'));
-  assert.ok(src.includes("import { createBulkActions } from './bulk-actions.js';") && src.includes("bulkActions.menuItems(menu,()=>booksNowOf(collection.books),more);") && src.includes("bulkActions.menuItems(menu,()=>collectionBooks(state.books,collection),more);"));
+  assert.ok(src.includes("import { createBulkActions, hostBooksOf, colourableHostBooksOf } from './bulk-actions.js';") && src.includes("bulkActions.menuItems(menu,()=>booksNowOf(collection.books),more);") && src.includes("bulkActions.menuItems(menu,()=>collectionBooks(state.books,collection),more);"));
   assert.ok(src.indexOf("bulkActions.menuItems(menu,()=>booksNowOf(collection.books),more);") < src.indexOf("addOption('Split Apart Collection'") && src.indexOf("const orientation=addOption(") < src.indexOf("bulkActions.menuItems(menu,()=>booksNowOf(collection.books),more);"), 'in the series card: after the orientation item, before Split apart');
   assert.ok(src.includes("const bulkActions=createBulkActions({document,$,state,request,toast,isLocalApp,isColourable,hasDownload:()=>Boolean(window.leaf?.downloadHostBook),loadState:()=>loadState(),closeBookMenus});\nif(!workerMode)bulkActions.init();"));
   assert.ok(src.includes("covered:coveredByBars(),count});") && src.includes("function coveredByBars(){") && src.includes("for(const id of ['metadata-progress-panel','download-progress-panel'])if($(id))barObserver.observe($(id));"));

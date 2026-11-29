@@ -454,7 +454,7 @@ function accessGate(req, res, next) {
   // Other computers read the library and keep their own progress; changing the library itself stays on this computer. The only other things they may ask are for this computer to scan its folders for new books (the "Scan library" of a computer that is connected to this one) and to make or rename a profile (the profiles of the two computers are kept alike).
   if (!/^\/+api(?:\/|$)/i.test(req.path)) return next();
   if (req.path === '/api/remote/login') return next();
-  const method = req.method.toUpperCase(), allowedWrite = /^\/api\/book\/[a-f0-9]+\/(?:open|progress|layout|text|page-count|annotations|read-time|annotated|metadata|favorite|colorize|colorize-page)$/.test(req.path) || (method === 'POST' && (req.path === '/api/scan' || req.path === '/api/profiles' || req.path === '/api/summary' || req.path === '/api/lexicon/sync')) || (method === 'PUT' && /^\/api\/profiles\/[a-z0-9-]+$/.test(req.path)) || (method === 'DELETE' && /^\/api\/summary\/j[0-9a-f]+$/.test(req.path)) || (method === 'DELETE' && /^\/api\/caches\/(?:downloaded|colorized|puzzles|panels-indexes)$/.test(req.path));   // (a summary: asked of this computer by a connected one, and stopped by it; 1.8.88)
+  const method = req.method.toUpperCase(), allowedWrite = /^\/api\/book\/[a-f0-9]+\/(?:open|progress|layout|text|page-count|annotations|read-time|annotated|metadata|favorite|colorize|colorize-page|colorize-book)$/.test(req.path) || (method === 'POST' && (req.path === '/api/scan' || req.path === '/api/profiles' || req.path === '/api/summary' || req.path === '/api/lexicon/sync')) || (method === 'PUT' && /^\/api\/profiles\/[a-z0-9-]+$/.test(req.path)) || (method === 'DELETE' && /^\/api\/summary\/j[0-9a-f]+$/.test(req.path)) || (method === 'DELETE' && /^\/api\/caches\/(?:downloaded|colorized|puzzles|panels-indexes)$/.test(req.path));   // (a summary: asked of this computer by a connected one, and stopped by it; 1.8.88)
   if (!(method === 'GET' || method === 'HEAD' || allowedWrite)) return res.status(403).json({ error: 'This can only be changed on the computer that shares the library.' });
   const cookie = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('leaf_session='));
   if (!cookie || !safeEqual(decodeURIComponent(cookie.slice('leaf_session='.length)), networkSession)) return res.status(401).json({ error: 'Enter your library PIN to connect.' });
@@ -857,10 +857,38 @@ async function hostMonoVerdict(clientId, waitMs = 90000) {
   }
   return value ? favoriteWorkModule.isMonochrome(value.verdicts) : null;
 }
+// "Download All Colorized Books" (2.0.12): the HOST colours a book of its library, as a copy beside the book, and this computer downloads that copy. The host is asked to begin (or says the copy is there already, or that the book is in
+// colour as it is, or cannot be coloured), then asked every few seconds how far it is; when the copy is made the host's list is fetched again and the copy found in it. Answers what host-downloads.cjs `prepare` asks for.
+const HOST_COLOUR_POLL_MS = 3000, HOST_COLOUR_TOO_OLD = 'The computer that shares the library needs Leaf 2.0.12 or newer to color books for this one.';
+async function hostColouredCopy(clientId, report = () => {}, { signal = null, pollMs = HOST_COLOUR_POLL_MS } = {}) {
+  const hostBook = hostConn.list().find(item => item.id === clientId); if (!hostBook) return { error: 'This book belongs to a shared library that is not connected right now.' };
+  const route = '/api/book/' + hostBook.hostId + '/colorize-book', ask = (method) => hostConn.bytesCall(method, route, method === 'POST' ? Buffer.from('{}') : null, method === 'POST' ? 'application/json' : null, { timeout: 30000, deadline: 60000, maxBytes: 1024 * 1024 });
+  const pause = () => new Promise(resolve => { const timer = setTimeout(done, pollMs); timer.unref?.(); function done() { signal?.removeEventListener?.('abort', done); clearTimeout(timer); resolve(); } signal?.addEventListener?.('abort', done, { once: true }); });
+  let reply = await ask('POST'), begun = false, asked = 1;
+  for (;;) {
+    if (signal?.aborted) return { error: 'Stopped.' };
+    if (reply.status === 403 || reply.status === 405) return { error: HOST_COLOUR_TOO_OLD, fatal: true };
+    if (reply.status === 404) return { error: 'The shared library no longer has this book.' };
+    const job = reply.json; if (reply.status !== 200 || !job || typeof job.state !== 'string') return { error: (job && job.error) || 'The host could not color this book.' };
+    if (job.state === 'in-colour') return { id: clientId, coloured: false };   // (in colour as it is: downloaded as it is)
+    if (job.state === 'not-colourable') return { skip: true };
+    if (job.state === 'failed') return { error: job.error || 'The host could not color this book.' };
+    if (job.state === 'done') {
+      const copyId = job.copy && typeof job.copy.id === 'string' ? 'h' + job.copy.id : '';
+      if (!copyId) return { error: 'The host colored this book, but did not say where its colored copy is.' };
+      for (let tries = 0; tries < 6 && !hostConn.list().some(item => item.id === copyId); tries++) { if (signal?.aborted) return { error: 'Stopped.' }; try { await hostConn.refresh(); } catch {} if (!hostConn.list().some(item => item.id === copyId)) await pause(); }
+      return hostConn.list().some(item => item.id === copyId) ? { id: copyId, coloured: begun || job.existing !== true } : { error: 'The colored copy of this book is not in the shared library\'s list yet. Try again in a moment.' };
+    }
+    if (job.state === 'none') { if (asked >= 3) return { error: 'The host did not start coloring this book.' }; asked++; reply = await ask('POST'); continue; }   // (the host forgot the job: asked again - a copy that is there is named)
+    begun = true; try { report(Number(job.done) || 0, Number(job.total) || 0); } catch {}
+    await pause(); if (signal?.aborted) return { error: 'Stopped.' };
+    reply = await ask('GET');
+  }
+}
 const hostDownloads = createHostDownloads({ file: path.join(app.getPath('userData'), 'host-downloads.json'), log: message => console.info('[downloads] ' + message),
   download: (clientId, report, options) => downloadHostBook(clientId, report, options), list: () => hostConn.list(), connected: () => hostConn.publicState().status === 'connected',
   hostName: () => hostConn.publicState().name || '', hostKey: () => hostConn.publicState().url || hostConn.publicState().name || '', titleOf: id => (hostConn.list().find(item => item.id === id) || {}).title || '',
-  check: clientId => hostMonoVerdict(clientId), onDownloaded: copyId => { favoriteWork.addColour([copyId]); }, notify: () => { try { notifyLibraryChanged(); } catch {} } });
+  check: clientId => hostMonoVerdict(clientId), prepare: (clientId, report, options) => hostColouredCopy(clientId, report, options), onDownloaded: copyId => { favoriteWork.addColour([copyId]); }, notify: () => { try { notifyLibraryChanged(); } catch {} } });
 const voiceService = createVoiceService({ dir: path.join(app.getPath('userData'), 'voices'), log: message => console.info('[voice] ' + message), getSettings: () => voiceSettings, setSettings: next => { voiceSettings = next; try { persist(false); } catch (error) { console.warn('The voice settings could not be saved:', error?.message || error); } } });
 // A file is gone only when the system says there is no such file; any other failure (a busy file, a share that does not answer) leaves it where it is.
 const fileGone = error => error?.code === 'ENOENT' || error?.code === 'ENOTDIR';
@@ -1790,8 +1818,10 @@ async function startServer() {
   web.get('/api/book/:id/colorized-page', async (req, res) => { if (!localRequest(req)) return res.sendStatus(403); const kept = await colorizer.composite(req.params.id, String(req.query.page || '')); if (!kept) return res.sendStatus(404); res.type('image/webp').send(kept); });
   web.post('/api/book/:id/colorized-page', express.raw({ type: () => true, limit: '40mb' }), async (req, res) => { if (!localRequest(req)) return res.sendStatus(403); if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Send the page.' }); res.json({ ok: await colorizer.keepComposite(req.params.id, String(req.query.page || ''), req.body) }); });
   // Whole books coloured (1.8.87): begun from a cover's ⋮ menu; the hidden worker window posts the pages and the end; the window asks how it goes.
-  web.post('/api/book/:id/colorize-book', async (req, res) => { if (!localRequest(req)) return res.sendStatus(403); const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404); try { res.json(await startBookColouring(b, { auto: false })); } catch (error) { res.status(500).json({ error: error?.message || 'The coloring could not be started.' }); } });
-  web.get('/api/book/:id/colorize-book', (req, res) => { if (!localRequest(req)) return res.sendStatus(403); res.json(colourCopies.status(req.params.id) || { bookId: req.params.id, state: 'none' }); });
+  /* (2.0.12: a connected computer may ask too - "Download All Colorized Books" there has this computer colour the book, and downloads the coloured copy; it is told how the colouring goes and the name and id of the copy, never where it is on this computer's disk) */
+  const colourJobFor = (req, job) => (localRequest(req) || !job ? job : { bookId: job.bookId, state: job.state, done: Number(job.done) || 0, total: Number(job.total) || 0, error: job.error || '', existing: job.existing === true, copy: job.copy ? { id: job.copy.id, name: job.copy.name } : null });
+  web.post('/api/book/:id/colorize-book', async (req, res) => { const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404); try { res.json(colourJobFor(req, await startBookColouring(b, { auto: false }))); } catch (error) { res.status(500).json({ error: error?.message || 'The coloring could not be started.' }); } });
+  web.get('/api/book/:id/colorize-book', (req, res) => { res.json(colourJobFor(req, colourCopies.status(req.params.id)) || { bookId: req.params.id, state: 'none' }); });
   web.get('/api/colorize-book', (req, res) => { if (!localRequest(req)) return res.sendStatus(403); res.json({ jobs: colourCopies.all(), autoColorize }); });
   web.post('/api/book/:id/colorize-book/page', express.raw({ type: () => true, limit: '80mb' }), async (req, res) => {
     if (!localRequest(req)) return res.sendStatus(403); if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Send the page.' });
@@ -1825,7 +1855,7 @@ async function startServer() {
     if (!favoriteWorkLocal(req, res)) return; const ids = Array.isArray(req.body?.ids) ? req.body.ids.filter(id => typeof id === 'string').slice(0, 5000) : []; if (!ids.length) return res.status(400).json({ error: 'Say which books.' });
     if (hostConn.publicState().status !== 'connected') return res.status(409).json({ error: 'This computer is not connected to a shared library right now.' });
     if (!libraryPaths.some(folder => { try { return fs.statSync(folder).isDirectory(); } catch { return false; } })) return res.status(409).json({ error: 'Add a library folder first (Settings > Library), so Leaf has a place on this computer to keep the books.' });
-    res.json(hostDownloads.start(ids, { colour: req.body?.colour === true }));
+    res.json(hostDownloads.start(ids, { colour: req.body?.colour === true, hostColour: req.body?.hostColour === true }));   /* (hostColour, 2.0.12: the host colours each book and its coloured copy is what is downloaded) */
   });
   web.post('/api/host-downloads/cancel', (req, res) => { if (!favoriteWorkLocal(req, res)) return; res.json(hostDownloads.cancel()); });
   web.post('/api/host-downloads/seen', (req, res) => { if (!favoriteWorkLocal(req, res)) return; res.json(hostDownloads.seen()); });

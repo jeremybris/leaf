@@ -5,6 +5,8 @@
 const isHostBook = book => Boolean(book && book.remote === true && /^h[a-f0-9]{8,64}$/.test(String(book.id)));
 // The books of the collection that are on the host and not on this computer yet (a downloaded book is not listed by the host any more: it is not `remote`).
 export function hostBooksOf(books) { const seen = new Set(), out = []; for (const book of Array.isArray(books) ? books : []) if (isHostBook(book) && !seen.has(book.id)) { seen.add(book.id); out.push(book); } return out; }
+// The books of the collection that are on the host and can be coloured (comics, pictures, PDFs): what "Download All Colorized Books" asks the host to colour (2.0.12).
+export function colourableHostBooksOf(books, isColourable) { return hostBooksOf(books).filter(book => { try { return isColourable(book) === true; } catch { return false; } }); }
 export function colourableBooksOf(books, isColourable) { const seen = new Set(), out = []; for (const book of Array.isArray(books) ? books : []) if (book && book.id && isColourable(book) && !seen.has(book.id)) { seen.add(book.id); out.push(book); } return out; }
 
 const plural = (count, one, many) => count + ' ' + (count === 1 ? one : many);
@@ -12,13 +14,17 @@ const plural = (count, one, many) => count + ' ' + (count === 1 ? one : many);
 export function downloadBarState(status) {
   const s = status && typeof status === 'object' ? status : {}, total = Number(s.total) || 0, waiting = Number(s.waiting) || 0;
   if (!(waiting > 0) || s.halted) return { hidden: true, label: '', count: '', percent: 0, valueText: '', cancel: 'none' };
-  const host = s.host || 'the shared library', processed = (Number(s.done) || 0) + (Number(s.failed) || 0) + (Number(s.notBlackAndWhite) || 0) + (Number(s.unknown) || 0), current = s.current;
-  const fraction = current && Number(current.total) > 0 ? Math.min(1, Number(current.received) / Number(current.total)) : 0;
+  const host = s.host || 'the shared library', processed = (Number(s.done) || 0) + (Number(s.failed) || 0) + (Number(s.notBlackAndWhite) || 0) + (Number(s.unknown) || 0) + (Number(s.notColourable) || 0), current = s.current;
+  // (a book the host colours first, 2.0.12: the colouring is the first four fifths of its part of the bar - the pages coloured so far - and its download the last fifth)
+  const part = current && Number(current.total) > 0 ? Math.min(1, Number(current.received) / Number(current.total)) : 0, colouring = Boolean(current && current.stage === 'coloring');
+  const fraction = current && current.hostColour ? (colouring ? part * 0.8 : 0.8 + part * 0.2) : part;
   const percent = total > 0 ? Math.max(0, Math.min(100, Math.round(((processed + fraction) / total) * 100))) : 0;
   let label = 'Downloading books from ' + host;
   if (s.paused) label = 'Waiting for ' + host + ' to be reachable again…';
   else if (current && current.stage === 'looking') label = 'Looking at the books of ' + host + ' for color';
-  if (current && current.title && !s.paused) label += ' · ' + current.title; else if (!s.paused) label += '…';   // (work going on ends with an ellipsis; the name of the book in hand takes its place)
+  else if (colouring) label = 'Coloring on ' + host;
+  else if (s.hostColour) label = 'Downloading colored books from ' + host;
+  if (current && current.title && !s.paused) label += ' · ' + current.title + (colouring && Number(current.total) > 0 ? ' (page ' + Math.min(Number(current.total), Number(current.received) || 0) + ' of ' + Number(current.total) + ')' : ''); else if (!s.paused) label += '…';   // (work going on ends with an ellipsis; the name of the book in hand takes its place)
   return { hidden: false, label, count: Math.min(total, processed + 1) + ' / ' + total, percent, valueText: plural(processed, 'book', 'books') + ' of ' + total + (current && current.total ? ', ' + percent + '%' : ''), cancel: 'cancel' };
 }
 // What is said when a batch is over: null while it goes on.
@@ -27,7 +33,8 @@ export function downloadSummary(status) {
   const host = s.host || 'the shared library';
   if (s.message === 'stopped') return 'Stopped downloading books from ' + host + ': the books already downloaded are kept.';
   const parts = []; const done = Number(s.done) || 0, failed = Number(s.failed) || 0;
-  if (done) parts.push(plural(done, 'book', 'books') + ' downloaded');
+  if (done) parts.push(plural(done, 'book', 'books') + ' downloaded' + (Number(s.coloured) > 0 ? ' (' + Number(s.coloured) + ' colored by ' + host + ' first)' : ''));
+  if (Number(s.notColourable) > 0) parts.push(plural(Number(s.notColourable), 'book', 'books') + ' cannot be colored and ' + (Number(s.notColourable) === 1 ? 'was' : 'were') + ' not downloaded');
   if (Number(s.notBlackAndWhite) > 0) parts.push(plural(Number(s.notBlackAndWhite), 'book was', 'books were') + ' in color already and not downloaded');
   if (Number(s.unknown) > 0) parts.push(plural(Number(s.unknown), 'book', 'books') + ' could not be looked at');
   if (failed) parts.push(plural(failed, 'book', 'books') + ' could not be downloaded');
@@ -114,6 +121,15 @@ export function createBulkActions({ document: doc = document, $, state, request,
       toast('Downloading ' + plural(status.added || books.length, 'book', 'books') + ' from ' + (status.host || 'the shared library') + ' in the background.');
     } catch (error) { toast(error.message || 'The books could not be downloaded.'); }
   }
+  // "Download All Colorized Books" (2.0.12): the host colours each book (as a copy, on the host) and this computer downloads the coloured copies. A book in colour already is downloaded as it is.
+  async function downloadAllColorized(booksOf) {
+    const books = colourableHostBooksOf(booksOf(), isColourable); if (!books.length) { toast('This collection has no book of the shared library that can be colored (only comics, pictures and PDFs can).'); return; }
+    try {
+      const status = await request('/api/host-downloads', { method: 'POST', body: JSON.stringify({ ids: books.map(book => book.id), hostColour: true }) });
+      lastDownload = status; wasDownloading = true; showDownloads(status);
+      toast((status.host || 'The shared library') + ' is coloring ' + plural(status.added || books.length, 'book', 'books') + '; each colored copy is downloaded when it is done. A book in color already is downloaded as it is.');
+    } catch (error) { toast(error.message || 'The books could not be colored and downloaded.'); }
+  }
   async function colorizeAll(booksOf) {
     const books = colourableBooksOf(booksOf(), isColourable); if (!books.length) { toast('Only comics, pictures and PDFs can be colored.'); return; }
     const local = books.filter(book => !isHostBook(book)), remote = hostBooksOf(books);
@@ -125,15 +141,16 @@ export function createBulkActions({ document: doc = document, $, state, request,
   }
   // Called by a collection card as it is made: the two items, shown (or not) when the menu is opened, from the books the collection holds at that moment.
   function menuItems(menu, booksOf, more) {
-    const download = optionOf(menu, 'Download All Books', () => downloadAll(booksOf)), colour = optionOf(menu, 'Colorize All Books', () => colorizeAll(booksOf));
-    download.classList.add('book-menu-wrap'); colour.classList.add('book-menu-wrap');
+    const download = optionOf(menu, 'Download All Books', () => downloadAll(booksOf)), downloadColoured = optionOf(menu, 'Download All Colorized Books', () => downloadAllColorized(booksOf)), colour = optionOf(menu, 'Colorize All Books', () => colorizeAll(booksOf));
+    download.classList.add('book-menu-wrap'); downloadColoured.classList.add('book-menu-wrap'); colour.classList.add('book-menu-wrap');
     const refresh = () => {
       let books = []; try { books = booksOf() || []; } catch { books = []; }
       download.hidden = !(isLocalApp && hasDownload() && hostBooksOf(books).length > 0);   // (the computer that shares its library has no book to download)
+      downloadColoured.hidden = !(isLocalApp && hasDownload() && colourableHostBooksOf(books, isColourable).length > 0);   // (2.0.12; not on the computer that shares its library: its books are its own)
       colour.hidden = !(isLocalApp && colourableBooksOf(books, isColourable).length > 0);
     };
     if (more && more.addEventListener) more.addEventListener('click', refresh, true);
-    return { download, colour, refresh };
+    return { download, downloadColoured, colour, refresh };
   }
 
   // ---- Settings > Library: the favorites
@@ -154,5 +171,5 @@ export function createBulkActions({ document: doc = document, $, state, request,
     setTimer(refreshDownloads, pollMs); setTimer(refreshColouring, 5000);
     refreshDownloads(); refreshColouring();
   }
-  return { init, menuItems, downloadAll, colorizeAll, refreshDownloads, refreshColouring, cancelDownloads, showDownloads, paintFavoriteStatus, lastDownload: () => lastDownload, lastBatch: () => lastBatch };
+  return { init, menuItems, downloadAll, downloadAllColorized, colorizeAll, refreshDownloads, refreshColouring, cancelDownloads, showDownloads, paintFavoriteStatus, lastDownload: () => lastDownload, lastBatch: () => lastBatch };
 }

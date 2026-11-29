@@ -77,7 +77,7 @@ test('the host takes a heart (given or taken back) from a computer for the profi
   host.call('aa', { favorite: false, at: 900000 }); assert.equal(books[0].favorite, true, 'at the same time a heart is not taken back (a heart is never lost)');
   host.call('aa', { favorite: false, at: 5 * 1000000 * 1000 }); assert.ok(books[0].favoriteAt <= 1000000 + 10 * 60 * 1000, 'a time far in the future is cut: it could not be undone for years');
   assert.equal(host.call('zz', { favorite: true }).code, 404); assert.equal(host.call('aa', { favorite: 'yes' }).code, 400); assert.equal(host.call('aa', {}).code, 400);
-  assert.ok(main.includes("(?:open|progress|layout|text|page-count|annotations|read-time|annotated|metadata|favorite|colorize|colorize-page)$/.test(req.path)"), 'another computer may send it'); assert.ok(main.includes("['post', '/api/book/:id/favorite']]) web[method](route, foreignSync);"), 'as the profile it asks as');
+  assert.ok(main.includes("(?:open|progress|layout|text|page-count|annotations|read-time|annotated|metadata|favorite|colorize|colorize-page|colorize-book)$/.test(req.path)"), 'another computer may send it'); assert.ok(main.includes("['post', '/api/book/:id/favorite']]) web[method](route, foreignSync);"), 'as the profile it asks as');
   assert.ok(main.includes("books: catalog.length, profileFavorites: true, lexicon: true }));"), 'the ping tells a computer that connects that this host keeps hearts for each profile');
 });
 

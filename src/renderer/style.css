@@ -938,6 +938,8 @@ body.is-android .reader .reader-layout,body.is-android .reader .reader-font-sele
 body.is-android .reader .reader-search-input{min-height:36px;font-size:15px}
 body.is-android .reader .page-input{min-height:34px;font-size:15px}
 
+/* 2.0.12: everything about the shelves is inside this block: it is the look of the covers when Shelves (Settings > Customization) is checked, which says so with the class shelves-on on <body> (shelves.js). Without it the covers look as they did before 2.0.9: rounded, with the name, the pages and the tags of a book under them. */
+body.shelves-on{
 /* 2.0.9: the books stand on shelves, in the colours of the theme. Every cover has a piece of a shelf under it that runs the whole width of the page, so that every row is one shelf (a row that is not full too); what runs past the first and the last column is covered by the page's own colour (see below). In a row that scrolls sideways (the Home tab) the pieces only join. The covers throw a shadow, and so does the shelf. Nothing is under the shelf. */
 /* 2.0.10: what is written about a book is on its cover, on strips of the dark see-through colour the per cent badge has: its name across the bottom of the cover, its tags across the top (no strip when the book has no tag; the strip stops before the per cent badge when there is one). The pages stay above the cover (--title-room: that line and the room under it). The marks and buttons that were at the bottom of the cover (options, downloaded, read, the heart, the line of the progress) are just above the name (--title-strip: how high the strip of the name is); the pencil is at the top right. */
 .shelf .book-card{display:flex;flex-direction:column;--title-room:24px;--title-strip:26px}
@@ -971,3 +973,13 @@ body.is-android .reader .page-input{min-height:34px;font-size:15px}
 .shelf .book-card.book-menu-open:not(.card-stub)::after,.shelf .book-card.book-menu-open:not(.card-stub)::before{left:-12px;right:-12px}
 /* 2.0.9: the covers are rectangles, the fanned covers of a collection too. */
 .book-card .book-cover,.book-card .book-cover .cover-art,.collage-tile,.book-card.card-stub::before{border-radius:0}
+}
+
+/* 2.0.12: the round download buttons beside Back on the page of a collection (an arrow into a tray, in a circle). The one for the colored books is in the accent colour. */
+.round-download{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:2px solid var(--muted);border-radius:50%;background:transparent;color:var(--text);transition:box-shadow .14s ease,transform .1s ease}
+.round-download[hidden]{display:none}.round-download svg{display:block;width:22px;height:22px}
+.round-download:hover{box-shadow:0 0 0 2px var(--mint)}.round-download:active{transform:scale(.95)}.round-download:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.round-download-colored{color:var(--mint);border-color:var(--mint)}
+
+/* 2.0.12: the Shelves box at the top of Settings > Customization, with what it does under it. */
+.cz-shelves{display:block;margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--line)}.cz-shelves .cz-shelves-note{margin:8px 0 0}
