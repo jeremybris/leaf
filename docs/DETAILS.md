@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.4.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.5.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -326,9 +326,21 @@ Measured on the development build with a library of 7 books of its own and a sha
   - The page and the read mark are shared between the two faces (`shareColorTwinState`), so reading done in black and white is where the colored copy opens next time.
   - The paintbrush does not switch while a switch is under way, while the book is still loading, or over pen markings and turned pages that were not saved (Leaf says so).
 
+### 2.0.5
+
+Mostly for Android.
+
+- **A long summary keeps its model (Windows and Android).** The model is let go when no summary was asked for in 15 minutes. The clock started when a summary ended and was not stopped by the next one, so a summary still being written 15 minutes later (a long chapter, or one that waited its turn) lost its model midway and failed. The model is now let go only when nothing is being written or waiting (`scheduleUnload` in `src/main/summary/model.cjs`).
+- **Summaries by the local language model work on Android.** A summary asked for with the model downloaded failed with "Cannot find package 'node-llama-cpp'": that package runs the model on Windows and has no Android build. The app now has llama.cpp built into it, and the phone runs the model on its processor.
+  - `android/app/src/main/cpp/llm-bridge.cpp` is all of llama.cpp that Leaf needs (load a GGUF file; write an answer to a system prompt and a prompt, piece by piece), `LlamaBridge.java` calls it, and `NativeService.java` answers Node for it (`/llm/load`, `/llm/generate`, `/llm/release`: the answer comes as frames while it is written, and closing the connection stops the work).
+  - `android/node/llama-service.cjs` is the part of node-llama-cpp that `src/main/summary/model.cjs` uses, so that file is used as it is; `android/prepare.cjs` puts a package named `node-llama-cpp` in the bundle that is only this file, which is what `import('node-llama-cpp')` finds.
+  - The length of a text in tokens is estimated, on the high side, instead of asked of the phone for every count; when a part still turns out longer, the phone makes room for it.
+- **An update never runs the files of the build before it.** The app unpacks Leaf's files when it is new or was updated. It told an update by the time Android noted for it; it now also tells by the version and by the app's own file (its size and date), and an unpacking that was cut short is done again. With the files of an earlier build, the colorization model that is in the app was not found, and a start said "Leaf cannot read .cjs files".
+- **Colorization needs no setup on Android.** The model is in the app and is used from the first start: nothing to download or choose.
+
 ### Leaf for Android
 
-Leaf runs on Android as the same program: `src/main` runs inside the app in an embedded Node runtime (nodejs-mobile) and `src/renderer` is shown in a web view. `android/node/electron-shim.cjs` stands in for the `electron` module, and the bridge between the page and the program goes over Leaf's own local web server (`/__leaf/…`, answered to 127.0.0.1 only), with `src/preload/preload.cjs` served as it is. Rebuilt for a phone: the picker for a folder or for files (drawn by the page over the phone's storage), Back, fullscreen, reading aloud with the phone's voice, Remove (into Leaf's own Trash folder) and Search for an Update (the `.apk` of the release, checked against GitHub's SHA-256, installed by Android). Colorization is in the Android app with its model: the phone runs it (ONNX Runtime for Android, `NativeService.java`) and decodes and encodes the pictures, and Leaf's own colorizer and worker are used as they are (`colorizer.cjs` awaits the two picture steps, which answer at once on Windows). Not on Android: summaries with a local language model, printing, the menu bar, the tray. What it is made of and how to build it is in `android/README.md`; `tests/android-port.test.mjs` covers the stand-ins.
+Leaf runs on Android as the same program: `src/main` runs inside the app in an embedded Node runtime (nodejs-mobile) and `src/renderer` is shown in a web view. `android/node/electron-shim.cjs` stands in for the `electron` module, and the bridge between the page and the program goes over Leaf's own local web server (`/__leaf/…`, answered to 127.0.0.1 only), with `src/preload/preload.cjs` served as it is. Rebuilt for a phone: the picker for a folder or for files (drawn by the page over the phone's storage), Back, fullscreen, reading aloud with the phone's voice, Remove (into Leaf's own Trash folder) and Search for an Update (the `.apk` of the release, checked against GitHub's SHA-256, installed by Android). Colorization is in the Android app with its model: the phone runs it (ONNX Runtime for Android, `NativeService.java`) and decodes and encodes the pictures, and Leaf's own colorizer and worker are used as they are (`colorizer.cjs` awaits the two picture steps, which answer at once on Windows). Summaries by the local language model work too (2.0.5): the phone runs the model with llama.cpp, built into the app (`llm-bridge.cpp`, `LlamaBridge.java`), and `android/node/llama-service.cjs` stands in for node-llama-cpp. Not on Android: printing, the menu bar, the tray. What it is made of and how to build it is in `android/README.md`; `tests/android-port.test.mjs` and `tests/android-summaries.test.mjs` cover the stand-ins.
 
 ## License
 

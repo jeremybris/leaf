@@ -20,7 +20,7 @@ fs.cpSync(path.join(nodeMobile, 'include'), path.join(app, 'libnode', 'include')
 console.log('runtime: ' + ABIS.join(', '));
 
 // 2. the bundle
-const NEEDED = ['express', 'adm-zip', '@cantoo/pdf-lib', 'music-metadata', 'node-unrar-js'];   // what src/main requires that Android can run (not onnxruntime-node, not node-llama-cpp)
+const NEEDED = ['express', 'adm-zip', '@cantoo/pdf-lib', 'music-metadata', 'node-unrar-js'];   // what src/main requires that Android can run (not onnxruntime-node and not node-llama-cpp: the phone does their work, see android/node)
 const wanted = new Set();
 (function take(name) {
   if (wanted.has(name)) return; const dir = path.join(modules, ...name.split('/')), manifest = path.join(dir, 'package.json');
@@ -46,6 +46,9 @@ addDir(path.join(__dirname, 'node'), 'android/node');
 addDir(path.join(root, 'dist', 'renderer'), 'dist/renderer');
 for (const name of [...wanted].sort()) addDir(fs.realpathSync(path.join(modules, ...name.split('/'))), 'node_modules/' + name, (full, dir) => (dir ? !/[\\/](test|tests|__tests__|docs|example|examples|\.github)$/i.test(full) : !/\.(md|markdown|map|tsbuildinfo|orig)$/i.test(full) && !/\.d\.ts$/i.test(full)));
 void SKIP;
+// node-llama-cpp, as Leaf's summary code asks for it (import('node-llama-cpp')): on Android a package that is only android/node/llama-service.cjs (the phone runs the model).
+zip.addFile('node_modules/node-llama-cpp/package.json', Buffer.from(JSON.stringify({ name: 'node-llama-cpp', version: '0.0.0-leaf-android', main: 'index.cjs' })));
+zip.addFile('node_modules/node-llama-cpp/index.cjs', Buffer.from("'use strict';\nmodule.exports = require('../../android/node/llama-service.cjs');\n"));
 const models = arg('models');   // the colorization model (manga-colorizer.onnx, and manga-denoiser.onnx when there is one): Leaf looks in <app>/models
 if (models && fs.existsSync(path.join(models, 'manga-colorizer.onnx'))) { for (const name of ['manga-colorizer.onnx', 'manga-denoiser.onnx']) { const file = path.join(models, name); if (fs.existsSync(file)) { zip.addFile('models/' + name, fs.readFileSync(file)); files++; bytes += fs.statSync(file).size; } } console.log('models: included'); } else console.log('models: not given, colorization will ask for a model');
 if (dictionary && fs.existsSync(dictionary)) { zip.addFile('dictionary/leaf-dictionary.dat', fs.readFileSync(dictionary)); console.log('dictionary: included'); } else console.log('dictionary: not given, word definitions will not be in the app');

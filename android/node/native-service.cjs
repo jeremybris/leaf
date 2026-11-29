@@ -49,4 +49,4 @@ const nativeImage = {
   createFromBitmap(pixels, { width, height }) { return { toPNG: () => call('/encode?w=' + width + '&h=' + height, Buffer.from(pixels.buffer, pixels.byteOffset, pixels.byteLength)) }; },
 };
 
-module.exports = { available, call, InferenceSession, Tensor, nativeImage };
+module.exports = { available, address, call, InferenceSession, Tensor, nativeImage };

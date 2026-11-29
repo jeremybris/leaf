@@ -21,13 +21,13 @@ Module._load = function (request, parent, isMain) {
   if (request === 'electron') return shim.electron;
   if (request === 'express') { if (!wrappedExpress) wrappedExpress = shim.wrapExpress(realLoad.call(this, request, parent, isMain)); return wrappedExpress; }
   if (request === 'onnxruntime-node') { if (!native.available()) throw absent(request); return native; }   /* (the phone runs the model: native-service.cjs) */
-  if (request === 'node-llama-cpp' || request.startsWith('@node-llama-cpp/')) throw absent(request);
+  if (request.startsWith('@node-llama-cpp/')) throw absent(request);   /* (node-llama-cpp itself is, in the bundle, a package that is android/node/llama-service.cjs: the phone runs the language model) */
   if (request === 'child_process' && native.available() && parent && /[\/]src[\/]main[\/]colorizer.cjs$/.test(String(parent.filename))) return { ...realLoad.call(this, request, parent, isMain), fork: script => require('./colorizer-thread.cjs').forkInThread(script) };   /* (no second process on Android: the colorization worker runs in a thread) */
   if (request === './updater.cjs' && parent && /[\/]src[\/]main[\/]main.cjs$/.test(String(parent.filename))) { if (!androidUpdater) androidUpdater = require('./updater-android.cjs').forAndroid(realLoad.call(this, request, parent, isMain), { askPage: shim.askPage, updatesDir: path.join(process.env.LEAF_ANDROID_CACHE || shim.dataDir, '..', 'updates') }); return androidUpdater; }
   return realLoad.call(this, request, parent, isMain);
 };
 const realResolve = Module._resolveFilename;
-Module._resolveFilename = function (request, ...rest) { if (request === 'onnxruntime-node') { if (native.available()) return path.join(__dirname, 'native-service.cjs'); throw absent(request); } if (request === 'node-llama-cpp') throw absent(request); return realResolve.call(this, request, ...rest); };
+Module._resolveFilename = function (request, ...rest) { if (request === 'onnxruntime-node') { if (native.available()) return path.join(__dirname, 'native-service.cjs'); throw absent(request); } return realResolve.call(this, request, ...rest); };
 
 process.on('uncaughtException', error => { console.error('[leaf-android] uncaught:', error && error.stack || error); });
 process.on('unhandledRejection', error => { console.error('[leaf-android] unhandled:', error && error.stack || error); });

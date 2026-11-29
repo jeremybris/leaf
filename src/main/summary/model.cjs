@@ -113,7 +113,7 @@ function createSummaryService({ dir, log = () => {}, fetchImpl = (...args) => fe
     if (current) { try { await current.dispose(); } catch {} }
     await releaseRuntime();
   }
-  function scheduleUnload() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { unload().catch(() => {}); }, IDLE_UNLOAD_MS); if (idleTimer.unref) idleTimer.unref(); }
+  function scheduleUnload() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (running || queue.length) scheduleUnload(); else unload().catch(() => {}); }, IDLE_UNLOAD_MS);   /* (2.0.5: not under a summary that is being written: a long one, or one that waited its turn, lost its model midway) */ if (idleTimer.unref) idleTimer.unref(); }
   // The graphics-card choice changed (Settings > Application): a loaded model is let go when nothing is using it, so the next summary loads the model the new way; a busy one is let go after its job.
   async function gpuChanged() { if (model && !running && loadedWithGpu !== wantGpu()) await unload(); }
 

@@ -80,7 +80,7 @@ test('wired: the app answers only this phone, signs with a key that is not in th
   assert.ok(activity.includes('if ("127.0.0.1".equals(uri.getHost())) return false;') && activity.includes('openOutside(uri.toString());'), 'any other address opens in the phone\'s browser, not in Leaf\'s window');
   assert.ok(activity.includes('!file.getPath().startsWith(updates.getPath() + File.separator) || !file.getName().endsWith(".apk")'), 'only an .apk in the app\'s own updates folder is handed to Android');
   assert.ok(gradle.includes("System.getenv('LEAF_ANDROID_KEY_PROPERTIES')") && !/storePassword\s+['"]/.test(gradle), 'no key and no password in the build file');
-  assert.ok(prepare.includes("const NEEDED = ['express', 'adm-zip', '@cantoo/pdf-lib', 'music-metadata', 'node-unrar-js'];") && start.includes("if (request === 'node-llama-cpp' || request.startsWith('@node-llama-cpp/')) throw absent(request);") && start.includes("if (request === 'onnxruntime-node') { if (!native.available()) throw absent(request); return native; }"));
+  assert.ok(prepare.includes("const NEEDED = ['express', 'adm-zip', '@cantoo/pdf-lib', 'music-metadata', 'node-unrar-js'];") && start.includes("if (request.startsWith('@node-llama-cpp/')) throw absent(request);") && start.includes("if (request === 'onnxruntime-node') { if (!native.available()) throw absent(request); return native; }"));
   const ignore = read('../.gitignore'); for (const line of ['/android/app/libnode/', '/android/app/src/main/assets/leaf.zip', '/android/app/build/', '/android/local.properties', '*.jks', 'key.properties']) assert.ok(ignore.split(/\r?\n/).includes(line), line + ' is not in the repository');
 });
 

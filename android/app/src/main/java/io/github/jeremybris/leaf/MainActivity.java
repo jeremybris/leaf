@@ -97,13 +97,18 @@ public class MainActivity extends Activity {
     private void prepareAndStart() {
         try {
             File home = new File(getFilesDir(), "leaf"), data = new File(getFilesDir(), "data"), cache = new File(getCacheDir(), "leaf");
-            long stamp = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+            // (which app this is: when it was installed or updated, and the app's own file, so that files of an earlier build are never run by a later one)
+            android.content.pm.PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), 0);
+            File apk = new File(getApplicationInfo().sourceDir);
+            String stamp = installed.lastUpdateTime + ":" + installed.versionName + ":" + apk.length() + ":" + apk.lastModified();
             SharedPreferences prefs = getSharedPreferences("leaf", MODE_PRIVATE);
-            if (!nodeStarted && (prefs.getLong("unpacked", 0) != stamp || !new File(home, "android/node/main-android.cjs").exists())) {
+            synchronized (MainActivity.class) {   // (the activity made a second time while the first is still unpacking waits for it: one unpacking, one Node)
+            if (!nodeStarted && (!stamp.equals(prefs.getString("unpackedFrom", "")) || !new File(home, "android/node/main-android.cjs").exists())) {
                 say("Getting Leaf ready (only after an install or an update)…");
+                prefs.edit().remove("unpackedFrom").apply();   // (cut short, it is done again)
                 deleteAll(home);
                 unzipAsset("leaf.zip", home);
-                prefs.edit().putLong("unpacked", stamp).apply();
+                prefs.edit().remove("unpacked").putString("unpackedFrom", stamp).apply();
             }
             data.mkdirs();
             cache.mkdirs();
@@ -120,6 +125,7 @@ public class MainActivity extends Activity {
                 final String script = new File(home, "android/node/main-android.cjs").getAbsolutePath();
                 Thread node = new Thread(null, () -> startNodeWithArguments(new String[]{"node", "--max-old-space-size=1024", "-r", new File(home, "android/node/polyfills.cjs").getAbsolutePath(), script}), "leaf-node", 16L * 1024 * 1024);
                 node.start();
+            }
             }
             File note = new File(data, "leaf-url.txt");
             for (int tries = 0; pageUrl == null && tries < 600; tries++) {

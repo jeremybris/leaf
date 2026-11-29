@@ -46,7 +46,7 @@ final class NativeService {
     private static final String TAG = "LeafNative";
     private final ServerSocket server;
     private final String token;
-    private final ExecutorService workers = Executors.newFixedThreadPool(2);
+    private final ExecutorService workers = Executors.newFixedThreadPool(4);   // (a summary being written holds one for minutes; pictures and the colorization model go on beside it)
     private final Map<Integer, OrtSession> sessions = new HashMap<>();
     private OrtEnvironment environment;
     private int nextSession = 1;
@@ -82,6 +82,7 @@ final class NativeService {
     private void serve(Socket socket) {
         try (Socket s = socket) {
             s.setTcpNoDelay(true);
+            s.setSoTimeout(30000);   // (a connection that says nothing does not hold one of the workers; a summary being written only writes)
             DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(s.getInputStream(), 1 << 16));
             String[] request = readLine(in).split(" ");
             int length = 0; String word = "";
@@ -98,9 +99,13 @@ final class NativeService {
             String target = request[1], path = target.contains("?") ? target.substring(0, target.indexOf('?')) : target;
             Map<String, String> query = new HashMap<>();
             if (target.contains("?")) for (String pair : target.substring(target.indexOf('?') + 1).split("&")) { int eq = pair.indexOf('='); if (eq > 0) query.put(pair.substring(0, eq), java.net.URLDecoder.decode(pair.substring(eq + 1), "UTF-8")); }
+            if (path.equals("/llm/generate")) { generate(out, query, body); return; }
             try {
                 byte[] answer;
                 switch (path) {
+                    case "/llm/available": answer = (LlamaBridge.available() ? "yes" : "no").getBytes(StandardCharsets.UTF_8); break;
+                    case "/llm/load": answer = String.valueOf(loadLanguageModel(query.get("path"))).getBytes(StandardCharsets.UTF_8); break;
+                    case "/llm/release": releaseLanguageModel(Long.parseLong(query.get("id"))); answer = "ok".getBytes(StandardCharsets.UTF_8); break;
                     case "/decode": answer = decode(body); break;
                     case "/encode": answer = encode(body, Integer.parseInt(query.get("w")), Integer.parseInt(query.get("h"))); break;
                     case "/load": answer = String.valueOf(load(query.get("path"))).getBytes(StandardCharsets.UTF_8); break;
@@ -120,6 +125,60 @@ final class NativeService {
         out.write(("HTTP/1.1 " + status + " " + (status == 200 ? "OK" : "Error") + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
         out.write(body);
         out.flush();
+    }
+
+    // ---- the local language model (summaries): llama.cpp, through LlamaBridge ----
+    //   POST /llm/available                                    -> "yes" or "no" (an app built without llama.cpp)
+    //   POST /llm/load?path=      a GGUF file                  -> its number
+    //   POST /llm/generate?id=&ctx=&max=&temp=   int32 n, the system prompt of n bytes, then the prompt (UTF-8)
+    //                             -> frames as the answer is written, each one a byte (0 still working, 1 a piece of text, 2 done, 3 failed:
+    //                                the reason) and an int32 length and that many bytes. Closing the connection stops the work.
+    //   POST /llm/release?id=
+    private final java.util.Set<Long> languageModels = new java.util.HashSet<>();
+    private final Object languageLock = new Object();   // (one answer at a time; a model is not let go while it writes)
+
+    private long loadLanguageModel(String path) throws Exception {
+        if (!LlamaBridge.available()) throw new Exception("Summaries by the local language model are not in this build of Leaf.");
+        if (path == null || !new java.io.File(path).isFile()) throw new Exception("The model file is not there.");
+        synchronized (languageLock) {
+            long model = LlamaBridge.load(path);
+            if (model == 0) throw new Exception("The language model could not be loaded. There may be too little free memory, or the file is damaged.");
+            languageModels.add(model);
+            Log.i(TAG, "loaded " + new java.io.File(path).getName());
+            return model;
+        }
+    }
+
+    private void releaseLanguageModel(long model) {
+        synchronized (languageLock) { if (languageModels.remove(model)) LlamaBridge.free(model); }
+    }
+
+    private static void frame(OutputStream out, int kind, byte[] bytes) throws Exception {
+        ByteBuffer head = ByteBuffer.allocate(5).order(ByteOrder.LITTLE_ENDIAN);
+        head.put((byte) kind).putInt(bytes.length);
+        out.write(head.array()); out.write(bytes); out.flush();
+    }
+
+    private void generate(OutputStream out, Map<String, String> query, byte[] body) throws Exception {
+        out.write("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+        out.flush();
+        String problem;
+        try {
+            long model = Long.parseLong(query.get("id"));
+            ByteBuffer in = ByteBuffer.wrap(body).order(ByteOrder.LITTLE_ENDIAN);
+            byte[] system = new byte[in.getInt()]; in.get(system);
+            byte[] user = new byte[in.remaining()]; in.get(user);
+            int context = Integer.parseInt(query.get("ctx")), max = Integer.parseInt(query.get("max"));
+            float temperature = Float.parseFloat(query.get("temp"));
+            int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 1));
+            synchronized (languageLock) {
+                if (!languageModels.contains(model)) problem = "The language model is not loaded.";
+                else problem = LlamaBridge.generate(model, system, user, context, max, temperature, threads, bytes -> {
+                    try { frame(out, bytes.length == 0 ? 0 : 1, bytes); return true; } catch (Exception gone) { return false; }   // (the connection closed: stop)
+                });
+            }
+        } catch (Throwable error) { Log.w(TAG, "/llm/generate", error); problem = String.valueOf(error.getMessage() == null ? error.toString() : error.getMessage()); }
+        try { if (problem == null) frame(out, 2, new byte[0]); else frame(out, 3, problem.getBytes(StandardCharsets.UTF_8)); } catch (Exception gone) { /* (nobody is listening any more) */ }
     }
 
     // ---- pictures ----
