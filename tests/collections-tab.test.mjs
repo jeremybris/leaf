@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { collectionView, collectionIdOfView, findCollection, collectionHas, collectionsByName, recentCollections, collectionBooks, collectionsWithBook, needsViewAll, MENU_COLLECTIONS } from '../src/renderer/user-collections.js';
-import { collageBooks } from '../src/renderer/collections.js';
+import { collageBooks, fanShape, FAN_SHAPES } from '../src/renderer/collections.js';
 
 const read = relative => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
 const src = read('../src/renderer/src.js'), html = read('../src/renderer/index.html'), css = read('../src/renderer/style.css'), readme = read('../docs/DETAILS.md');
@@ -69,14 +69,14 @@ function makePage({ local = true, books = [], collections = [], view = 'Home', r
   const setTimeoutStub = (fn, ms) => { const timer = { fn, at: clock.t + ms, live: true }; timers.push(timer); return timer; }, clearTimeoutStub = timer => { if (timer) timer.live = false; };
   const advance = ms => { clock.t += ms; for (const timer of timers) if (timer.live && timer.at <= clock.t) { timer.live = false; timer.fn(); } };
   const countingWithBook = (list, id) => { calls.withBook++; return collectionsWithBook(list, id); };
-  const names = ['$', 'document', 'window', 'state', 'isLocalApp', 'request', 'toast', 'Date', 'findCollection', 'collectionHas', 'collectionsByName', 'recentCollections', 'collectionBooks', 'collectionsWithBook', 'needsViewAll', 'MENU_COLLECTIONS', 'collectionView', 'collectionIdOfView', 'collageBooks',
+  const names = ['$', 'document', 'window', 'state', 'isLocalApp', 'request', 'toast', 'Date', 'findCollection', 'collectionHas', 'collectionsByName', 'recentCollections', 'collectionBooks', 'collectionsWithBook', 'needsViewAll', 'MENU_COLLECTIONS', 'collectionView', 'collectionIdOfView', 'collageBooks', 'fanShape',
     'closeBookMenus', 'closeCollectionSubmenus', 'createCollectionFor', 'loadState', 'render', 'setView', 'setCover', 'paletteFor', 'coverUrl', 'byTitleName', 'makeCard', 'makeFolderIcon', 'innerWidth', 'guardCollectionClicks', 'SUBMENU_SWITCH_MS', 'setTimeout', 'clearTimeout', 'CSS', 'booksInside', 'openSubmenus', 'cardWindow', 'bookCards', 'makeCollectionHeart', 'changeOrientationOf', 'bulkActions'];
   const body = ["const quoted=name=>'\"'+name+'\"';const addCollectionProgress=()=>{};"].concat(['addBookToCollection', 'adoptUserCollections', 'renderCollectionsTab', 'makeMenuSub', 'makeCollectionMenuItems', 'removeBookFromCollection', 'openAllCollectionsDialog', 'openCollectionDialog', 'renameUserCollection', 'deleteUserCollection', 'makeCollage', 'alignCoverMenu', 'makeUserCollectionCard', 'renderCollectionsOverview', 'renderUserCollectionBooks', 'updateGeneratedCovers'].map(name => cutFunction(src, name))).join('\n')
     + '\nreturn { addBookToCollection, adoptUserCollections, renderCollectionsTab, makeCollectionMenuItems, removeBookFromCollection, openAllCollectionsDialog, deleteUserCollection, renameUserCollection, makeUserCollectionCard, renderCollectionsOverview, renderUserCollectionBooks, updateGeneratedCovers };';
   const openSubmenus = new Set(), makeCardStandIn = book => { const card = new El('article', page); card.className = 'book-card'; card.dataset.id = book.id; return card; };
   const cardWindow = { begin() {}, append(grid, items, batch) { grid.append(...items.map(item => batch.make(item))); } }, bookCards = { make: makeCardStandIn };   // (lists of this size are built whole)
   const api = new Function(...names, body)($, document, { innerHeight: 800 }, state, local, request, text => toasts.push(text), { now: () => clock.t },
-    findCollection, collectionHas, collectionsByName, recentCollections, collectionBooks, counting ? countingWithBook : collectionsWithBook, needsViewAll, MENU_COLLECTIONS, collectionView, collectionIdOfView, collageBooks,
+    findCollection, collectionHas, collectionsByName, recentCollections, collectionBooks, counting ? countingWithBook : collectionsWithBook, needsViewAll, MENU_COLLECTIONS, collectionView, collectionIdOfView, collageBooks, fanShape,
     () => { calls.closed++; }, () => { document.body.querySelectorAll('.book-submenu').forEach(sub => { sub.hidden = true; }); openSubmenus.clear(); }, (book, trigger) => { calls.created.push([book?.id, trigger]); }, () => { calls.loadState++; }, () => { calls.renders++; }, view => { calls.views.push(view); state.view = view; },
     (cover, book) => { calls.covers.push(book.id); const mark = new El('img', page); mark.className = 'cover-art'; cover.appendChild(mark); cover.classList.add('has-cover'); return true; }, book => 'palette-' + (String(book.id).charCodeAt(0) % 6 + 1), book => '/cover/' + book.id, (a, b) => String(a.title).localeCompare(String(b.title)),
     makeCardStandIn, () => new El('svg', page), 1200, () => { calls.guarded++; }, 260, setTimeoutStub, clearTimeoutStub, { escape: value => value }, () => [], openSubmenus, cardWindow, bookCards,
@@ -314,4 +314,22 @@ test('the README describes the one tab, the posters with Delete, Remove from and
   assert.match(readme, /When more than five collections exist that menu starts with "View All Collections…", which opens a pop-up with every collection in alphabetical order \(it scrolls\); clicking one in it puts the book in that collection\./);
   assert.match(readme, /A book that is in a collection also has "Remove From ›" in its menu/); assert.match(readme, /All collections live in ONE tab of the sidebar, "Collections"/); assert.match(readme, /the ⋮ on its cover has Open Collection, Rename Collection… and Delete Collection \(the books stay in the library\)/); assert.match(readme, /drawn like a poster in the same grid as the books/);
   assert.doesNotMatch(readme, /Each collection is a folder tab in the sidebar/); assert.doesNotMatch(readme, /"Remove from this collection" in a book's menu/);
+});
+
+test('the covers of a collection are fanned out (2.0.7): the first book in front, the next three behind, in one of three shapes that is the collection\'s own', () => {
+  const css = fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8'), src = fs.readFileSync(new URL('../src/renderer/src.js', import.meta.url), 'utf8');
+  assert.ok(FAN_SHAPES >= 3, 'at least three shapes');
+  const shapes = new Set(); for (let i = 0; i < 60; i++) { const shape = fanShape('collection ' + i); assert.ok(Number.isInteger(shape) && shape >= 0 && shape < FAN_SHAPES); shapes.add(shape); }
+  assert.equal(shapes.size, FAN_SHAPES, 'all of them are handed out'); assert.equal(fanShape('Dragon Ball'), fanShape('Dragon Ball'), 'the same collection always has the same shape'); assert.equal(fanShape(''), 0); assert.equal(fanShape(undefined), 0);
+  for (let shape = 0; shape < FAN_SHAPES; shape++) for (let n = 1; n <= 4; n++) assert.ok(css.includes('.fan-' + shape + ' .collage-tile:nth-child(' + n + '){transform:'), 'shape ' + shape + ', cover ' + n);
+  assert.ok(css.includes('.collage-tile:nth-child(1){z-index:4}.collage-tile:nth-child(2){z-index:3}.collage-tile:nth-child(3){z-index:2}.collage-tile:nth-child(4){z-index:1}'), 'the first book is in front, the next three behind it in their order');
+  assert.ok(css.includes('.book-cover.collection-cover.is-fan{background:none;box-shadow:none;overflow:visible}'), 'no rectangle behind the fan'); assert.ok(!css.includes('grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px'), 'the four rectangles are gone');
+  assert.ok(src.includes("collage.className='collection-collage fan-'+fanShape(collection.key);") && src.includes("cover.classList.add('is-fan');cover.appendChild(makeCollage(collageBooks({books}),collection.id||collection.name));"), 'the collections Leaf makes and the ones a person makes');
+  assert.deepEqual(collageBooks({ books: ['a', 'b', 'c', 'd', 'e'] }), ['a', 'b', 'c', 'd'], 'the first book, then the next three');
+});
+
+test('a heart that is not set is not on the cover (2.0.7): it comes with the pointer, like the options button, and stays once it is set', () => {
+  const css = fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.favorite-btn:not(.is-favorite){opacity:0;pointer-events:none;transition:opacity .14s ease}'));
+  assert.ok(css.includes('.book-card:hover .favorite-btn,.book-card.hover-hold .favorite-btn,.book-card:focus-within .favorite-btn{opacity:1;pointer-events:auto}'));
 });

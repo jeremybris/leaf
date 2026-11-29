@@ -18,5 +18,7 @@ export function readStatus(progress) {
   return value >= FINISHED_AT ? 'Finished' : value > 0 ? 'Reading' : 'Unread';
 }
 export const isRead = book => readStatus(book && book.progress) === 'Finished';
+// The per cent of the book that is read, as the cover says it (2.0.7): 100 for a book that is read, 0 for one not begun (no badge), and from 1 to 99 for one being read (a book just begun says 1%, never 0%; one not yet marked as read never says 100%).
+export const percentRead = book => { const status = readStatus(book && book.progress); return status === 'Finished' ? 100 : status === 'Reading' ? Math.max(1, Math.min(99, Math.round(number(book.progress.value) * 100))) : 0; };
 // How much of the book counts as read when books are put in order by progress: a book that is read is all of it.
 export const progressShare = book => (isRead(book) ? 1 : Math.max(0, Math.min(1, number(book && book.progress && book.progress.value))));

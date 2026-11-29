@@ -23,7 +23,7 @@ Electron's bridge between page and program does not exist here, so it goes over 
 
 - **Choosing a folder or files**: Leaf draws its own picker over the phone's storage. Android asks once for "All files access", because Leaf reads your books where they are.
 - **Back** closes what is open (a menu, a dialog, the reader); with nothing open, Leaf goes to the background.
-- **Fullscreen** hides the phone's bars. There is no window to place, no tray, no start with the phone, no two-monitor fullscreen.
+- **The reading interface is the compact one** (`src/renderer/reader-compact.js`): the top bar has the Reading Tools button, the table of contents, the page orientation and the two close buttons, the bottom bar the line of the reading progress, and everything else is in the Reading Tools side menu. There are no fullscreen buttons: the app is always the whole screen. There is no window to place, no tray, no start with the phone.
 - **Reading aloud** uses the phone's own voice. The downloadable voices are a Windows program and are not offered.
 - **Updates**: Search for an Update downloads the `.apk` of the newest release, checks it against the size and SHA-256 that GitHub lists, and asks Android to install it.
 - **Remove** moves a file into Leaf's own Trash folder (Android has no Recycle Bin).

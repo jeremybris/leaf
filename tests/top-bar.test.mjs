@@ -24,7 +24,9 @@ test('the page code: the pinned place of the first book counts the filter bar on
   const src = read('../src/renderer/src.js');
   assert.ok(src.includes("const barInTop=typeof topbar.contains==='function'&&topbar.contains(bar),titleStrip=(()=>{try{return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tb'))||0;}catch{return 0;}})(),pinned=browser.getBoundingClientRect().top+window.scrollY-titleStrip-topbar.getBoundingClientRect().height-(barInTop?0:bar.getBoundingClientRect().height)-6;"));
   assert.ok(src.includes("stickyTop=Math.ceil(titleStrip+heightOf(document.querySelector('.topbar'))"), 'the letters of the alphabet rail start under the pinned top bar, which hangs under the strip of the title bar');
-  assert.ok(src.includes("{const onHome=isLocalApp&&state.view==='Home';$('choose-btn').hidden=!onHome;$('add-btn').hidden=!onHome;}"), 'Manage Library Folders and Add books show on the Home tab only');
+  assert.ok(src.includes("{const onHome=isLocalApp&&state.view==='Home'&&!state.books.length;$('choose-btn').hidden=!onHome;$('add-btn').hidden=!onHome;}"), 'Manage Library Folders and Add Books are at the top of the Home tab only while there is no book (2.0.7: they are in Settings > Library)');
+  const page = read('../src/renderer/index.html'), libraryPanel = page.slice(page.indexOf('id="settings-panel-library"'), page.indexOf('id="library-folder-list"')); assert.ok(libraryPanel.includes('<div class="settings-library-actions"><button class="btn secondary small" id="settings-manage-folders">Manage Library Folders</button><button class="btn small" id="settings-add-books">+ Add Books…</button></div>'), 'the two buttons, at the top of Settings > Library');
+  assert.ok(src.includes("$('settings-add-books').onclick=addBooks;$('settings-manage-folders').onclick=()=>{$('library-folder-list').scrollIntoView({block:'nearest',behavior:'smooth'});$('add-library-folder').focus();};"));
   assert.ok(src.includes("$('choose-btn').onclick=$('empty-choose').onclick=chooseLibrary; $('add-btn').onclick=addBooks;") && src.includes("$('choose-btn').textContent=state.libraryPaths.length?'Manage Library Folders':'Choose Library Folder…';"));
 });
 
@@ -47,4 +49,13 @@ test('Home has a Favorites row between Recently opened and Recently Added: heart
 test('Home shows no date above the rows and no number at the right of the row names', () => {
   const html = read('../src/renderer/index.html'), src = read('../src/renderer/src.js');
   assert.ok(!html.includes('id="today"') && !/recent-(opened|favorites|added)-count/.test(html + src) && !src.includes("$('today')"), 'neither the date nor the counts of the three rows are made any more');
+});
+
+test('away from the Home tab the top bar is one row (2.0.7): Back, the filter, the folders and the order, the search, and Settings at the right end; no profile, Scan, Lexicon or cover size there', () => {
+  const css = read('../src/renderer/style.css'), src = read('../src/renderer/src.js');
+  assert.ok(src.includes("document.body.classList.toggle('off-home',state.view!=='Home');"));
+  assert.ok(css.includes('body.off-home #cover-zoom,body.off-home #lexicon-anchor,body.off-home #scan-btn,body.off-home #profile-anchor{display:none}'), 'what is on the Home tab only');
+  assert.ok(css.includes('body.off-home .topbar{flex-wrap:nowrap}') && css.includes('body.off-home .top-left,body.off-home .topbar .filter-bar{flex-wrap:nowrap;flex:0 0 auto}'), 'one row');
+  assert.ok(!/body.off-home[^{]*(#back-btn|#library-settings-btn|#search)[^{]*{[^}]*display:none/.test(css), 'Back, the search and Settings stay');
+  const html = read('../src/renderer/index.html'), bar = html.slice(html.indexOf('<header class="topbar">'), html.indexOf('</header>')); assert.ok(bar.indexOf('id="library-settings-btn"') > bar.indexOf('id="search"') && bar.indexOf('id="profile-anchor"') > bar.indexOf('id="library-settings-btn"'), 'with the profile gone, Settings is the last thing in the row: the place the profile has on the Home tab');
 });

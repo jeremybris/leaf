@@ -117,7 +117,7 @@ test('the order by Progress counts a book that is read as all of it; "unread" at
 test('wired: the app writes a position with the same rules everywhere, and the page names them', () => {
   assert.ok(mainSource.includes("function applyProgress(b, body) { b.progress = readState.mergeProgress(b.progress, body, Date.now()); b.status = readState.readStatus(b.progress); try { shareColorTwinState(b); } catch {} }"), 'the route and the window\'s last words');
   assert.ok(mainSource.includes("readState = require('./read-state.cjs')"));
-  assert.ok(src.includes("const reading = b => readStatus(b.progress);") && src.includes("import { readStatus, isRead } from './read-state.js';"), 'the lists and the cards use the one function');
+  assert.ok(src.includes("const reading = b => readStatus(b.progress);") && src.includes("import { readStatus, isRead, percentRead } from './read-state.js';"), 'the lists and the cards use the one function');
   const clean = mainSource.slice(mainSource.indexOf('function cleanProgress(data) {'), mainSource.indexOf('// The reader\'s last words as its window closes'));
   const cleanProgress = new Function(clean + '\nreturn cleanProgress;')();
   assert.deepEqual(cleanProgress({ value: 0.5, page: 12, atEnd: true, read: true, updatedAt: 3 }), { value: 0.5, page: 12, atEnd: true }, 'the window\'s last words say whether the position is the last page, and never mark a book by themselves');
@@ -202,4 +202,16 @@ test('wired: the position is kept with its book as it is saved, the close goes t
   assert.ok(!reader.includes('markReadOnClose();finishLoadWatch') && reader.split('markReadOnClose()').length === 4, 'its definition and the two places that call it: cleanReader and the changed book');
   const cleanProgress = new Function(mainSource.slice(mainSource.indexOf('function cleanProgress(data) {'), mainSource.indexOf('// The reader\'s last words as its window closes')) + '\nreturn cleanProgress;')();
   assert.deepEqual(cleanProgress({ value: 0.99, page: 99, atEnd: true, closing: true, nearEnd: true, read: true }), { value: 0.99, page: 99, atEnd: true }, 'the window closing (the app ending) never marks a book: the book is reopened where it was left');
+});
+
+test('the per cent on a cover (2.0.7): 100 for a book that is read, nothing for one not begun, 1 to 99 for one being read', async () => {
+  const { percentRead } = await import('../src/renderer/read-state.js');
+  assert.equal(percentRead({}), 0); assert.equal(percentRead(null), 0); assert.equal(percentRead({ progress: { value: 0 } }), 0, 'not begun: no badge');
+  assert.equal(percentRead({ progress: { value: 0.02 } }), 2); assert.equal(percentRead({ progress: { value: 0.001 } }), 1, 'just begun: 1%, never 0%'); assert.equal(percentRead({ progress: { value: 0.456 } }), 46);
+  assert.equal(percentRead({ progress: { value: 0.999, read: false, atEnd: false } }), 99, 'not marked as read: never 100%'); assert.equal(percentRead({ progress: { value: 0.3, read: true } }), 100, 'marked as read: all of it');
+  assert.equal(percentRead({ progress: { value: 0.99 } }), 100, 'an old position from 98% on counts as read'); assert.equal(percentRead({ progress: { value: 0.5, read: false, atEnd: true } }), 0, 'marked as unread at the last page: not begun');
+  const fs = await import('node:fs'), src = fs.readFileSync(new URL('../src/renderer/src.js', import.meta.url), 'utf8'), css = fs.readFileSync(new URL('../src/renderer/style.css', import.meta.url), 'utf8');
+  assert.ok(src.includes("const percent = percentRead(book); if (percent > 0) { const badge = document.createElement('span'); badge.className = 'percent-badge'; badge.textContent = percent + '%';"), 'drawn with the cover, from the same position the host and the client share');
+  assert.ok(css.includes('.percent-badge{position:absolute;top:0;right:var(--badge-edge,7px);'), 'at the top right of the cover');
+  assert.ok(css.includes('.book-card>.book-actions{top:0;left:0;right:0;aspect-ratio:.68;align-items:flex-end;justify-content:flex-start;'), 'the options button is at the bottom left of the cover'); assert.ok(css.includes('.book-card>.book-actions .book-edit-btn{order:2;margin:0}'), 'and nothing pushes it to the right');
 });

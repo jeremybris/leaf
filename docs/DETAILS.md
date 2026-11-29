@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.6.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.7.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -345,6 +345,19 @@ Mostly for Android.
   - A pinch is as fine as the fingers (tenths of a per cent), and the picture is moved once a frame however often the fingers report. The lift keeps the size the fingers left.
   - Ctrl and the mouse wheel zoom about the pointer; the zoom buttons and the slider keep the middle of the window (they still go in steps of ten).
   - `setZoom`, `zoomFocusOf`, `scrollToFocus` and `settleAfterRender` in `src/renderer/reader.js`; `preview` in `src/renderer/pdf-continuous.js`; `tests/zoom-handoff.test.mjs`.
+
+### 2.0.7
+
+- **A cover says how much of its book is read.** A badge at the top right of the cover gives the per cent: 1% to 99% for a book being read, 100% for a book that is read, and no badge for a book not begun. It is drawn from the book's reading position, the same one the thin bar at the bottom of the cover uses, so it changes as the book is read and is the same on the host of a shared library and on the computers connected to it (the position is what they already share).
+- **The options button of a cover is at its bottom left** (its old place, the top right, is the badge's). Its menu still opens over the top of the cover, from the left edge when there is room. The mark of a downloaded book, which was in that corner, is one step above the button.
+- **A collection's cover is its books fanned out**, like magazines on a table, instead of four rectangles: the first book in front and the next three behind it (a smaller collection repeats its first book). There are three shapes — fanned to the left, fanned to the right, and a pile — and each collection has one of them, picked by its name so that it looks picked at random and is the same every time (`fanShape` in `src/renderer/collections.js`; `.fan-0`, `.fan-1`, `.fan-2` in `src/renderer/style.css`). This holds for the collections Leaf makes and for the ones a person makes.
+- **A heart that is not set is not on the cover.** It comes with the pointer, like the options button, and stays once the book or the collection is a favorite.
+- **Manage Library Folders and + Add Books are in Settings > Library**, at the top of the tab, and no longer at the top of the Home tab. While the library has no book at all they are at the top of the Home tab as before, so that a new library can be begun from there. In Settings, Manage Library Folders goes to the list of folders right under it.
+- **Away from the Home tab the top bar is one row**: Back at the left, then the filter, the folders and the order, the search, and Settings at the right end, where the profile is on the Home tab. The profile, Scan Library, the Lexicon and the size of the covers are on the Home tab only (`body.off-home` in `src/renderer/style.css`, set by `render` in `src/renderer/src.js`).
+- **The reading interface has a compact layout, and Leaf for Android uses it.** On a phone the reading interface was cut off: its bars are made for a wide window. In the compact layout the bar at the top holds only the button of the side menu, the table of contents, the page orientation and the two close buttons; the bar at the bottom holds only the line of the reading progress; and everything else (the title and its menu, the search, the pen, the annotations, colorization, the reading direction, reading aloud, the page number and its arrows, the text size and font, the zoom, printing) is in a side menu, Reading Tools, that the button opens.
+  - It is a layout of its own, kept by name (`READER_UI.compact` in `src/renderer/reader-compact.js`), so that Leaf for Windows can be given it later (`setReaderUi('compact')`; Windows uses `READER_UI.full`). The buttons are not made twice: the same ones are moved into the side menu and back.
+  - **No fullscreen buttons on Android** (neither Fullscreen nor 2 Fullscreen): the app is always the whole screen.
+  - `percentRead` in `src/renderer/read-state.js`; `.percent-badge` and `.book-card>.book-actions` in `src/renderer/style.css`; `alignCoverMenu` in `src/renderer/src.js`.
 
 ### Leaf for Android
 

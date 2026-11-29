@@ -119,6 +119,9 @@ export function groupIntoCollections(books, split = new Set()) {
 
 // The four covers shown on a collection's card: the first four books, with the first book standing in for
 // any empty places when the collection is smaller.
+// How the covers of a collection are fanned out (2.0.7): one of FAN_SHAPES ways, picked by the collection's own name or key, so that it looks picked at random and is the same every time the collection is drawn.
+export const FAN_SHAPES = 3;
+export function fanShape(key) { let sum = 0; for (const letter of String(key || '')) sum = (sum * 31 + letter.codePointAt(0)) >>> 0; return sum % FAN_SHAPES; }
 export function collageBooks(collection) {
   const books = collection.books.slice(0, 4);
   while (books.length < 4) books.push(collection.books[0]);
