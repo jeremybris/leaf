@@ -930,3 +930,35 @@ body.is-android #reader-fullscreen,body.is-android #reader-fullscreen-2{display:
 .reader-side-body .reader-voice{position:static;transform:none}.reader-side-body .reader-info-menu{position:static;margin-top:8px}
 .reader-side-body .reader-heading{max-width:none !important}   /* (in the bar the heading is given the room that is left there; in the side menu it has the whole width) */
 .reader-side-body .reader-title-row{flex-wrap:wrap}.reader-side-body .reader-title-row .reader-title{flex:1 1 60%}.reader-side-body .reader-info-menu{flex:1 1 100%}
+
+/* Leaf for Android only: the buttons of the reading interface are a little larger (36 px, from 28), for a finger. */
+body.is-android .reader .reader-button,body.is-android .reader .reader-zoom-button,body.is-android .reader .reader-side-close,body.is-android .reader .toc-close{min-width:36px;min-height:36px}
+body.is-android .reader .reader-button:not(.reader-manga) svg,body.is-android .reader .reader-zoom-button svg{width:21px;height:21px}
+body.is-android .reader .reader-layout,body.is-android .reader .reader-font-select{min-height:36px;font-size:13px;padding:7px 10px}
+body.is-android .reader .reader-search-input{min-height:36px;font-size:15px}
+body.is-android .reader .page-input{min-height:34px;font-size:15px}
+
+/* 2.0.9: the books stand on shelves, in the colours of the theme. Every cover has a piece of a shelf under it that runs the whole width of the page, so that every row is one shelf (a row that is not full too); what runs past the first and the last column is covered by the page's own colour (see below). In a row that scrolls sideways (the Home tab) the pieces only join. The covers throw a shadow, and so does the shelf. Everything written about a book is above its cover, in three lines of a fixed height so that the covers of a row stand in one line: its name, its pages (or, for a collection, the number of its books), and its tags (--title-room: the three lines and the room under them). Nothing is under the shelf. */
+.shelf .book-card{display:flex;flex-direction:column;--title-room:71px}
+.shelf .book-card .book-title{order:-3;flex:none;height:20px;line-height:20px;margin:0}
+.shelf .book-card>.book-author{order:-2;flex:none;height:16px;line-height:16px;margin:2px 0 0}
+.shelf .book-card>.book-tags{order:-1;flex:none;height:20px;margin:5px 0 8px;flex-wrap:nowrap;align-items:center}
+.shelf .book-card>.book-author:last-child{margin-bottom:33px}   /* (a card with no line of tags, a collection: the room of that line is kept) */
+.shelf .book-card>.book-actions{top:var(--title-room)}
+.shelf .book-card:not(.card-stub)::after{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:0;margin-top:calc(100% / .68 - 1px + var(--title-room));height:15px;background:linear-gradient(180deg,color-mix(in srgb,var(--mint) 62%,var(--panel)) 0,color-mix(in srgb,var(--mint) 34%,var(--panel)) 14%,color-mix(in srgb,var(--mint) 20%,var(--panel)) 62%,color-mix(in srgb,var(--mint) 10%,var(--panel)) 88%,color-mix(in srgb,var(--panel) 60%,#000) 100%);pointer-events:none}
+.shelf .book-card:not(.card-stub)::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:0;margin-top:calc(100% / .68 + 14px + var(--title-room));height:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,#000),var(--bg));pointer-events:none}
+.shelf.home-row .book-card:not(.card-stub)::after,.shelf.home-row .book-card:not(.card-stub)::before{left:-12px;right:-12px}
+.shelf .book-card .book-cover{flex:none;margin-bottom:28px;box-shadow:0 2px 3px #000a,7px 10px 14px -6px #000a,-3px 6px 10px -7px #0008}
+.shelf .book-card:hover .book-cover,.shelf .book-card.hover-hold .book-cover{box-shadow:0 6px 6px #0009,9px 16px 20px -8px #000a,-4px 10px 14px -8px #0008}
+.shelf .book-card .book-cover.collection-cover.is-fan,.shelf .book-card:hover .book-cover.collection-cover.is-fan{box-shadow:none}
+.shelf .collage-tile{box-shadow:0 0 0 1px var(--t-sbgbg-0d1115),0 2px 3px #000a,5px 8px 12px -5px #000a}
+.shelf .fan-0 .collage-tile,.shelf .fan-1 .collage-tile{bottom:15%}.shelf .fan-2 .collage-tile{bottom:0}
+/* (a card that is not drawn yet keeps the room of one that is: the line of the name above, the cover, and what is under the shelf) */
+.shelf .book-card.card-stub{display:block}.shelf .book-card.card-stub::before{margin-top:var(--title-room)}.shelf .book-card.card-stub::after{height:28px}
+/* A shelf ends a little past the first and the last column of its rows (8 px), not at the edges of the page: what runs further is covered by the page's own colour at both sides (the strip of letters at the right is above that). The card whose menu is open is above those covers, so its own piece is short. */
+.shelf:not(.home-row){position:relative}
+.shelf:not(.home-row)::before,.shelf:not(.home-row)::after{content:"";position:absolute;z-index:1;top:0;bottom:0;width:100vw;background:var(--bg);pointer-events:none}
+.shelf:not(.home-row)::before{right:calc(100% + 8px)}.shelf:not(.home-row)::after{left:calc(100% + 8px)}
+.shelf .book-card.book-menu-open:not(.card-stub)::after,.shelf .book-card.book-menu-open:not(.card-stub)::before{left:-12px;right:-12px}
+/* 2.0.9: the covers are rectangles, the fanned covers of a collection too. */
+.book-card .book-cover,.book-card .book-cover .cover-art,.collage-tile,.book-card.card-stub::before{border-radius:0}

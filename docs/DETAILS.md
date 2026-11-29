@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.8.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.9.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -366,6 +366,14 @@ Mostly for Android.
   - While the fingers are down the picture is only ever where the page drawn again can be scrolled to (`previewPlace` in `src/renderer/reader.js`): in the middle when it fits, and never away from an edge of the viewer otherwise. It could be dragged past that, and came back with a jump.
   - A zoom that ends at the size that is on the screen (a pinch that ended where it began, a zoom out at 100%, a zoom in at 300%) draws nothing again: drawing the same page again was a flicker.
 - **At 100% a page cannot be made smaller, and does not move.** The reading interface comes only for a pinch in that begins with the page already at 100%; a pinch that zoomed in and came back out in one movement stops at 100%, like any zoom out from a larger page.
+
+### 2.0.9
+
+- **The books stand on shelves.** On every tab that shows covers, each row of covers stands on a shelf that runs from the first to the last column (a row that is not full has its whole shelf too; on the Home tab, where a row scrolls sideways, the shelf runs under its books). The shelves are in the colours of the theme (the accent and the panel colour of Settings > Customization), and stop short of the strip of letters of All Books. The covers throw a shadow on the shelf, and the shelf throws one under it.
+  - Each cover draws its own piece of the shelf (`.shelf .book-card::after` in `src/renderer/style.css`), as wide as the page; what runs past the first and the last column is covered at both sides by the page's own colour (`.shelf::before`, `.shelf::after`).
+- **The covers are rectangles**, the fanned covers of a collection too (they had rounded corners).
+- **Everything written about a book is above its cover**: its name, its pages (for a collection, the number of its books), and its tags, in three lines of a fixed height, so that the covers of a row stand in one line. Nothing is under the shelf.
+- **The buttons of the reading interface are a little larger on Android**: 36 px, from 28, in the top bar and in the Reading Tools side menu, with their icons, the page orientation, the search field and the page number to match (`body.is-android .reader …` in `src/renderer/style.css`).
 
 ### Leaf for Android
 

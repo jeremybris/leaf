@@ -38,3 +38,10 @@ test('wired: set up at the start of the page, the same buttons are moved (not ma
   assert.ok(css.includes('.reader-compact .reader-footer{display:block;') && css.includes('.reader-side{position:absolute;z-index:8;top:0;bottom:0;right:0;width:min(340px,88vw);'));
   assert.ok(!css.includes('%%'), 'no doubled per cent sign in the style sheet');
 });
+
+test('on Android the buttons of the reading interface are a little larger (2.0.9): 36 px, and only there', () => {
+  const css = read('../src/renderer/style.css');
+  assert.ok(css.includes('body.is-android .reader .reader-button,body.is-android .reader .reader-zoom-button,body.is-android .reader .reader-side-close,body.is-android .reader .toc-close{min-width:36px;min-height:36px}'));
+  assert.ok(css.includes('body.is-android .reader .reader-button:not(.reader-manga) svg,body.is-android .reader .reader-zoom-button svg{width:21px;height:21px}'), 'the icons too; the wide one of the reading direction keeps its shape');
+  assert.ok(!css.split('}').some(rule => rule.includes('min-width:36px') && !rule.includes('body.is-android')), 'not on Windows');
+});
