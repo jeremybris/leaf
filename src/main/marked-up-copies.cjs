@@ -38,11 +38,13 @@ function applyOriginalMetadata(copy, original) {
     if ((!Array.isArray(copy[key]) || !copy[key].length) && Array.isArray(original[key]) && original[key].length) copy[key] = [...original[key]];
   return copy;
 }
+const mangaVerdict = value => value === 'yes' || value === 'no';
 const READING_STATE = ['status', 'favorite', 'favoriteAt', 'progress', 'lastOpenedAt', 'readSeconds', 'annotations', 'text'];
 // The record a new copy starts with (the scan fills in the rest from the file): the original's details and reading state.
 function copyRecord(original, copyPath) {
   const record = { path: copyPath, markedUpFrom: original.path };
   for (const key of [...READING_STATE, 'pageCount', 'layout', 'layoutSet', 'layoutAt']) if (original[key] !== undefined) record[key] = clone(original[key]);
+  if (mangaVerdict(original.manga)) { record.manga = original.manga; if (original.mangaManual === true) record.mangaManual = true; }   // (2.0.14: Manga or not is the book's, not the file's: a coloured copy is not black and white, and would be found Not Manga)
   if (isDownloadedBook(original)) record.downloaded = true;   // (the copy of a book that was downloaded stands in for it: it is a book that has a copy saved here too)
   return applyOriginalMetadata(record, original);
 }
@@ -53,6 +55,8 @@ const isDownloadedBook = book => Boolean(book && (book.downloadedFrom || book.do
 function downloadedCopyRecord(hostBook, copyPath, hostName) {
   const record = { path: copyPath, downloadedFrom: { id: String(hostBook.hostId || ''), name: String(hostName || '').slice(0, 80), folder: String(hostBook.folder || '').slice(0, 500) } };   // (the folder the host keeps the book in: a download stays there, see hostPlaced in main.cjs)
   for (const key of [...READING_STATE, 'pageCount', 'layout', 'layoutSet', 'layoutAt']) if (hostBook[key] !== undefined) record[key] = clone(hostBook[key]);
+  // (2.0.14) Manga or not, as the host has it: there the book may be in a folder called Manga, or have been found Manga before it was coloured; the downloaded file is in neither case (it is in "Downloaded from ...", and may be in colour).
+  if (mangaVerdict(hostBook.manga)) { record.manga = hostBook.manga; record.mangaFromHost = hostBook.manga; }
   return applyOriginalMetadata(record, hostBook);
 }
 // The reading state a copy hands back to its original when it is removed, so the book keeps the page and favourite it had.
@@ -95,4 +99,21 @@ function linkMarkedUpCopies(books, exists = () => true, diskCopies = []) {
   return linked;
 }
 
-module.exports = { markedUpCopyName, originalNameOfCopy, isMarkedUpCopyName, applyOriginalMetadata, copyRecord, downloadedCopyRecord, isDownloadedBook, readingStateOf, linkMarkedUpCopies };
+// Manga or not is the book's, not the file's (2.0.14). A copy made from a book says what the book says: a coloured copy is not black and white, so the look at its pages (the reader, the first time it is opened) found it Not Manga.
+// Run when the copies are linked (the start, every scan): a copy whose book has a verdict takes it (and the orientation that goes with it, `layoutOf`, when nobody chose one); a coloured copy found Not Manga whose book was never
+// looked at is undecided again, so the reader looks once more (it now knows a coloured copy was black and white). The Manga button pressed on the copy (`mangaManual`) is never overruled. Returns how many copies changed.
+const COLOUR_COPY = / \(in colour(?: \d+)?\)\.[a-z0-9.]+$/i;
+function inheritManga(books, layoutOf) {
+  const byPath = new Map(); for (const book of books) if (book && typeof book.path === 'string') byPath.set(book.path, book);
+  let changed = 0;
+  for (const copy of books) {
+    if (!copy || typeof copy.markedUpFrom !== 'string' || copy.mangaManual === true) continue;
+    let from = copy, hops = 0; while (typeof from.markedUpFrom === 'string' && hops++ < 8) { const up = byPath.get(from.markedUpFrom); if (!up) break; from = up; }
+    if (from === copy) continue;
+    if (mangaVerdict(from.manga)) { if (copy.manga !== from.manga) { copy.manga = from.manga; if (!copy.layoutSet && typeof layoutOf === 'function') copy.layout = layoutOf(copy); changed++; } }
+    else if (copy.manga === 'no' && COLOUR_COPY.test(path.basename(String(copy.path || '')))) { delete copy.manga; changed++; }
+  }
+  return changed;
+}
+
+module.exports = { inheritManga, markedUpCopyName, originalNameOfCopy, isMarkedUpCopyName, applyOriginalMetadata, copyRecord, downloadedCopyRecord, isDownloadedBook, readingStateOf, linkMarkedUpCopies };

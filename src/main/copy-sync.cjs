@@ -98,4 +98,12 @@ function penCopyAction(copyMtime, sentMtime, hostCopy) {
   return 'push';
 }
 
-module.exports = { isTextFormat, hostBookFor, progressAction, openedAction, layoutAction, favoriteAction, colorizeAction, textAction, mergeAnnotations, sameAnnotations, annotationsAction, penCopyAction };
+// Manga or not (2.0.14): the host's word is taken once for each answer it gives (`mangaFromHost` remembers the answer taken), unless the person pressed the Manga button on this copy (`mangaManual`).
+// So a copy downloaded before 2.0.14 and found Not Manga here (a file in colour, in a folder that is not called Manga) is put right the next time the host is reached.
+function mangaAction(mine, hostManga) {
+  if (!mine || (hostManga !== 'yes' && hostManga !== 'no')) return null;
+  if (mine.mangaManual === true || mine.mangaFromHost === hostManga) return null;
+  return 'pull';
+}
+
+module.exports = { mangaAction, isTextFormat, hostBookFor, progressAction, openedAction, layoutAction, favoriteAction, colorizeAction, textAction, mergeAnnotations, sameAnnotations, annotationsAction, penCopyAction };

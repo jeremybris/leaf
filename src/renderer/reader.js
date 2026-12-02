@@ -173,6 +173,7 @@ async function probePanels(book,generation){
   for(const number of panelSamples(total)){await new Promise(resolve=>setTimeout(resolve,400));if(!alive())return null;try{if(await panelSampleFound(book,number)){found=true;break;}}catch(error){console.warn('Panels could not be looked for on page '+number+':',error);}}
   if(!alive())return null;panelVerdict={id:book.id,found};if(key)setReaderCache(key,{found});syncAnimationOptions();return found;
 }
+// (2.0.14: Manga or not is the book's, not the file's. A copy downloaded from a shared library starts with the host's word, and a copy made here with its book's: marked-up-copies.cjs.)
 // Manga or not (1.9.26). A book in a folder called Manga is Manga (the scan says so). Any other book is looked at ONCE, the first time it is opened: Manga when panels were found (probePanels) and it is black and white
 // (detectMonochromeBook, the colourizer's own look); otherwise Not Manga. The verdict is kept with the book (PUT /api/book/:id/manga). A Manga book that nobody gave an orientation is shown in 2 Pages - Manga Offset at once.
 async function classifyBook(book,generation){
@@ -181,7 +182,7 @@ async function classifyBook(book,generation){
   if(found!==true&&found!==false)return;
   if(book.remote||book.manga==='yes'||book.manga==='no'||generation!==readerGeneration||currentBook!==book)return;
   let manga=false;
-  if(found){await detectMonochromeBook(generation);if(generation!==readerGeneration||currentBook!==book)return;manga=colorState.mono===true;}
+  if(found){await detectMonochromeBook(generation);if(generation!==readerGeneration||currentBook!==book)return;manga=colorState.mono===true||/ \(in colour(?: \d+)?\)\.[a-z0-9.]+$/i.test(String(book.filename||''));}   /* (2.0.14: a copy Leaf coloured was black and white: its pages in colour do not make it Not Manga) */
   let reply=null;try{const response=await fetch('/api/book/'+encodeURIComponent(book.id)+'/manga',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({manga})});reply=response.ok?await response.json():null;}catch{}
   if(!reply||generation!==readerGeneration||currentBook!==book)return;
   book.manga=reply.manga;

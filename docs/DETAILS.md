@@ -4,7 +4,7 @@ Leaf is a Windows desktop library for EPUB, KEPUB, MOBI, AZW3, AZW, FB2, PDF, co
 
 ## Windows install
 
-Run **Leaf Book Library Setup 2.0.13.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
+Run **Leaf Book Library Setup 2.0.14.exe**, then launch **Leaf Book Library** from the Start menu or desktop shortcut. On first launch, choose the folder containing your books. Leaf scans nested folders too. Use **Add Books…** to copy new files into the selected folder, or **Scan Library** after adding files yourself.
 
 ### The icon
 
@@ -405,6 +405,14 @@ Leaf runs on Android as the same program: `src/main` runs inside the app in an e
 - **Delete All Local Copies, in the ⋮ menu of a collection.** It removes, from this device only, the local copies of the books of that collection: the books downloaded from a shared library (each with the marked-up copies made from it) go to the Recycle Bin. A question comes first. The books stay in the shared library, books of other collections are not touched, and a book of this computer's own library is never removed. The item is there only when the collection has at least one local copy.
   - In a browser on another computer, it removes the books of the collection kept there for offline reading.
   - `removeDownloadedCopies` in `src/main/main.cjs`; `localCopiesOf` and `deleteLocalCopies` in `src/renderer/bulk-actions.js`; `tests/delete-local-copies.test.mjs`.
+
+### 2.0.14
+
+- **A downloaded book is Manga when the shared library says it is.** Leaf finds a book to be Manga from the folder it is in (a folder called Manga) or, the first time it is opened, from its pages (panels, in black and white). A book downloaded from a shared library is in neither case: its file is in "Downloaded from ...", and a book that was colored is not black and white, so it was found Not Manga. The copy now starts with what the host says of the book, and reads in the Manga orientation when nobody chose one.
+  - A copy downloaded before 2.0.14 is put right the next time this device reaches the host (once for each answer of the host; the Manga button pressed on the copy is never overruled).
+  - On Windows too: a marked-up or colored copy made from a book is Manga when the book is, the copies there already are put right when Leaf starts, and a book Leaf colored before it was ever opened is looked at again (a colored copy was black and white, so its colors no longer make it Not Manga). The host says the same of such a copy.
+  - `inheritManga` in `src/main/marked-up-copies.cjs`; `classifyBook` in `src/renderer/reader.js`.
+  - `downloadedCopyRecord` and `copyRecord` in `src/main/marked-up-copies.cjs`; `mangaAction` in `src/main/copy-sync.cjs`; `syncDownloadedCopies` in `src/main/main.cjs`; `tests/manga-download.test.mjs`.
 
 ## License
 

@@ -129,7 +129,9 @@ function shareColorTwinState(b) {
 }
 function remoteBookShape(b) {
   const { markedUpCopies, markedUpFrom, downloadedFrom, downloaded, ...rest } = b, root = markedUpFrom ? markedUpRoot(b) : b, shown = markedUpStandIn(b);
-  return { ...rest, markedUp: !!(markedUpFrom || downloadedFrom), ...(root !== b ? { standsFor: root.id } : {}), ...(shown !== b ? { shownAs: shown.id } : {}) };
+  // (2.0.14) Manga or not is the book's: a copy (a coloured one is not black and white) says what its original says, unless the Manga button was pressed on the copy.
+  const rootManga = root !== b && !b.mangaManual && (root.manga === 'yes' || root.manga === 'no') ? { manga: root.manga } : {};
+  return { ...rest, ...rootManga, markedUp: !!(markedUpFrom || downloadedFrom), ...(root !== b ? { standsFor: root.id } : {}), ...(shown !== b ? { shownAs: shown.id } : {}) };
 }
 function libraryReply(local = true) {
   const name = libraryPaths.length === 1 ? rootFolderName(libraryPaths[0]) : libraryPaths.length ? 'Library' : '';
@@ -762,13 +764,13 @@ async function scanLibraryNow() {
           // Set from the book editor (the pen on a cover); a scan keeps them, and the file itself is never touched.
           genresEdited: old?.genresEdited || false, sortTitle: old?.sortTitle || '', publisher: old?.publisher || audioInfo?.publisher || '', releaseDate: old?.releaseDate || (audioInfo?.year ? String(audioInfo.year) : ''), tagline: old?.tagline || '', publication: old?.publication || '', collection: old?.collection || audioInfo?.series || '', ...(audioInfo ? { audio: audioInfo.audio, narrators: old?.narratorsEdited ? old.narrators || [] : audioInfo.narrators.length ? audioInfo.narrators : Array.isArray(old?.narrators) ? old.narrators : [] } : {}), authors: Array.isArray(old?.authors) ? old.authors : [], countries: Array.isArray(old?.countries) ? old.countries : [], customCover: old?.customCover || false, coverStamp: old?.coverStamp || 0, metadata: old?.metadata && typeof old.metadata === 'object' ? old.metadata : null, metadataCover: old?.metadataCover || false, firstPage: old?.firstPage && typeof old.firstPage === 'object' ? old.firstPage : null,
   // Files made by "save changes to this book" after pen markings: remembered on the original so its cover menu can open their folder.
-  ...(Array.isArray(old?.markedUpCopies) && old.markedUpCopies.length ? { markedUpCopies: old.markedUpCopies } : {}), ...(typeof old?.markedUpFrom === 'string' ? { markedUpFrom: old.markedUpFrom } : {}), ...(old?.downloadedFrom && typeof old.downloadedFrom === 'object' ? { downloadedFrom: old.downloadedFrom } : {}), ...(old?.downloaded === true ? { downloaded: true } : {}),
+  ...(Array.isArray(old?.markedUpCopies) && old.markedUpCopies.length ? { markedUpCopies: old.markedUpCopies } : {}), ...(typeof old?.markedUpFrom === 'string' ? { markedUpFrom: old.markedUpFrom } : {}), ...(old?.mangaManual === true ? { mangaManual: true } : {}), ...(old?.mangaFromHost === 'yes' || old?.mangaFromHost === 'no' ? { mangaFromHost: old.mangaFromHost } : {}), ...(old?.downloadedFrom && typeof old.downloadedFrom === 'object' ? { downloadedFrom: old.downloadedFrom } : {}), ...(old?.downloaded === true ? { downloaded: true } : {}),
           ...(Number(old?.layoutAt) > 0 ? { layoutAt: Number(old.layoutAt) } : {}), ...(typeof old?.colorize === 'boolean' ? { colorize: old.colorize, colorizeAt: Number(old.colorizeAt) || 0 } : {}), ...(old?.text && typeof old.text === 'object' ? { text: old.text } : {}), ...(Number(old?.hostSyncedMtime) > 0 ? { hostSyncedMtime: Number(old.hostSyncedMtime) } : {}), ...(Number(old?.favoriteAt) > 0 ? { favoriteAt: Number(old.favoriteAt) } : {}), ...(Number(old?.metadataAt) > 0 ? { metadataAt: Number(old.metadataAt) } : {}), ...(typeof old?.metaSig === 'string' ? { metaSig: old.metaSig } : {}), ...(old?.metaLinked === true ? { metaLinked: true } : {}), ...(old?.metaCoverPending === true ? { metaCoverPending: true } : {}) });
       }
     }
   }
   keepWhatWasDoneDuringScan(next, stamps);
-  markedUp.linkMarkedUpCopies(next, fileMayExist, diskCopies); userCollectionsModel.syncFamilies(userCollections, next);
+  markedUp.linkMarkedUpCopies(next, fileMayExist, diskCopies); markedUp.inheritManga(next, layoutFor); userCollectionsModel.syncFamilies(userCollections, next);
   for (const book of next) pendingCopies.delete(book.path);
   for (const book of next) looseBooks.delete(book.id); // a file that was opened from outside and is in the library now is one of its books (it brought its page along)
   catalog = next.sort((a, b) => (b.modified || 0) - (a.modified || 0)); persist(); queueAudioCovers(catalog);
@@ -1026,6 +1028,9 @@ async function syncDownloadedCopies() {
         const hostOriginal = fresh.status === 200 && fresh.json?.hostId ? fresh.json : null;
         if (hostOriginal) { host = fresh.json; if (host.shownAs && host.shownAs !== host.hostId) { const shown = await hostConn.bookCall('GET', '/api/book/' + host.shownAs); if (shown.status === 200 && shown.json?.hostId) host = shown.json; } }
         const route = kind => '/api/book/' + host.hostId + '/' + kind;
+        // Manga or not (2.0.14): as the host has the book (its own word first, else that of the copy that stands in for it there).
+        const hostManga = [hostOriginal && hostOriginal.manga, host.manga].find(value => value === 'yes' || value === 'no');
+        if (copySync.mangaAction(original, hostManga) === 'pull') { for (const member of family) { member.manga = hostManga; member.mangaFromHost = hostManga; if (!member.layoutSet) member.layout = layoutFor(member); } changedHere = true; }
         // The page: the side that read last.
         const page = copySync.progressAction(mine, host);
         if (page === 'push') { const reply = await hostConn.bookCall('POST', route('progress'), { ...mine.progress }); if (reply.status === 200 && reply.json?.progress) { for (const member of family) if (member === mine || copySync.isTextFormat(member.format)) { member.progress = { ...reply.json.progress }; member.status = readState.readStatus(member.progress); } changedHere = true; } }
@@ -1289,7 +1294,7 @@ function reconcileMarkedUpCopies() {
     userCollectionsModel.dropBook(userCollections, copy.id); catalog.splice(i, 1); removed = true;
     try { fs.unlinkSync(coverPathFor(copy.id)); } catch {}
   }
-  markedUp.linkMarkedUpCopies(catalog, fileMayExist);
+  markedUp.linkMarkedUpCopies(catalog, fileMayExist); markedUp.inheritManga(catalog, book => layoutFor(book));
   const joined = userCollectionsModel.syncFamilies(userCollections, catalog);
   return removed || joined || signature() !== before;
 }
@@ -2437,7 +2442,7 @@ async function startServer() {
     res.json(b);
   });
   // Is the book Manga? (1.9.26) "yes" for a book in a folder called Manga (set at the scan), otherwise decided once, when the book is first opened (panels found and black and white): the reader tells. A Manga book that nobody gave an orientation reads in 2 Pages - Manga Offset.
-  web.put('/api/book/:id/manga', (req, res) => { if (!localRequest(req)) return res.status(403).json({ error: 'This can only be changed on this computer.' }); const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404); if (typeof req.body?.manga !== 'boolean') return res.status(400).json({ error: 'Send true or false.' }); if (req.body.manual === true) { b.manga = req.body.manga ? 'yes' : 'no'; persist(false); }   // (the person pressed the Manga button: it is their word, whatever was found)
+  web.put('/api/book/:id/manga', (req, res) => { if (!localRequest(req)) return res.status(403).json({ error: 'This can only be changed on this computer.' }); const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404); if (typeof req.body?.manga !== 'boolean') return res.status(400).json({ error: 'Send true or false.' }); if (req.body.manual === true) { b.manga = req.body.manga ? 'yes' : 'no'; b.mangaManual = true; persist(false); }   // (the person pressed the Manga button: it is their word, whatever was found)
     else if (isTextBookFile(b.filename || b.path)) { if (b.manga !== 'no') { b.manga = 'no'; persist(false); } }
     else if (b.manga !== 'yes' && b.manga !== 'no') { b.manga = req.body.manga ? 'yes' : 'no'; if (b.manga === 'yes' && !b.layoutSet) b.layout = defaultMangaLayout; persist(false); } res.json(b); });
   web.put('/api/book/:id/layout', (req, res) => { const b = bookById(req.params.id, req); if (!b) return res.sendStatus(404); if (!readingLayouts.has(req.body?.layout)) return res.status(400).json({ error: 'Choose a supported page layout.' }); b.layout = req.body.layout; b.layoutSet = true; b.layoutAt = Math.max(Date.now(), (Number(b.layoutAt) || 0) + 1); persist(false); remoteWrote(req); noteCopyChange(b, req); res.json(b); });
